@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 export const THEMES = [
+ { id: "jatayu", name: "Jatayu Luxury", bg: "#050510", accent: "#f5b942" },
  { id: "clean-light", name: "Clean Light", bg: "#ffffff", accent: "#f97316" },
  { id: "bharat-black", name: "Bharat Black", bg: "#000000", accent: "#ff9933" },
  { id: "dim-blue", name: "Dim Blue", bg: "#15202b", accent: "#1d9bf0" },
@@ -19,13 +20,13 @@ export function applyTheme(id: string) {
  root.dataset.theme = t.id;
  root.style.colorScheme = t.id === "clean-light" ? "light" : "dark";
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
- try { localStorage.setItem("bharatx-theme-v2", t.id); } catch {}
+ try { localStorage.setItem("bharatx-theme-v3", t.id); } catch {}
  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
 }
 
 /** Theme picker — Settings > Appearance only (never in headers). */
 export default function ThemePicker() {
- const [theme, setTheme] = useState("clean-light");
+ const [theme, setTheme] = useState("jatayu");
  useEffect(() => {
  const current = document.documentElement.dataset.theme;
  if (current && THEMES.some((t) => t.id === current)) setTheme(current);

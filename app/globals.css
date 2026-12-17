@@ -1264,3 +1264,78 @@ input,textarea,select{letter-spacing:-.01em}
 .splash-neon.splash-out .splash-stage{animation:jatayuThrough .65s cubic-bezier(.55,0,.85,.4) both}
 @keyframes jatayuThrough{to{opacity:0;transform:scale(2.6);filter:brightness(1.9)}}
 @media(prefers-reduced-motion:reduce){.bx-live,.bx-live img,.bx-shimmer{animation:none!important}}
+
+/* ===== Jatayu Luxury — default theme, matched to the logo =====
+   Logo artwork sits on #050510 deep navy with gold wing, orange
+   lightning and cyan crystal. The whole product now lives on that
+   same navy so the mark blends seamlessly — no white card, no
+   contrast mismatch, anywhere. Other themes stay selectable. */
+:root,html[data-theme="jatayu"]{
+  --bg:#050510;--surface:#0a0a1c;--surface2:#11112a;--text:#f6f1e7;
+  --muted:#a8a4c4;--border:#23234a;--accent:#f5b942;--accent-text:#1a1002;
+  --link:#38d6f5;color-scheme:dark}
+html[data-theme="jatayu"] body{
+  background:
+    radial-gradient(900px 560px at 12% -6%,rgba(255,150,40,.13),transparent 62%),
+    radial-gradient(820px 540px at 96% 4%,rgba(34,211,238,.10),transparent 60%),
+    radial-gradient(1100px 760px at 50% 112%,rgba(124,58,237,.14),transparent 64%),
+    #050510;
+  background-attachment:fixed;color:var(--text)}
+/* Chrome blends into the navy instead of sitting on it */
+html[data-theme="jatayu"] .topbar,
+html[data-theme="jatayu"] .bottomnav{
+  background:rgba(5,5,16,.78);border-color:rgba(245,185,66,.14);
+  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+html[data-theme="jatayu"] .sidebar{border-color:rgba(245,185,66,.12);background:transparent}
+html[data-theme="jatayu"] .drawer{
+  background:linear-gradient(180deg,#0a0a20,#050510);
+  border-color:rgba(245,185,66,.16)}
+html[data-theme="jatayu"] .side-link:hover,
+html[data-theme="jatayu"] .drawer-link:hover{background:rgba(245,185,66,.07)}
+html[data-theme="jatayu"] .side-link.active .nav-icon,
+html[data-theme="jatayu"] .bottomnav a.active{color:var(--accent)}
+/* Cards: deep glass navy, hairline gold edge, soft depth — never white */
+html[data-theme="jatayu"] .card{
+  background:linear-gradient(160deg,rgba(24,24,54,.72),rgba(10,10,28,.88));
+  border:1px solid rgba(245,185,66,.15);border-radius:22px;
+  box-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05)}
+html[data-theme="jatayu"] .post{border-color:rgba(120,120,190,.16)}
+html[data-theme="jatayu"] input,html[data-theme="jatayu"] textarea,html[data-theme="jatayu"] select{
+  background:rgba(10,10,28,.85);color:var(--text);border-color:rgba(245,185,66,.20)}
+html[data-theme="jatayu"] input:focus,html[data-theme="jatayu"] textarea:focus{
+  border-color:rgba(56,214,245,.55);outline:none;
+  box-shadow:0 0 0 3px rgba(56,214,245,.14)}
+/* Gold primary actions, cyan links — the logo's two lights */
+html[data-theme="jatayu"] .btn,html[data-theme="jatayu"] .create-btn{
+  background:linear-gradient(135deg,#ffd98a,#f5b942 42%,#ff7a00);
+  color:#1a1002;border:0;
+  box-shadow:0 14px 34px rgba(255,140,0,.30),inset 0 1px 0 rgba(255,255,255,.55)}
+html[data-theme="jatayu"] .btn:hover,html[data-theme="jatayu"] .create-btn:hover{
+  box-shadow:0 18px 42px rgba(255,140,0,.42),inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-theme="jatayu"] .btn2,html[data-theme="jatayu"] .signin-btn{
+  background:transparent;color:var(--link);border:1px solid rgba(56,214,245,.42)}
+html[data-theme="jatayu"] .btn2:hover,html[data-theme="jatayu"] .signin-btn:hover{
+  background:rgba(56,214,245,.08)}
+html[data-theme="jatayu"] a{color:inherit}
+html[data-theme="jatayu"] .login-terms a,html[data-theme="jatayu"] .login-guest a{color:var(--link)}
+/* Login: one continuous luxury navy scene, logo melts into it */
+html[data-theme="jatayu"] .login-page{
+  background:
+    radial-gradient(760px 520px at 18% 8%,rgba(255,150,40,.16),transparent 62%),
+    radial-gradient(720px 520px at 88% 90%,rgba(34,211,238,.13),transparent 60%),
+    radial-gradient(900px 640px at 50% 46%,rgba(124,58,237,.16),transparent 66%),
+    #050510}
+html[data-theme="jatayu"] .login-card{background:transparent;border:0;box-shadow:none}
+html[data-theme="jatayu"] .login-brand{border-color:rgba(245,185,66,.12)}
+html[data-theme="jatayu"] .google-btn{
+  background:rgba(16,16,38,.88);color:#f6f1e7;
+  border:1px solid rgba(245,185,66,.30);
+  box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+html[data-theme="jatayu"] .google-btn:hover{background:rgba(24,24,54,.95)}
+html[data-theme="jatayu"] .login-divider::before,
+html[data-theme="jatayu"] .login-divider::after{background:rgba(168,164,196,.28)}
+/* The mark itself: same navy as the page, soft living glow only */
+html[data-theme="jatayu"] .bx-live{background:#050510;
+  box-shadow:0 0 0 1px rgba(245,185,66,.18),0 10px 34px rgba(0,0,0,.5),0 0 26px rgba(255,140,0,.24)}
+html[data-theme="jatayu"] ::selection{background:rgba(245,185,66,.34);color:#fff}
+html[data-theme="jatayu"]{scrollbar-color:#2c2c5c #050510}
