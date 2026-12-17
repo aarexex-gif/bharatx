@@ -145,5 +145,5 @@ export const PAYOUT_PROTECTION_RULES: string[] = [
   "Only ad-validated views count: logged-in, real, unique viewers on original content, counted on a rolling 30-day window.",
   "Views from logged-out visitors, bots, repeat/self viewing, bought traffic and copied content are excluded before payout.",
   "Your first payout is manually reviewed (content originality, audience quality and payment details) before release.",
-  "View payouts are paid from the creator rewards budget funded by ads and subscriptions. If validated revenue for a period does not cover calculated payouts, payouts for that period may be reduced or deferred pro-rata, with the adjustment shown in your payout statement. Estimates are not guarantees.",
+  "Total creator view payouts for a month are capped at 40% of the previous month's real platform revenue. If total calculated claims exceed that payout pool, the pool is shared pro-rata across eligible creators. Your payout statement shows your calculation and any pro-rata adjustment. Estimates are not guarantees.",
 ];

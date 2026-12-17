@@ -23,7 +23,7 @@ BharatX is an India-first microblogging platform where every Premium-style featu
 - **Premium ₹299/month:** unlock at **2M valid views + 2,500 verified followers + 75 page subscribers**, then ₹4,000 per 1M
 - **Premium+ ₹899/month:** unlock at **1M valid views + 1,000 verified followers + 25 page subscribers**, then ₹6,000 per 1M
 - Reach: **Premium 2× reach boost** + priority replies + trending eligibility; **Premium+ 4× reach boost** + trending priority + profile spotlight (boost never guarantees views/followers)
-- View payouts: only ad-validated views (logged-in, real, unique, original content, rolling 30 days; logged-out/bot/repeat/bought/copied excluded); first payout reviewed before release; payouts funded by the ads+subscriptions creator rewards budget
+- View payouts: only ad-validated views (logged-in, real, unique, original content, rolling 30 days; logged-out/bot/repeat/bought/copied excluded); first payout reviewed before release; total creator view payouts capped at 40% of the previous month's real platform revenue, shared pro-rata if claims exceed the pool, with the calculation shown in each payout statement
 - Creator subscriptions: **90% to creator**; UPI tips: **100% to creator in year one**
 - Fair user math at unlock: Free 5M views = ₹10,000 gross − ₹0 = ₹10,000 net; Premium 2M = ₹8,000 − ₹299 = ₹7,701 net; Premium+ 1M = ₹6,000 − ₹899 = ₹5,101 net (before payment fees/taxes at payout)
 - View earning is ₹0 until every plan requirement is complete; calculator and Creator Studio show progress + missing requirements
