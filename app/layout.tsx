@@ -10,7 +10,7 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-inter",
-  display: "swap",
+  display: "optional",
   preload: true,
 });
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
@@ -33,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-theme="clean-light" className={inter.variable} suppressHydrationWarning>
       <body>
+        <link rel="preload" as="image" href="/icon.svg" type="image/svg+xml" />
         <script dangerouslySetInnerHTML={{ __html: themeInit + splashInit }} />
         <noscript><style>{`.splash{display:none!important}html.splash-pending body>*{opacity:1!important;visibility:visible!important}`}</style></noscript>
         <Splash />
