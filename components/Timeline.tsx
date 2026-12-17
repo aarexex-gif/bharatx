@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {fetchDbPosts,insertDbPost,supabaseConfigured} from "@/lib/supabase";
 type Post={id:string;name:string;handle:string;text:string;likes:number;liked?:boolean;bookmarked?:boolean;demo?:boolean;createdAt:string};
 const seed:Post[]=[
 {id:"1",name:"Aarex",handle:"@wtfaarex",text:"Welcome to BharatX 🇮🇳 India ka apna X — Premium sabke liye FREE. Long posts, Articles, analytics, BharatAI. Creators earn from 1M views.",likes:717,demo:false,createdAt:"Pinned"},
@@ -8,9 +9,14 @@ const seed:Post[]=[
 {id:"4",name:"Money Samjho",handle:"@moneysamjho",text:"Demo: ₹500/day leak = ₹15,000/month. See every rupee. Stop leaks. Build buffer.",likes:589,demo:true,createdAt:"6h"}];
 export default function Timeline(){
  const [posts,setPosts]=useState<Post[]>(seed);const [text,setText]=useState("");
- useEffect(()=>{try{const saved=localStorage.getItem("bharatx-posts");if(saved)setPosts(JSON.parse(saved));}catch{}},[]);
+ useEffect(()=>{try{const saved=localStorage.getItem("bharatx-posts");if(saved)setPosts(JSON.parse(saved));}catch{}
+  // Real DB timeline when Supabase env is configured; demo seed otherwise.
+  fetchDbPosts().then(rows=>{if(rows&&rows.length)setPosts(rows.map(r=>({id:r.id,name:r.profiles?.name||"BharatX user",handle:r.profiles?.handle||"@user",text:r.body,likes:r.likes||0,createdAt:new Date(r.created_at).toLocaleDateString("en-IN")}))) }).catch(()=>{});},[]);
  useEffect(()=>{try{localStorage.setItem("bharatx-posts",JSON.stringify(posts));}catch{}},[posts]);
- function publish(){if(!text.trim())return;setPosts([{id:Date.now().toString(),name:"Aarex",handle:"@wtfaarex",text:text.trim(),likes:0,createdAt:"now"},...posts]);setText("");}
+ async function publish(){if(!text.trim())return;const body=text.trim();
+  // Logged-in + Supabase configured: save to DB (RLS own-row). Guest/demo: local only.
+  const dbId=supabaseConfigured?await insertDbPost(body).catch(()=>null):null;
+  setPosts([{id:dbId||Date.now().toString(),name:"Aarex",handle:"@wtfaarex",text:body,likes:0,createdAt:"now"},...posts]);setText("");}
  function act(id:string,kind:"like"|"bookmark"){setPosts(posts.map(p=>p.id!==id?p:kind==="like"?{...p,liked:!p.liked,likes:p.likes+(p.liked?-1:1)}:{...p,bookmarked:!p.bookmarked}));}
  return(<section className="card"><h2>Home Timeline</h2>
  <textarea rows={4} maxLength={25000} placeholder="What is happening in Bharat? Long posts free (25,000 chars)…" value={text} onChange={e=>setText(e.target.value)}/>
