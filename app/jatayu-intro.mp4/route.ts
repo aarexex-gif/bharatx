@@ -1,1 +1,3 @@
-export { GET, dynamic } from "../splash-video/route";
+export function GET() {
+  return new Response("Not found", { status: 404 });
+}

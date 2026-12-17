@@ -27,13 +27,12 @@ export const metadata: Metadata = {
 };
 // Apply saved theme before first paint (no flash).
 const themeInit = `try{var v=['jatayu','clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v3');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
-// Jatayu intro overlay plays on every start (components/Splash.tsx).
+// Code entry animation: transparent Jatayu layers, bird flies forward (components/Splash.tsx).
 export default function RootLayout({ children }: { children: React.ReactNode }) {
  return (
  <html lang="en" data-theme="jatayu" className={inter.variable} suppressHydrationWarning>
  <body>
  <script dangerouslySetInnerHTML={{ __html: themeInit }} />
- <noscript><style>{`#intro-overlay{display:none!important}`}</style></noscript>
  <Splash />
  <TopBar />
  <AppShell>{children}</AppShell>
