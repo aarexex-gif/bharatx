@@ -27,14 +27,13 @@ export const metadata: Metadata = {
 };
 // Apply saved theme before first paint (no flash).
 const themeInit = `try{var v=['jatayu','clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v3');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
-// Splash once per session: hide before first paint if already seen / reduced motion.
-const splashInit = `try{if(sessionStorage.getItem('bharatx-splash-seen')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('splash-skip');else document.documentElement.classList.add('splash-pending','splash-lock');}catch(e){document.documentElement.classList.add('splash-pending');}`;
+// Jatayu intro overlay plays on every start (components/Splash.tsx).
 export default function RootLayout({ children }: { children: React.ReactNode }) {
  return (
  <html lang="en" data-theme="jatayu" className={inter.variable} suppressHydrationWarning>
  <body>
- <script dangerouslySetInnerHTML={{ __html: themeInit + splashInit }} />
- <noscript><style>{`.splash{display:none!important}html.splash-pending body>*{opacity:1!important;visibility:visible!important}`}</style></noscript>
+ <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+ <noscript><style>{`#intro-overlay{display:none!important}`}</style></noscript>
  <Splash />
  <TopBar />
  <AppShell>{children}</AppShell>

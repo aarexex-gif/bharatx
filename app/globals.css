@@ -1490,3 +1490,40 @@ html[data-theme="jatayu"]{scrollbar-color:#2c2c5c #050510}
 .splash-birdfly.splash-out{opacity:0;transition:opacity .52s cubic-bezier(.4,0,.2,1)}
 @media(prefers-reduced-motion:reduce){
   .bx-bird-all,.bx-bird-wing,.bx-bird-head,.bx-bird-tail,.splash-bird,.splash-bird-ring{animation:none!important}}
+
+/* ===== Jatayu logo ONLY — transparent, NO box, same dark theme =====
+   Alpha artwork blends straight into the Jatayu Luxury background.
+   No tile, no border, no radius, no mask, no shadow box anywhere.
+   Animates continuously: gentle float + living gold/cyan glow. */
+.bx-jatayu{position:relative;display:inline-block;flex:none;line-height:0;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow:visible!important;width:56px;height:56px}
+.bx-jatayu img{width:100%;height:100%;object-fit:contain;display:block;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important;
+  animation:jatayuFloat 3.6s ease-in-out infinite;will-change:transform,filter}
+@keyframes jatayuFloat{
+  0%,100%{transform:translateY(0) rotate(0deg) scale(1);
+    filter:drop-shadow(0 0 10px rgba(255,140,0,.45)) drop-shadow(0 0 22px rgba(34,211,238,.20))}
+  50%{transform:translateY(-4px) rotate(-1deg) scale(1.03);
+    filter:drop-shadow(0 0 16px rgba(255,150,20,.65)) drop-shadow(0 0 34px rgba(34,211,238,.35))}}
+.bx-wordmark .bx-jatayu{width:64px;height:64px}
+.topbar .bx-jatayu{width:56px;height:56px}
+.drawer-logo .bx-jatayu{width:64px;height:64px}
+.bx-jatayu.bx-mark-side{width:104px;height:104px}
+.login-wordmark .bx-jatayu{width:200px;height:200px;margin:0 auto}
+.login-logo-mobile .bx-jatayu{width:168px;height:168px;margin:0 auto}
+@media(max-width:1024px){.bx-jatayu.bx-mark-side{width:62px;height:62px}}
+@media(prefers-reduced-motion:reduce){.bx-jatayu img{animation:none!important}}
+
+/* ===== Jatayu intro overlay — owner's exact code ===== */
+body.intro-active{overflow:hidden}
+#intro-overlay{position:fixed;inset:0;z-index:99999;background:#000;
+  display:flex;align-items:center;justify-content:center;
+  opacity:1;transition:opacity .6s ease}
+#intro-overlay.fade-out{opacity:0;pointer-events:none}
+#intro-video{width:100%;height:100%;object-fit:cover}
+#skip-intro{position:absolute;bottom:24px;right:24px;padding:8px 16px;
+  background:rgba(255,255,255,.15);color:#fff;
+  border:1px solid rgba(255,255,255,.3);border-radius:999px;
+  font-size:13px;cursor:pointer;backdrop-filter:blur(6px)}
