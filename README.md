@@ -47,3 +47,21 @@ npm run build
 
 ## Day 1 status
 Landing, timeline (localStorage), live trending/news RSS APIs, pricing + earning calculator, BharatAI API (Gemini server-side, demo fallback), Google login UI placeholder, security headers.
+
+## Full product routes
+`/` timeline · `/explore` trending live · `/news` · `/articles` · `/profile` @wtfaarex 674/717 ·
+`/bookmarks` folders · `/lists` · `/communities` · `/spaces` · `/calls` · `/studio` ·
+`/analytics` charts+CSV · `/pricing` earning calculator + Razorpay order API · `/ai` BharatAI ·
+`/messages` E2EE UI · `/notifications` · `/settings` privacy/security centre · `/help` `/terms` `/privacy` ·
+`/login` Google NextAuth (demo mode if env missing) · `/api/health` · PWA manifest · sitemap/robots · rate-limit middleware.
+
+## Run / deploy
+```bash
+npm install
+cp .env.example .env.local   # fill values, never commit secrets
+npm run build && npm start
+```
+Vercel: import `aarexex-gif/bharatx`, add env vars from `.env.example`, deploy, connect domain.
+Google OAuth redirect: `https://YOUR-DOMAIN/api/auth/callback/google`.
+Database: run `supabase/schema.sql` in Supabase, set DATABASE_URL/Supabase env.
+Payments: Razorpay test keys first (`RAZORPAY_KEY_ID/SECRET`), then KYC for live.
