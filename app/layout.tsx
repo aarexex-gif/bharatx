@@ -17,11 +17,11 @@ export const viewport = { width: "device-width", initialScale: 1, viewportFit: "
 const base = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatx.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(base),
-  title: { default: "BharatX — India ka apna X", template: "%s · BharatX" },
+  title: { default: "BharatX — India's own X", template: "%s · BharatX" },
   description: "Premium features free or cheaper than X. Creators earn from 1M views. BharatAI, live trending, Articles, Spaces.",
   keywords: ["BharatX", "India social media", "creator earning", "X alternative India"],
-  openGraph: { title: "BharatX — India ka apna X", description: "India's own social platform. Long posts, Articles, BharatAI, live trending. Creators earn from 1M views.", type: "website", locale: "en_IN", siteName: "BharatX" },
-  twitter: { card: "summary_large_image", title: "BharatX", description: "India ka apna X — creators earn from 1M views" },
+  openGraph: { title: "BharatX — India's own X", description: "India's own social platform. Long posts, Articles, BharatAI, live trending. Creators earn from 1M views.", type: "website", locale: "en_IN", siteName: "BharatX" },
+  twitter: { card: "summary_large_image", title: "BharatX", description: "India's own X — creators earn from 1M views" },
   robots: { index: true, follow: true },
   icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };

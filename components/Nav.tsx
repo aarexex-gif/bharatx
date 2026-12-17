@@ -339,7 +339,7 @@ export function SiteFooter() {
   if (isAuthScreen(path) || path === "/") return null;
   return (
     <footer>
-      <p><b>BharatX</b> — India ka apna X. Independent platform, not affiliated with X Corp. 18+ for creator payouts. Earning estimates are not guarantees.</p>
+      <p><b>BharatX</b> — India's own X. Independent platform, not affiliated with X Corp. 18+ for creator payouts. Earning estimates are not guarantees.</p>
       <p><Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/help">Help</Link></p>
     </footer>
   );

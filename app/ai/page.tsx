@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-type Msg = { role: "user" | "ai"; text: string; img?: string; model?: string; sources?: {title:string;url:string}[] };
+type Msg = { role: "user" | "ai"; text: string; img?: string; genImg?: string; model?: string; sources?: {title:string;url:string}[] };
 const MODES: [string, string][] = [["chat","Chat"],["write","Write"],["image","Imagine"],["code","Code"],["math","Maths"],["translate","Translate"],["news","News"],["fact-check","Fact-check"],["summarise","Summarise"],["career","Career"]];
-const SUGGESTIONS = ["SIP samjhao simple Hindi me","Ek viral thread likho India startups par","Translate to Tamil: Good morning, how are you?","Python me palindrome code likho","Aaj ke trending news simple me samjhao","Mere liye ek cool profile bio likho"];
+const SUGGESTIONS = ["Explain SIP in simple English","Write a viral thread on Indian startups","Translate to Tamil: Good morning, how are you?","Write Python code for a palindrome","Explain today's trending news simply","Generate an image of a futuristic Indian city at sunset","Write a cool profile bio for me"];
 export default function AI() {
   const [prompt, setPrompt] = useState(""); const [mode, setMode] = useState("chat");
   const [model, setModel] = useState("Auto"); const [priv, setPriv] = useState(false);
@@ -17,7 +17,7 @@ export default function AI() {
   useEffect(() => { if (!priv) { try { localStorage.setItem("bharatai-history", JSON.stringify(msgs.slice(-40).map(({ role, text }) => ({ role, text })))); } catch {} } endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, busy, priv]);
   async function ask(text?: string) {
     const q = (text ?? prompt).trim(); if ((!q && !img && !fileText) || busy) return;
-    const full = [fileText ? `[Uploaded file: ${fileName}]\n${fileText.slice(0, 8000)}` : "", q || "Is image ko samjhao."].filter(Boolean).join("\n\n");
+    const full = [fileText ? `[Uploaded file: ${fileName}]\n${fileText.slice(0, 8000)}` : "", q || "Explain this image."].filter(Boolean).join("\n\n");
     const history = msgs.slice(-12).map(({ role, text }) => ({ role, text }));
     setMsgs(m => [...m, { role: "user", text: q || fileName || "Image", img: img?.url }]);
     setPrompt(""); setBusy(true);
@@ -27,23 +27,23 @@ export default function AI() {
       const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ prompt: full, mode, model, history, image: img ? { mime: img.mime, data: img.data } : undefined }), signal: ctrl.signal });
       clearTimeout(t); const d = await r.json().catch(() => ({}));
-      setMsgs(m => [...m, { role: "ai", text: d.reply || d.error || "BharatAI abhi reply nahi de paya. Dobara try karo.", model: d.model, sources: d.sources }]);
-    } catch { setMsgs(m => [...m, { role: "ai", text: "Connection slow hai. Dobara try karo." }]); }
+      setMsgs(m => [...m, { role: "ai", text: d.reply || d.error || "BharatAI could not reply. Please try again.", model: d.model, sources: d.sources, genImg: d.image ? `data:${d.image.mime};base64,${d.image.data}` : undefined }]);
+    } catch { setMsgs(m => [...m, { role: "ai", text: "The connection is slow. Please try again." }]); }
     setImg(null); setFileText(""); setFileName(""); setBusy(false);
   }
   function onFile(f: File | undefined) {
     setPlusOpen(false); if (!f) return;
     if (f.type.startsWith("image/")) {
-      if (f.size > 4_000_000) { alert("Image 4MB se chhoti rakho."); return; }
+      if (f.size > 4_000_000) { alert("Keep the image under 4MB."); return; }
       const rd = new FileReader(); rd.onload = () => { const url = String(rd.result); setImg({ mime: f.type, data: url.split(",")[1] || "", url }); setFileName(f.name); }; rd.readAsDataURL(f);
     } else {
-      f.text().then(t => { setFileText(t); setFileName(f.name); }).catch(() => alert("Ye file read nahi hui. .txt try karo."));
+      f.text().then(t => { setFileText(t); setFileName(f.name); }).catch(() => alert("That file could not be read. Try a .txt file."));
     }
   }
   function voice() {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { setMsgs(m => [...m, { role: "ai", text: "Voice input is browser me supported nahi hai. Chrome try karo." }]); return; }
-    const rec = new SR(); rec.lang = "hi-IN"; rec.interimResults = false;
+    if (!SR) { setMsgs(m => [...m, { role: "ai", text: "Voice input is not supported in this browser. Try Chrome." }]); return; }
+    const rec = new SR(); rec.lang = "en-IN"; rec.interimResults = false;
     rec.onresult = (e: any) => { const t = e.results?.[0]?.[0]?.transcript || ""; if (t) ask(t); };
     rec.onend = () => setListening(false); rec.onerror = () => setListening(false);
     setListening(true); rec.start();
@@ -63,8 +63,8 @@ export default function AI() {
           <button className={"ai-top-link" + (priv ? " on" : "")} onClick={() => setPriv(v => !v)} aria-pressed={priv}>◌ {priv ? "Private on" : "Private"}</button>
         </div>
       </div>
-      {showUsage && <div className="ai-usage card"><b>Usage</b><p className="muted">Is device par {usage} BharatAI requests. Free plan me BharatAI sabke liye hai; Premium me zyada usage aur faster replies.</p></div>}
-      {priv && <p className="ai-private-note">Private mode: ye chat is device par save nahi hogi.</p>}
+      {showUsage && <div className="ai-usage card"><b>Usage</b><p className="muted">{usage} BharatAI requests on this device. BharatAI is free for everyone; Premium gives more usage and faster replies.</p></div>}
+      {priv && <p className="ai-private-note">Private mode: this chat will not be saved on this device.</p>}
       <div className="ai-thread">
         {empty && <>
           <h1 className="ai-hero">What should we explore?</h1>
@@ -73,17 +73,18 @@ export default function AI() {
         {msgs.map((m, i) => (
           <div key={i} className={"ai-msg " + m.role}>
             {m.img && <img src={m.img} alt="Uploaded" className="ai-msg-img" />}
+            {m.genImg && <><img src={m.genImg} alt="Generated by BharatAI" className="ai-msg-img" /><div className="ai-msg-actions"><a href={m.genImg} download="bharatai-image.png">Download image</a></div></>}
             <div>{m.text}</div>
             {m.sources&&m.sources.length>0&&<div className="ai-sources">Sources: {m.sources.map((s,j)=>(<span key={j}><a href={s.url} target="_blank" rel="noreferrer">{s.title||s.url}</a>{j<m.sources!.length-1?" · ":""}</span>))}</div>}
             {m.model&&<div className="ai-model-tag">BharatAI · {m.model.includes("pro")?"Deep":m.model.includes("2.5-flash")?"Smart":"Fast"}</div>}
             {m.role === "ai" && <div className="ai-msg-actions">
               <button onClick={() => navigator.clipboard?.writeText(m.text)}>Copy</button>
-              <button onClick={() => { try { const u = new SpeechSynthesisUtterance(m.text.slice(0, 600)); u.lang = "hi-IN"; speechSynthesis.speak(u); } catch {} }}>Listen</button>
-              <button onClick={() => ask("Isi jawab ko aur simple me samjhao: " + m.text.slice(0, 500))}>Simplify</button>
+              <button onClick={() => { try { const u = new SpeechSynthesisUtterance(m.text.slice(0, 600)); u.lang = "en-IN"; speechSynthesis.speak(u); } catch {} }}>Listen</button>
+              <button onClick={() => ask("Explain this answer more simply: " + m.text.slice(0, 500))}>Simplify</button>
             </div>}
           </div>
         ))}
-        {busy && <div className="ai-msg ai ai-thinking"><span /><span /><span /> BharatAI soch raha hai…</div>}
+        {busy && <div className="ai-msg ai ai-thinking"><span /><span /><span /> {mode === "image" ? "BharatAI is generating your image…" : "BharatAI is thinking…"}</div>}
         <div ref={endRef} />
       </div>
       <div className="ai-composer-wrap">
@@ -100,7 +101,7 @@ export default function AI() {
               <button className="ai-plus" aria-label="Add file or skill" aria-expanded={plusOpen} onClick={() => { setPlusOpen(v => !v); setModelOpen(false); }}>+</button>
               {plusOpen && <div className="ai-pop ai-pop-left">
                 <button onClick={() => fileRef.current?.click()}>⇪&nbsp; Upload a file</button>
-                <button onClick={() => { setMode("image"); setPlusOpen(false); setPrompt("Image prompt banao: "); }}>✦&nbsp; Imagine image</button>
+                <button onClick={() => { setMode("image"); setPlusOpen(false); setPrompt("Generate an image of "); }}>✦&nbsp; Imagine image</button>
                 <button onClick={() => { setMode("fact-check"); setPlusOpen(false); }}>✓&nbsp; Fact-check skill</button>
                 <button onClick={() => { setMode("write"); setPlusOpen(false); }}>✎&nbsp; Write post / thread</button>
               </div>}
@@ -110,10 +111,10 @@ export default function AI() {
               <div className="ai-plus-wrap">
                 <button className="ai-model-btn" aria-expanded={modelOpen} onClick={() => { setModelOpen(v => !v); setPlusOpen(false); }}>{model} <span aria-hidden="true">⌄</span></button>
                 {modelOpen && <div className="ai-pop ai-pop-right">
-                  {[["Auto","Best model khud chune"],["Fast","Turant jawab"],["Deep Think","Gehra soch kar jawab"]].map(([m, d]) => (
+                  {[["Auto","Picks the best model"],["Fast","Instant answers"],["Deep Think","Deep, careful answers"]].map(([m, d]) => (
                     <button key={m} onClick={() => { setModel(m); setModelOpen(false); }}><b>{m}</b><small>{d}</small></button>
                   ))}
-                  <a href="/pricing">Premium — zyada BharatAI usage →</a>
+                  <a href="/pricing">Premium — more BharatAI usage →</a>
                 </div>}
               </div>
               {(prompt.trim() || img || fileText)
@@ -122,7 +123,7 @@ export default function AI() {
             </div>
           </div>
         </div>
-        <p className="ai-disclaimer">BharatAI galti kar sakta hai — important cheezein verify karo. Chat memory is device par rehti hai; Private mode me save nahi hoti. Image/video generation Soon.</p>
+        <p className="ai-disclaimer">BharatAI can make mistakes — verify important things. Chat memory stays on this device; Private mode does not save it. Image generation is live; video generation is coming soon.</p>
       </div>
     </main>
   );

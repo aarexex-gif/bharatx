@@ -1,10 +1,10 @@
-export const profile={name:"Aarex",handle:"@wtfaarex",following:674,followers:717,bio:"Building BharatX 🇮🇳 India ka apna X. Post in your language, grow your audience, earn as a creator.",location:"Bengaluru, India",joined:"Joined BharatX 2026"};
+export const profile={name:"Aarex",handle:"@wtfaarex",following:674,followers:717,bio:"Building BharatX 🇮🇳 India's own X. Post in your language, grow your audience, earn as a creator.",location:"Bengaluru, India",joined:"Joined BharatX 2026"};
 export const demoUsers=[
 {name:"Priya Sharma",handle:"@priyabuilds",bio:"Bengaluru founder · building in public"},
 {name:"Cricket Bharat",handle:"@cricketbharat",bio:"Cricket, Spaces, match-day polls"},
 {name:"Money Samjho",handle:"@moneysamjho",bio:"Personal finance in simple Hindi"},
 {name:"Tech Bharat",handle:"@techbharat",bio:"AI, startups, gadgets"},
-{name:"Kavya Writes",handle:"@kavyawrites",bio:"Articles, stories, Hinglish poetry"}];
+{name:"Kavya Writes",handle:"@kavyawrites",bio:"Articles, stories and poetry"}];
 export const communities=[
 {name:"Startup India",members:"128K",topic:"Founders, funding, building in public"},
 {name:"Cricket Bharat",members:"2.1M",topic:"Matches, polls, Spaces"},
@@ -14,7 +14,7 @@ export const communities=[
 export const spaces=[
 {title:"BharatX Launch: Premium FREE kyun?",host:"@wtfaarex",listeners:1240,live:true},
 {title:"Cricket Match-Day Space",host:"@cricketbharat",listeners:8420,live:true},
-{title:"1M views se earning kaise?",host:"@moneysamjho",listeners:0,live:false},
+{title:"How earning from 1M views works",host:"@moneysamjho",listeners:0,live:false},
 {title:"AI Bharat Weekly",host:"@techbharat",listeners:0,live:false}];
 export const notifications=[
 {icon:"❤️",text:"Priya Sharma liked your pinned post",time:"12m"},

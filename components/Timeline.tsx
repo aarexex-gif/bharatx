@@ -8,9 +8,9 @@ type Post = { id: string; name: string; handle: string; text: string; likes: num
 
 const seed: Post[] = [
   { id: "1", name: "Aarex", handle: "@wtfaarex", authorPlan: "premium_plus", pinned: true, likes: 717, demo: false, createdAt: "Pinned",
-    text: "Welcome to BharatX — jahan har Premium feature sabke liye FREE hai:\n✓ Verified badge\n✓ 25,000-character long posts\n✓ Articles\n✓ Edit post anytime\n✓ Analytics\n✓ Bookmark folders\n✓ No ads on Premium\n\nPost karo apni bhasha mein — Hindi, English, Hinglish, sab chalega. #BharatX #India" },
+    text: "Welcome to BharatX — where every Premium feature is FREE for everyone:\n✓ Verified badge\n✓ 25,000-character long posts\n✓ Articles\n✓ Edit post anytime\n✓ Analytics\n✓ Bookmark folders\n✓ No ads on Premium\n\nPost, grow your audience and earn as a creator. #BharatX #India" },
   { id: "2", name: "Priya Sharma", handle: "@priyabuilds", authorPlan: "free", text: "Bengaluru startup scene is on fire. Building in public, day 1. #StartupIndia", likes: 342, demo: true, createdAt: "2h" },
-  { id: "3", name: "Cricket Bharat", handle: "@cricketbharat", authorPlan: "premium", text: "Match day energy! Kaun jeetega aaj? Polls, Spaces aur live trending — sab free.", likes: 1204, demo: true, createdAt: "4h" },
+  { id: "3", name: "Cricket Bharat", handle: "@cricketbharat", authorPlan: "premium", text: "Match day energy! Who wins today? Polls, Spaces and live trending — all free.", likes: 1204, demo: true, createdAt: "4h" },
   { id: "4", name: "Money Samjho", handle: "@moneysamjho", authorPlan: "free", text: "₹500/day leak = ₹15,000/month. See every rupee. Stop leaks. Build buffer.", likes: 589, demo: true, createdAt: "6h" },
 ];
 
@@ -123,7 +123,7 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
           : <PostAvatar name={me.name} />}
         <div className="composer-main">
           <textarea ref={inputRef} rows={2} maxLength={25000} aria-label="Post text"
-            placeholder="Kya ho raha hai, Bharat?" value={text} onChange={(e) => setText(e.target.value)} />
+            placeholder="What is happening, Bharat?" value={text} onChange={(e) => setText(e.target.value)} />
           <p className="composer-hint">Long posts up to 25,000 characters — free for everyone</p>
           <div className="composer-bar">
             <span className="composer-tools">

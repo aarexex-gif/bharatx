@@ -4,18 +4,18 @@ import { useState } from "react";
 import { StudioWidget } from "@/components/widgets";
 
 const TOOLS_GUIDES: [string, string][] = [
-  ["The ultimate guide to Articles on BharatX", "Long-form likho, audience banao"],
-  ["Live Studio: A New Home for Livestreaming", "Spaces aur live video professional tareeke se"],
-  ["The ultimate guide to BharatAI Imagine images", "Post ke liye AI images"],
-  ["The ultimate guide to BharatAI videos", "Short video ideas aur prompts"],
-  ["The ultimate guide to BharatAI Bot for creators", "Reply, hook aur thread help"],
-  ["The ultimate guide to clipping", "Live se viral clips kaato"],
+  ["The ultimate guide to Articles on BharatX", "Write long-form, build an audience"],
+  ["Live Studio: A New Home for Livestreaming", "Spaces and live video, professionally"],
+  ["The ultimate guide to BharatAI Imagine images", "AI images for your posts"],
+  ["The ultimate guide to BharatAI videos", "Short video ideas and prompts"],
+  ["The ultimate guide to BharatAI Bot for creators", "Reply, hook and thread help"],
+  ["The ultimate guide to clipping", "Cut viral clips from live video"],
 ];
 const MONEY_GUIDES: [string, string][] = [
-  ["Original Content Rewards Program", "Original posts se kamao"],
-  ["The ultimate guide to Creator Subscriptions", "Fans se monthly income, 90% tumhara"],
-  ["The ultimate guide to Exclusive Threads", "Subscribers ke liye khaas content"],
-  ["BharatAI Imagine Contest", "Creator contests jald"],
+  ["Original Content Rewards Program", "Earn from original posts"],
+  ["The ultimate guide to Creator Subscriptions", "Monthly fan income, 90% is yours"],
+  ["The ultimate guide to Exclusive Threads", "Exclusive content for subscribers"],
+  ["BharatAI Imagine Contest", "Creator contests coming soon"],
 ];
 
 function Row({ icon, title, sub, badge, href }: { icon: string; title: string; sub?: string; badge?: string; href: string }) {
@@ -36,9 +36,9 @@ export default function Studio() {
   const [subs, setSubs] = useState(75); const [plan, setPlan] = useState("premium");
   const req = plan === "free" ? { v: 5000000, f: 5000, s: 150 } : plan === "premium" ? { v: 2000000, f: 2500, s: 75 } : { v: 1000000, f: 1000, s: 25 };
   const checks: [string, boolean, string][] = [
-    ["18+ years old", age, age ? "Done" : "Confirm karo"],
+    ["18+ years old", age, age ? "Done" : "Please confirm"],
     ["Account 3+ months old, complete profile (name, bio, photo, header)", months >= 3, months + " months"],
-    ["Original content only — copied/reposted content earn nahi karta", true, "Rule"],
+    ["Original content only — copied/reposted content does not earn", true, "Rule"],
     ["Valid views (30 days)", views >= req.v, views.toLocaleString("en-IN") + " / " + req.v.toLocaleString("en-IN")],
     ["Verified followers", followers >= req.f, followers.toLocaleString("en-IN") + " / " + req.f.toLocaleString("en-IN")],
     ["Page subscribers", subs >= req.s, subs + " / " + req.s],
@@ -66,7 +66,7 @@ export default function Studio() {
       <section id="monetization" className="card" style={{ marginTop: 26 }}>
         <p className="pill">Make money on BharatX</p>
         <h2>{eligible ? "🎉 You look eligible — apply for review" : "Check your monetization eligibility"}</h2>
-        <p className="muted">X par Original Content Rewards ke liye Premium + 500 verified followers + 500K verified impressions (90 days) chahiye. BharatX par earning tumhare plan ke hisaab se unlock hoti hai — Free par bhi, bina card ke. Meeting the checklist does not guarantee approval; original-content review hota hai.</p>
+        <p className="muted">On X, Original Content Rewards require Premium + 500 verified followers + 500K verified impressions (90 days). On BharatX, earning unlocks by your plan — even on Free, with no card. Meeting the checklist does not guarantee approval; original-content review applies.</p>
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,190px),1fr))" }}>
           <label>Your plan<select value={plan} onChange={e => setPlan(e.target.value)}>
             <option value="free">Free — ₹0</option><option value="premium">Premium — ₹352.82/mo incl. GST</option><option value="premium_plus">Premium+ — ₹1,060.82/mo incl. GST</option>
@@ -76,11 +76,11 @@ export default function Studio() {
           <label>Verified followers<input type="number" min={0} value={followers} onChange={e => setFollowers(Math.max(0, +e.target.value || 0))} /></label>
           <label>Page subscribers<input type="number" min={0} value={subs} onChange={e => setSubs(Math.max(0, +e.target.value || 0))} /></label>
         </div>
-        <label className="studio-age"><input type="checkbox" checked={age} onChange={e => setAge(e.target.checked)} /> Main 18+ hu aur payout UPI/bank details apne naam par dunga/dungi</label>
+        <label className="studio-age"><input type="checkbox" checked={age} onChange={e => setAge(e.target.checked)} /> I am 18+ and my payout UPI/bank details are in my own name</label>
         <ul className="elig-list">
           {checks.map(([label, ok, val]) => <li key={label}><span className={ok ? "elig-ok" : "elig-no"}>{ok ? "✓" : "○"}</span><span>{label}</span><small>{val}</small></li>)}
         </ul>
-        <p className="muted">Qualified views = original posts par real, unique views. Bot/fake/copied views, self-viewing rings = no payout. Payout ₹500 se, monthly UPI/bank. Estimates guarantee nahi hain.</p>
+        <p className="muted">Qualified views = real, unique views on original posts. Bot/fake/copied views and self-viewing rings = no payout. Payouts from ₹500, monthly via UPI/bank. Estimates are not guarantees.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Link className="btn" href="/pricing">{plan === "free" ? "See earning plans" : "Become a Premium Creator"}</Link>
           <Link className="btn2" href="/pricing">Earning calculator</Link>
@@ -108,7 +108,7 @@ export default function Studio() {
       <h2 className="studio-section">Support</h2>
       <div className="studio-list">
         <Row icon="✉" title="Contact support" href="/help" />
-        <Row icon="?" title="Learn more" sub="Monetization rules aur payout help" href="/help" />
+        <Row icon="?" title="Learn more" sub="Monetization rules and payout help" href="/help" />
       </div>
     </main>
   );

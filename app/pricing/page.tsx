@@ -119,7 +119,7 @@ export default function Pricing() {
           </div>}
         </div>
         {tab==="personal"&&<>
-        <p className="muted">Grok/X Premium India me ₹2,833/month (annual) se shuru hota hai, Super ₹11,299, Ultra ₹22,599. BharatX wahi power Bharat ke price par — GST breakup pehle se clear, koi hidden charge nahi.</p>
+        <p className="muted">Grok/X Premium in India starts at ₹2,833/month (annual), Super ₹11,299, Ultra ₹22,599. BharatX offers the same power at Indian prices — GST breakup shown upfront, no hidden charges.</p>
         <div className="grok-tiers">
           {TIERS.map(t=>(
           <section key={t.id} className={"card grok-tier"+(t.popular?" tier-popular":"")}>
@@ -137,7 +137,7 @@ export default function Pricing() {
             <p className="grok-earn">💰 {t.earn}</p>
           </section>))}
         </div>
-        <p className="muted" style={{fontSize:13}}>Prices base + 18% GST on top, breakup har card par. Subscriptions auto-renew until cancelled; cancel anytime before renewal. AI usage/reach opportunity badhate hain — views aur earning guarantee nahi hoti. AI videos, cloud agents aur code hosting roadmap par hain (Soon), abhi live claim nahi.</p>
+        <p className="muted" style={{fontSize:13}}>Prices are base + 18% GST on top, with the breakup on every card. Subscriptions auto-renew until cancelled; cancel anytime before renewal. AI usage and reach improve opportunity — views and earnings are not guaranteed. AI videos, cloud agents and code hosting are on the roadmap (Soon), not claimed live yet.</p>
         <section className="card" style={{marginTop:18}}><h3>Compare features across plans</h3>
           <div style={{overflowX:"auto"}}><table style={{minWidth:720}}><thead><tr><th>Feature</th>{TIERS.map(t=><th key={t.id}>{t.name}</th>)}</tr></thead>
           <tbody>{[["AI usage","Limited","Shared","4x Plus","15x Plus","50x Plus"],["BharatAI Chat","Limited","✓","✓","✓","✓"],["BharatAI Bot","—","—","✓","✓","✓"],["Deep Think priority","—","—","✓","✓","First"],["Image understanding","✓","✓","✓","✓","✓"],["Ad-free","—","—","✓","✓","✓"],["Reach boost","Starter","Starter","2×","4×","4× + priority"],["View earning rate","₹2,000/1M","₹2,000/1M","₹4,000/1M","₹6,000/1M","₹6,000/1M"],["API access","—","Preview","Preview","✓","✓"]].map(row=>(<tr key={row[0]}>{row.map((c,i)=><td key={i}>{i===0?<b>{c}</b>:c}</td>)}</tr>))}</tbody></table></div>
@@ -167,14 +167,14 @@ export default function Pricing() {
         </div>}
         {tab==="api"&&<section className="card">
           <h3>BharatAI Developer API</h3>
-          <p className="muted">Models, context, per-token pricing aur API console — Grok docs jaisa saaf page, BharatX ke honest launch prices ke saath.</p>
+          <p className="muted">Models, context, per-token pricing and the API console — a clean docs page with honest BharatX launch prices.</p>
           <div className="statgrid">
             <div className="card"><span className="muted">BharatAI Flash</span><div className="price">₹40</div><span className="muted">/1M input tokens + GST · fast chat/code</span></div>
             <div className="card"><span className="muted">BharatAI Deep</span><div className="price">₹120</div><span className="muted">/1M input tokens + GST · reasoning</span></div>
             <div className="card"><span className="muted">Context</span><div className="price">1M</div><span className="muted">tokens long context</span></div>
           </div>
           <p style={{marginTop:16}}><Link className="btn" href="/developers">Developer Docs &amp; Models</Link>{" "}<Link className="btn2" href="/developers/console">API Console</Link></p>
-          <p className="muted" style={{fontSize:13}}>API abhi preview hai — keys console se waitlist/preview access milega, billing launch par GST invoice ke saath.</p>
+          <p className="muted" style={{fontSize:13}}>The API is in preview — get waitlist/preview access from the keys console; billing starts at launch with a GST invoice.</p>
         </section>}
       </section>
 

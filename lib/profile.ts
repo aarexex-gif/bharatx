@@ -20,8 +20,8 @@ const LS_KEY = "bharatx-profile-v1";
 export const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const RESERVED = new Set(["admin", "bharatx", "support", "help", "login", "settings", "explore", "profile", "official", "moderator", "root", "api"]);
 
-const STALE_BIO = /Premium sabke liye FREE|Creators earn from 1M views/;
-export const DEFAULT_BIO = "Building BharatX 🇮🇳 India ka apna X. Post in your language, grow your audience, earn as a creator.";
+const STALE_BIO = /Premium sabke liye FREE|Creators earn from 1M views|India ka apna X/;
+export const DEFAULT_BIO = "Building BharatX 🇮🇳 India's own X. Post in your language, grow your audience, earn as a creator.";
 export function cleanBio(bio: string): string { return STALE_BIO.test(bio) ? DEFAULT_BIO : bio; }
 
 export function normalizeUsername(raw: string): string {

@@ -62,9 +62,9 @@ export default function Login() {
       </div>
       <section className="login-brand">
         <div className="login-brand-inner">
-          <p className="login-eyebrow"><span className="login-live-dot" /> India ka apna social platform</p>
+          <p className="login-eyebrow"><span className="login-live-dot" /> India's own social platform</p>
           <div className="login-wordmark"><Wordmark target="primary" /></div>
-          <p className="login-tagline">India ka apna X.<br />Premium features, <em>free for everyone.</em></p>
+          <p className="login-tagline">India's own X.<br />Premium features, <em>free for everyone.</em></p>
           <ul className="login-points">
             <li><CheckIcon /> Long posts, Articles &amp; BharatAI</li>
             <li><CheckIcon /> Live trending from across India</li>

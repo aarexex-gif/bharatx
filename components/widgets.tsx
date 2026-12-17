@@ -30,7 +30,7 @@ export function ArticlesWidget(){
   function publish(){if(!title.trim()||!body.trim())return;setItems([{id:Date.now().toString(),title,body,createdAt:new Date().toLocaleString("en-IN")},...items]);setTitle("");setBody("");}
   return(<div><section className="card"><h2>Write Article (free)</h2>
   <input placeholder="Article title" value={title} onChange={e=>setTitle(e.target.value)}/>
-  <textarea rows={8} placeholder="Write long-form… Hindi, English, Hinglish sab chalega." value={body} onChange={e=>setBody(e.target.value)} style={{marginTop:10}}/>
+  <textarea rows={8} placeholder="Write long-form…" value={body} onChange={e=>setBody(e.target.value)} style={{marginTop:10}}/>
   <p className="muted">{body.trim()?body.trim().split(/\s+/).length:0} words · {Math.max(1,Math.round((body.trim()?body.trim().split(/\s+/).length:0)/200))} min read</p>
   <button className="btn" onClick={publish}>Publish Article</button></section>
   {items.map(a=>(<article className="card" key={a.id} style={{marginTop:12}}><h3>{a.title}</h3><p className="muted">Aarex @wtfaarex · {a.createdAt}</p>
@@ -78,7 +78,7 @@ export function CallsWidget(){
   <h3>Call log</h3><p className="muted">Priya Sharma · yesterday · 12 min · Priya called you</p></section></div>);
 }
 export function MessagesWidget(){
-  const [msgs,setMsgs]=useState<{from:string;text:string}[]>([{from:"Priya",text:"BharatX launch kab hai? 🔥"},{from:"me",text:"Bahut jald. Premium free, earning unlock creator scale par."}]);
+  const [msgs,setMsgs]=useState<{from:string;text:string}[]>([{from:"Priya",text:"When does BharatX launch? 🔥"},{from:"me",text:"Very soon. Premium is free, and earning unlocks at creator scale."}]);
   const [text,setText]=useState("");const [disappear,setDisappear]=useState(false);
   function send(){if(!text.trim())return;setMsgs([...msgs,{from:"me",text}]);setText("");}
   return(<div><section className="card"><h2>🔐 Messages · End-to-end encrypted</h2>
