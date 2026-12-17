@@ -122,7 +122,6 @@ const MAIN: [string, string, string][] = [
  ["/notifications", "Notifications", "bell"],
  ["/explore#follow", "Follow", "follow"],
  ["/messages", "Chat", "chat"],
- ["/ai", "BharatAI", "ai"],
  ["/profile", "Profile", "profile"],
 ];
 const MORE: [string, string, string][] = [
@@ -289,7 +288,7 @@ export function SideBar() {
 export function BottomNav() {
  const path = usePathname() || "/";
  if (isAuthScreen(path)) return null;
- const items = MAIN.filter(([h]) => ["/", "/explore", "/notifications", "/messages", "/ai"].includes(h));
+ const items = MAIN.filter(([h]) => ["/", "/explore", "/notifications", "/messages"].includes(h));
  return (
  <nav className="bottomnav" aria-label="Mobile">
  {items.map(([h, l, icon]) => (

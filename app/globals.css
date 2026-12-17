@@ -1270,7 +1270,7 @@ input,textarea,select{letter-spacing:-.01em}
    lightning and cyan crystal. The whole product now lives on that
    same navy so the mark blends seamlessly — no white card, no
    contrast mismatch, anywhere. Other themes stay selectable. */
-:root,html[data-theme="jatayu"]{
+html[data-theme="jatayu"]{
   --bg:#050510;--surface:#0a0a1c;--surface2:#11112a;--text:#f6f1e7;
   --muted:#a8a4c4;--border:#23234a;--accent:#f5b942;--accent-text:#1a1002;
   --link:#38d6f5;color-scheme:dark}
@@ -1520,7 +1520,7 @@ html[data-theme="jatayu"]{scrollbar-color:#2c2c5c #050510}
    Single transparent logo, gentle fade + scale, then into the app.
    No layers, no box, no Skip. Total 1.2s. */
 .bx-entry{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
-  background:#050510;pointer-events:none;
+  background:#ffffff;pointer-events:none;
   animation:bxEntryFade 1.2s cubic-bezier(.4,0,.2,1) both}
 .bx-entry-logo{width:min(62vmin,420px);height:auto;background:transparent;border:0;
   box-shadow:none;pointer-events:none;will-change:transform,opacity;
@@ -1580,7 +1580,7 @@ html,body{max-width:100%;overflow-x:clip}
 .bx-jatayu img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;
   object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;
   box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important;
-  mix-blend-mode:screen;animation:jatayuGlowOnly 3.6s ease-in-out infinite!important;transform:none!important}
+  mix-blend-mode:normal;animation:jatayuGlowOnly 3.6s ease-in-out infinite!important;transform:none!important}
 @keyframes jatayuGlowOnly{
   0%,100%{filter:drop-shadow(0 0 6px rgba(255,140,0,.40))}
   50%{filter:drop-shadow(0 0 10px rgba(255,150,20,.55)) drop-shadow(0 0 14px rgba(34,211,238,.22))}}
@@ -1599,7 +1599,7 @@ html,body{max-width:100%;overflow-x:clip}
 .login-logo-mobile .bx-jatayu{width:min(124px,36vw)!important;height:min(124px,36vw)!important}
 .bx-entry{overflow:hidden!important;max-width:100vw}
 .bx-entry-logo{width:min(68vw,380px)!important;max-width:68vw;max-height:68dvh;object-fit:contain;
-  mix-blend-mode:screen;background:transparent!important;border:0!important;box-shadow:none!important}
+  mix-blend-mode:normal;background:transparent!important;border:0!important;box-shadow:none!important}
 @media(max-width:820px){
   .topbar{min-height:calc(54px + env(safe-area-inset-top))}
   .topbar .bx-jatayu{width:42px!important;height:42px!important}
