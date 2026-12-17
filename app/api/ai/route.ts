@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {fetchHeadlines} from "@/lib/rss";
 export const maxDuration=60;
 // Model routing: Fast=flash-lite (speed), Auto=smart mix, Deep Think=best reasoning first.
 // Fallback chain har route me hai taaki ek model busy/404 ho to jawab phir bhi mile.
@@ -24,7 +25,13 @@ export async function POST(req:NextRequest){
   if(h&&typeof h.text==="string"&&h.text.trim())
    contents.push({role:h.role==="user"?"user":"model",parts:[{text:h.text.slice(0,8000)}]});
  }
- const parts:any[]=[{text:`[Mode: ${mode}] ${prompt.slice(0,30000)}`}];
+ let liveContext=""; let liveSources:{title:string;url:string}[]=[];
+ if(!image&&(mode==="news"||mode==="fact-check"||/\b(aaj|today|latest|news|trending|headline)\b/i.test(prompt))){
+  try{const hs=await fetchHeadlines(/cricket/i.test(prompt)?"cricket":/business|market|sensex|nifty/i.test(prompt)?"business":/tech|ai\b/i.test(prompt)?"tech":"india",12);
+   liveContext="\n\n[LIVE HEADLINES just fetched — answer ONLY from these for current facts, cite source names, do not invent beyond them]\n"+hs.map((h,i)=>`${i+1}. ${h.title} (${h.source}, ${h.publishedAt})`).join("\n");
+   liveSources=hs.slice(0,6).map(h=>({title:h.source,url:h.link}));}catch{}
+ }
+ const parts:any[]=[{text:`[Mode: ${mode}] ${prompt.slice(0,30000)}${liveContext}`}];
  if(image)parts.push({inlineData:{mimeType:image.mime,data:image.data}});
  contents.push({role:"user",parts});
  const deep=modelPref==="Deep Think";
@@ -37,7 +44,7 @@ export async function POST(req:NextRequest){
     const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),deep?45000:30000);
     const payload:any={systemInstruction:{parts:[{text:SYSTEM}]},contents,
       generationConfig:{temperature:deep?0.35:0.7,maxOutputTokens:deep?8192:4096,
-        ...(deep?{thinkingConfig:{thinkingBudget:4096}}:{})}};
+        ...(deep&&!model.includes("lite")?{thinkingConfig:{thinkingBudget:4096}}:{})}};
     if(useGrounding)payload.tools=[{google_search:{}}];
     const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
      method:"POST",signal:ctrl.signal,
@@ -51,7 +58,7 @@ export async function POST(req:NextRequest){
     if(reply.trim()){
      const chunks=cand?.groundingMetadata?.groundingChunks||[];
      const sources=chunks.map((c:any)=>({title:c?.web?.title||"",url:c?.web?.uri||""})).filter((s:any)=>s.url).slice(0,6);
-     return NextResponse.json({ok:true,demo:false,reply,model,grounded:useGrounding&&sources.length>0,sources});
+     return NextResponse.json({ok:true,demo:false,reply,model,grounded:(useGrounding&&sources.length>0)||liveSources.length>0,sources:sources.length?sources:liveSources});
     }
     lastErr="empty reply";
    }catch(e:any){lastErr=e?.name==="AbortError"?"timeout":"network";}
