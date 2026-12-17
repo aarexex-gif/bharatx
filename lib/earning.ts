@@ -53,7 +53,7 @@ export const EARNING_PLANS: EarningPlan[] = [
  },
  {
  id: "premium",
- name: "Bharat Premium",
+ name: "Premium",
  spend: 299,
  yearlySpend: 2999,
  rate: 4000,
@@ -75,7 +75,7 @@ export const EARNING_PLANS: EarningPlan[] = [
  },
  {
  id: "premium_plus",
- name: "Bharat Premium+",
+ name: "Premium+",
  spend: 899,
  yearlySpend: 8999,
  rate: 6000,

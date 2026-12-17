@@ -119,7 +119,7 @@ export default function Pricing() {
  </div>}
  </div>
  {tab==="personal"&&<>
- <p className="muted">For individuals and creators. X Premium in India starts at ₹2,833/month; BharatX prices below include GST, with no hidden charges. Companies: see BharatX Business.</p>
+ <p className="muted">For individuals and creators. X Premium in India starts at ₹2,833/month; BharatX prices below include GST, with no hidden charges. Companies: <Link href="/business">see BharatX Business</Link>.</p>
  <div className="grok-tiers">
  {TIERS.map(t=>(
  <section key={t.id} className={"card grok-tier"+(t.popular?" tier-popular":"")}>
@@ -144,12 +144,12 @@ export default function Pricing() {
  </section></>}
  {tab==="teams"&&<div className="grok-teams">
  <section className="card grok-team-card">
- <div className="monetize-head"><h3>Teams</h3><span className="pill">Premium · Super · Ultra seats</span></div>
+ <div className="monetize-head"><h3>Teams</h3><span className="pill">Premium · Premium+ · Ultra seats</span></div>
  <div className="price">₹352.82<span className="muted" style={{fontSize:15}}>/seat/month incl. GST</span></div>
- <p><b>Individual</b> <span className="muted">usage pool shared across products · Super seat ₹1,060.82, Ultra seat ₹2,948.82 incl. GST</span></p>
+ <p><b>Individual</b> <span className="muted">usage pool shared across products · Premium+ seat ₹1,060.82, Ultra seat ₹2,948.82 incl. GST</span></p>
  <p><Link className="btn" href="/business">Get Teams</Link></p>
  <div className="grok-workspace"><p className="muted">Workspace · Your team · mix seat types</p>
- <p> Creator lead <span className="pill">Ultra</span></p><p> Editor <span className="pill">Super</span></p><p> Support <span className="pill">Premium</span></p></div>
+ <p> Creator lead <span className="pill">Ultra</span></p><p> Editor <span className="pill">Premium+</span></p><p> Support <span className="pill">Premium</span></p></div>
  <span className="pill">One bill · every seat, any tier</span>
  <p className="grok-feat-head">For teams that build together</p>
  <ul className="tier-list"><li>BharatAI Chat + Bot + Build</li><li>BharatAI API access</li><li>Team marketplace for rules, skills &amp; plugins (Soon)</li><li>Usage analytics &amp; centralised billing</li><li>Team-wide privacy settings</li><li>Mix and match seat types</li></ul>
@@ -176,135 +176,6 @@ export default function Pricing() {
  <p style={{marginTop:16}}><Link className="btn" href="/developers">Developer Docs &amp; Models</Link>{" "}<Link className="btn2" href="/developers/console">API Console</Link></p>
  <p className="muted" style={{fontSize:13}}>The API is in preview — get waitlist/preview access from the keys console; billing starts at launch with a GST invoice.</p>
  </section>}
- </section>
-
- <div
- className="grid"
- style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,250px),1fr))", alignItems: "stretch" }}
- >
- {EARNING_PLANS.map((p) => (
- <section
- className="card"
- key={p.id}
- style={{
- display: "flex",
- flexDirection: "column",
- borderColor: p.id === "premium" ? "#f97316" : undefined,
- boxShadow: p.id === "premium" ? "0 18px 45px rgba(249,115,22,.16)" : undefined,
- }}
- >
- <p className="pill" style={{ alignSelf: "flex-start" }}>{p.badge}</p>
- <h2>{p.name}</h2>
- <div className="price">
- {p.spend>0?inrExact(totalWithGst(p.spend)):inr(p.spend)}
- {p.spend > 0 && <span className="muted" style={{ fontSize: 16 }}>/month incl. GST</span>}
- </div>
- {p.spend > 0 && (
- <p className="muted" style={{ marginTop: 2 }}>
- Includes 18% GST · Yearly {inrExact(totalWithGst(p.yearlySpend))} incl. GST
- </p>
- )}
- <p className="muted">{p.tagline}</p>
-
- <div
- style={{
- padding: 16,
- borderRadius: 16,
- background: "var(--surface2)",
- border: "1px solid var(--border)",
- }}
- >
- <b>{p.unlockLabel}</b>
- <p style={{ margin: "8px 0 0" }}>
- <b>{compact(p.requirements.views)} valid views</b> in 30 days
- <br />
- <b>{p.requirements.followers.toLocaleString("en-IN")}</b>{" "}
- verified followers
- <br />
- <b>{p.requirements.subscribers}</b> page subscribers
- </p>
- <p style={{ marginBottom: 0 }}>
- Then earn <b>{inr(p.rate)} per 1M valid views</b>
- </p>
- </div>
-
- <div style={{marginTop:14,padding:14,borderRadius:16,border:"1px solid var(--border)",background:p.id==="free"?"transparent":"linear-gradient(135deg,rgba(249,115,22,.14),rgba(251,191,36,.08))"}}>
- <b> {p.reachBoost}</b>
- <p className="muted" style={{margin:"6px 0 0"}}>{p.reachDetail}</p>
- </div>
- <ul style={{ paddingLeft: 20, lineHeight: 1.75 }}>
- {p.features.map((feature) => (
- <li key={feature}>{feature}</li>
- ))}
- <li>Creator subscriptions: <b>90% to you</b></li>
- <li>UPI tips: <b>100% to you in year one</b></li>
- </ul>
-
- <p className="muted">
- Net at eligibility threshold: view earning is{" "}
- <b>{inr((p.requirements.views / 1_000_000) * p.rate)} gross</b>
- {p.spend > 0 ? ` − ${inrExact(totalWithGst(p.spend))} plan incl. GST = ${inrExact((p.requirements.views / 1_000_000) * p.rate - totalWithGst(p.spend))} net` : " with no plan spend"}
- , before fees/taxes.
- </p>
- <div style={{ marginTop: "auto" }}>
- {p.spend > 0 ? <CheckoutBtn plan={p.id} /> : <span className="pill">No card needed to start</span>}
- </div>
- </section>
- ))}
- </div>
-
- <section className="card" style={{ marginTop: 20 }}>
- <h2>Compare your unlock path</h2>
- <div style={{ overflowX: "auto" }}>
- <table style={{ minWidth: 680 }}>
- <thead>
- <tr>
- <th>Plan</th>
- <th>Unlock requirement</th>
- <th>Reach</th>
- <th>View rate</th>
- <th>Subscriptions</th>
- <th>Tips</th>
- <th>Best for</th>
- </tr>
- </thead>
- <tbody>
- <tr>
- <td><b>Free</b><br />₹0/month</td>
- <td>5M views + 5,000 verified followers + 150 subscribers</td>
- <td>Starter reach</td>
- <td>₹2,000 / 1M</td>
- <td>90% to creator</td>
- <td>100% year one</td>
- <td>Growing creators</td>
- </tr>
- <tr>
- <td><b>Premium</b><br />₹299/month + 18% GST = ₹352.82 total</td>
- <td>2M views + 2,500 verified followers + 75 subscribers</td>
- <td><b>2× boost</b> + priority replies</td>
- <td>₹4,000 / 1M</td>
- <td>90% to creator</td>
- <td>100% year one</td>
- <td>Most creators</td>
- </tr>
- <tr>
- <td><b>Premium+</b><br />₹899/month + 18% GST = ₹1,060.82 total</td>
- <td>1M views + 1,000 verified followers + 25 subscribers</td>
- <td><b>4× boost</b> + trending priority + spotlight</td>
- <td>₹6,000 / 1M</td>
- <td>90% to creator</td>
- <td>100% year one</td>
- <td>Serious creators &amp; teams</td>
- </tr>
- </tbody>
- </table>
- </div>
- <p className="muted">
- Fair design: Free stays free while you grow; paid plans buy stronger
- distribution, a lower unlock bar, higher rate and pro features. Reach boost improves
- distribution opportunity — it does not guarantee views, followers or earnings. No hidden
- deductions in the calculator.
- </p>
  </section>
 
  <section className="card" style={{ marginTop: 20 }}>
