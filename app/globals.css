@@ -1549,3 +1549,16 @@ html[data-theme="jatayu"]{scrollbar-color:#2c2c5c #050510}
   .ai-composer textarea{font-size:16px!important}
   .ai-suggestions button{font-size:13.5px;padding:9px 13px}
 }
+
+/* ===== Owner fix 18 Dec: no footer condition, logo blends, no box =====
+   Header/sidebar/login logo: transparent parents, radial feather mask
+   so no sharp square edge can ever show against the dark theme. */
+.site-footer{padding:18px 16px 96px;text-align:center}
+.site-footer p{margin:0;font-size:13px;color:var(--muted)}
+.topbar .logo,.topbar .bx-wordmark,.drawer-logo,.bx-sidebar-brand,
+.login-wordmark,.login-logo-mobile{background:transparent!important;border:0!important;box-shadow:none!important}
+.bx-jatayu{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.bx-jatayu img{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 62%,rgba(0,0,0,.75) 78%,transparent 96%)!important;
+  mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 62%,rgba(0,0,0,.75) 78%,transparent 96%)!important}
+.topbar .bx-jatayu{width:58px;height:58px;margin:-6px 0}
