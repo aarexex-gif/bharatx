@@ -30,7 +30,7 @@ export default function Splash() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className="bx-entry-logo"
-        src="/icons/jatayu-transparent.png"
+        src="/icons/jatayu-transparent.png?v=3"
         alt=""
         draggable={false}
       />

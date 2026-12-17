@@ -9,7 +9,7 @@ export function BharatXMark({ className = "bx-mark" }: { className?: string }) {
   return (
     <span className={`bx-jatayu ${className}`} role="img" aria-label="BharatX">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icons/jatayu-transparent.png" alt="" draggable={false} />
+      <img src="/icons/jatayu-transparent.png?v=3" alt="" draggable={false} />
     </span>
   );
 }

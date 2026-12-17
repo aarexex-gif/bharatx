@@ -1606,3 +1606,17 @@ html,body{max-width:100%;overflow-x:clip}
   .login-logo-mobile .bx-jatayu{width:min(112px,34vw)!important;height:min(112px,34vw)!important}
 }
 @media(prefers-reduced-motion:reduce){.bx-jatayu img{animation:none!important}}
+
+/* ===== Logo halo/box FINAL fix — white theme (18 Dec) =====
+   The faint square was the drop-shadow glow clipped by the logo's
+   square bounds (overflow:hidden + contain:paint). No glow, no clip,
+   no mask, no background: the cleaned alpha artwork sits directly
+   on the page. Artwork fringe alpha was also stripped in the PNG. */
+.bx-jatayu{overflow:visible!important;contain:none!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important}
+.bx-jatayu img{filter:none!important;animation:none!important;transform:none!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-mask-image:none!important;mask-image:none!important;mix-blend-mode:normal!important}
+.bx-entry-logo{filter:none!important;background:transparent!important;box-shadow:none!important}
+.topbar .logo,.topbar .bx-wordmark,.drawer-logo,.drawer-head,.bx-sidebar-brand,.side-logo{
+  overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
