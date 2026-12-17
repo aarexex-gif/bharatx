@@ -8,7 +8,7 @@ import { Inter } from "next/font/google";
 // equivalent: clean, professional, similar proportions and weights.
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "600", "800"],
   variable: "--font-inter",
   display: "optional",
   preload: true,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" },
 };
 // Apply saved theme before first paint (no flash).
-const themeInit = `try{var t=localStorage.getItem('bharatx-theme-v2');if(t)document.documentElement.dataset.theme=t;}catch(e){}`;
+const themeInit = `try{var v=['clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v2');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
 // Splash once per session: hide before first paint if already seen / reduced motion.
 const splashInit = `try{if(sessionStorage.getItem('bharatx-splash-seen')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('splash-skip');else document.documentElement.classList.add('splash-pending','splash-lock');}catch(e){document.documentElement.classList.add('splash-pending');}`;
 export default function RootLayout({ children }: { children: React.ReactNode }) {

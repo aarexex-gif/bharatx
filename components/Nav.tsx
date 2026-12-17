@@ -8,19 +8,31 @@ import { supabase, toAuthUserInfo, upsertOwnProfile, markSignedIn, clearSignedIn
 // Session-aware chrome: avatar/name/Sign out when signed in via Supabase
 // Auth (Google), Join Free otherwise. Chrome is hidden entirely on the
 // login / auth-callback screens — first impression is the login page only.
+// Shared singleton: TopBar + SideBar previously each ran getSession +
+// onAuthStateChange + profile upsert (duplicate network on every page).
+let cachedUser: AuthUserInfo | null = null;
+let authStarted = false;
+const authListeners = new Set<(u: AuthUserInfo | null) => void>();
+function startAuth() {
+  if (authStarted || !supabase) return;
+  authStarted = true;
+  const emit = (u: AuthUserInfo | null) => { cachedUser = u; authListeners.forEach((f) => f(u)); };
+  supabase.auth.getSession().then(({ data }) => {
+    emit(toAuthUserInfo(data.session?.user ?? null));
+    if (data.session) { markSignedIn(); upsertOwnProfile().catch(() => false); }
+  }).catch(() => {});
+  supabase.auth.onAuthStateChange((_e, session) => {
+    emit(toAuthUserInfo(session?.user ?? null));
+    if (session) markSignedIn();
+  });
+}
 function useAuthUser(): AuthUserInfo | null {
-  const [user, setUser] = useState<AuthUserInfo | null>(null);
+  const [user, setUser] = useState<AuthUserInfo | null>(cachedUser);
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(toAuthUserInfo(data.session?.user ?? null));
-      if (data.session) { markSignedIn(); upsertOwnProfile().catch(() => false); }
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      setUser(toAuthUserInfo(session?.user ?? null));
-      if (session) { markSignedIn(); upsertOwnProfile().catch(() => false); }
-    });
-    return () => sub.subscription.unsubscribe();
+    authListeners.add(setUser);
+    startAuth();
+    setUser(cachedUser);
+    return () => { authListeners.delete(setUser); };
   }, []);
   return user;
 }

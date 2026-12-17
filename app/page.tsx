@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Timeline from "@/components/Timeline";
-import Trending from "@/components/Trending";
+import dynamic from "next/dynamic";
+const Trending = dynamic(() => import("@/components/Trending"), { ssr: false });
 import { supabase, markSignedIn } from "@/lib/supabase";
 
 // Login-first: unauthenticated visitors go to the clean login page
@@ -17,6 +18,13 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<"foryou" | "following">("foryou");
   const [query, setQuery] = useState("");
+  const [showRail, setShowRail] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1025px)");
+    const sync = () => setShowRail(mq.matches);
+    sync(); mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (!supabase) { router.replace("/login"); return; }
@@ -64,7 +72,7 @@ export default function Home() {
         </div>
         <Timeline followingOnly={tab === "following"} />
       </section>
-      <aside className="home-rail">
+      {showRail && (<aside className="home-rail">
         <form className="rail-search" role="search" onSubmit={(e) => { e.preventDefault(); router.push("/explore" + (query.trim() ? `?q=${encodeURIComponent(query.trim())}` : "")); }}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
           <input aria-label="Search BharatX" placeholder="Search BharatX" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -84,7 +92,7 @@ export default function Home() {
           <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/help">Help</Link>
           <br />© 2026 BharatX · Made in India
         </p>
-      </aside>
+      </aside>)}
     </main>
   );
 }

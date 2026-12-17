@@ -13,16 +13,22 @@ export const THEMES = [
 ] as const;
 
 export function applyTheme(id: string) {
-  document.documentElement.dataset.theme = id;
-  try { localStorage.setItem("bharatx-theme-v2", id); } catch {}
+  const t = THEMES.find((x) => x.id === id) || THEMES[0];
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  root.dataset.theme = t.id;
+  root.style.colorScheme = t.id === "clean-light" ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
+  try { localStorage.setItem("bharatx-theme-v2", t.id); } catch {}
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
 }
 
 /** Theme picker — Settings > Appearance only (never in headers). */
 export default function ThemePicker() {
   const [theme, setTheme] = useState("clean-light");
   useEffect(() => {
-    const saved = (() => { try { return localStorage.getItem("bharatx-theme-v2"); } catch { return null; } })();
-    if (saved) setTheme(saved);
+    const current = document.documentElement.dataset.theme;
+    if (current && THEMES.some((t) => t.id === current)) setTheme(current);
   }, []);
   return (
     <section className="card appearance-card" id="appearance" style={{ marginBottom: 16 }}>

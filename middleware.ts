@@ -12,7 +12,7 @@ export async function middleware(req: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let signedIn = Boolean(req.cookies.get("bharatx_session_hint"));
-  if (url && anonKey) {
+  if (url && anonKey && !signedIn) {
     const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll() { return req.cookies.getAll(); },

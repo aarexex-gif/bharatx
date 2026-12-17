@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { fetchDbPosts, insertDbPost, supabase, supabaseConfigured, toAuthUserInfo } from "@/lib/supabase";
 import { rankFeed } from "@/lib/reach";
 
@@ -36,6 +36,27 @@ function ActionIcon({ kind }: { kind: "reply" | "repost" | "like" | "bookmark" |
 
 const COMPOSER_TOOLS = ["Image", "GIF", "Poll", "Emoji", "Location"] as const;
 
+const PostRow = memo(function PostRow({ p, act }: { p: Post; act: (id: string, kind: "like" | "bookmark" | "repost") => void }) {
+  return (
+    <article className="post">
+      <PostAvatar name={p.name} />
+      <div className="post-main">
+        <p className="post-head"><b>{p.name}</b>
+          <span className="verified" aria-label="Verified" title="Verified">✓</span>
+          <span className="muted">{p.handle} · {p.createdAt}{p.demo ? " · DEMO" : ""}</span></p>
+        <p className="post-text">{p.text}</p>
+        <div className="actions">
+          <button aria-label="Reply"><ActionIcon kind="reply" /></button>
+          <button aria-label="Repost" aria-pressed={!!p.reposted} className={p.reposted ? "acted" : ""} onClick={() => act(p.id, "repost")}><ActionIcon kind="repost" /></button>
+          <button aria-label="Like" aria-pressed={!!p.liked} className={p.liked ? "liked" : ""} onClick={() => act(p.id, "like")}><ActionIcon kind="like" /><span>{p.likes.toLocaleString("en-IN")}</span></button>
+          <button aria-label="Bookmark" aria-pressed={!!p.bookmarked} className={p.bookmarked ? "acted" : ""} onClick={() => act(p.id, "bookmark")}><ActionIcon kind="bookmark" /></button>
+          <button aria-label="Share"><ActionIcon kind="share" /></button>
+        </div>
+      </div>
+    </article>
+  );
+});
+
 export default function Timeline({ followingOnly = false }: { followingOnly?: boolean }) {
   const [posts, setPosts] = useState<Post[]>(seed);
   const [text, setText] = useState("");
@@ -70,12 +91,12 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
     setPosts([{ id: dbId || Date.now().toString(), name: me.name, handle: "@wtfaarex", authorPlan: "free", text: body, likes: 0, createdAt: "now" }, ...posts]);
     setText("");
   }
-  function act(id: string, kind: "like" | "bookmark" | "repost") {
-    setPosts(posts.map((p) => p.id !== id ? p
+  const act = useCallback((id: string, kind: "like" | "bookmark" | "repost") => {
+    setPosts((prev) => prev.map((p) => p.id !== id ? p
       : kind === "like" ? { ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) }
       : kind === "repost" ? { ...p, reposted: !p.reposted }
       : { ...p, bookmarked: !p.bookmarked }));
-  }
+  }, []);
 
   // For You uses plan-weighted ranking (lib/reach.ts): Free authors are
   // reach-capped in discovery, Premium 2x, Premium+ 4x. Following is
@@ -110,26 +131,7 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
         </div>
       </section>
 
-      {visible.map((p) => (
-        <article className="post" key={p.id}>
-          <PostAvatar name={p.name} />
-          <div className="post-main">
-            <p className="post-head">
-              <b>{p.name}</b>
-              <span className="verified" aria-label="Verified" title="Verified">✓</span>
-              <span className="muted">{p.handle} · {p.createdAt}{p.demo ? " · DEMO" : ""}</span>
-            </p>
-            <p className="post-text">{p.text}</p>
-            <div className="actions">
-              <button aria-label="Reply"><ActionIcon kind="reply" /></button>
-              <button aria-label="Repost" aria-pressed={!!p.reposted} className={p.reposted ? "acted" : ""} onClick={() => act(p.id, "repost")}><ActionIcon kind="repost" /></button>
-              <button aria-label="Like" aria-pressed={!!p.liked} className={p.liked ? "liked" : ""} onClick={() => act(p.id, "like")}><ActionIcon kind="like" /><span>{p.likes.toLocaleString("en-IN")}</span></button>
-              <button aria-label="Bookmark" aria-pressed={!!p.bookmarked} className={p.bookmarked ? "acted" : ""} onClick={() => act(p.id, "bookmark")}><ActionIcon kind="bookmark" /></button>
-              <button aria-label="Share"><ActionIcon kind="share" /></button>
-            </div>
-          </div>
-        </article>
-      ))}
+      {visible.map((p) => <PostRow key={p.id} p={p} act={act} />)}
       {followingOnly && visible.length <= 1 && (
         <p className="muted timeline-empty">Posts from people you follow will appear here. Explore BharatX to find accounts to follow.</p>
       )}

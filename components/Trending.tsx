@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 type Topic = { rank: number; topic: string; mentions: number; sources: string[] };
 type Headline = { title: string; link: string; source: string; publishedAt: string };
+const cache = new Map<string, { topics: Topic[]; news: Headline[]; updated: string; at: number }>();
 const CATS = ["india", "world", "business", "tech", "cricket", "entertainment"];
 
 export default function Trending({ variant = "full" }: { variant?: "full" | "rail" }) {
@@ -12,17 +13,29 @@ export default function Trending({ variant = "full" }: { variant?: "full" | "rai
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const abortRef = useRef<AbortController | null>(null);
   async function load(c: string) {
-    setErr("");
+    const hit = cache.get(c);
+    if (hit && Date.now() - hit.at < 300000) {
+      setTopics(hit.topics); setNews(hit.news); setUpdated(hit.updated); setLoading(false); setErr(""); return;
+    }
+    abortRef.current?.abort();
+    const ctl = new AbortController(); abortRef.current = ctl;
     try {
-      const r = await fetch(`/api/trending?category=${c}`);
+      const r = await fetch(`/api/trending?category=${c}`, { signal: ctl.signal });
       const d = await r.json();
       if (!d.ok) throw new Error(d.error);
-      setTopics(d.topics || []); setNews(d.headlines || []); setUpdated(d.updatedAt);
-    } catch { setErr("Live source unavailable right now. Try refresh."); }
+      const entry = { topics: d.topics || [], news: d.headlines || [], updated: d.updatedAt, at: Date.now() };
+      cache.set(c, entry);
+      setTopics(entry.topics); setNews(entry.news); setUpdated(entry.updated); setErr("");
+    } catch (e) { if ((e as Error)?.name !== "AbortError") setErr("Live source unavailable right now. Try refresh."); }
     setLoading(false);
   }
-  useEffect(() => { load(cat); const t = setInterval(() => load(cat), 300000); return () => clearInterval(t); }, [cat]);
+  useEffect(() => {
+    load(cat);
+    const t = setInterval(() => { if (!document.hidden) load(cat); }, 300000);
+    return () => { clearInterval(t); abortRef.current?.abort(); };
+  }, [cat]);
 
   const rail = variant === "rail";
   return (

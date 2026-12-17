@@ -673,3 +673,45 @@ img,video,svg{max-width:100%}
   .bottomnav .bottomnav-more .nav-icon{width:24px;height:24px;stroke-width:2.2}
   .bottomnav .bottomnav-more:active{color:var(--accent)}
 }
+
+/* ============================================================
+   Performance + theme fix (owner: lagging, theme not changing)
+   ROOT CAUSE theme: later :root clean-light vars (equal
+   specificity, later in file) overrode dim/saffron/emerald/
+   purple/rose/high-contrast. Re-declare ALL themes last with
+   html[data-theme] (higher specificity) so every theme wins.
+   Lag: backdrop-blur on sticky bars + aurora blur(90px) infinite
+   + global background/color transitions repaint on scroll and
+   on theme switch. Remove them; solid bars, instant theme.
+   ============================================================ */
+html[data-theme="clean-light"]{--bg:#fff;--surface:#fff;--surface2:#f7f9fa;--text:#0f1419;--muted:#536471;--border:#e6ecf0;--accent:#f97316;--accent-text:#fff;--link:#1d9bf0;color-scheme:light}
+html[data-theme="bharat-black"]{--bg:#000;--surface:#0a0a0a;--surface2:#16181c;--text:#e7e9ea;--muted:#8b98a5;--border:#2f3336;--accent:#ff9933;--accent-text:#000;--link:#1d9bf0;color-scheme:dark}
+html[data-theme="dim-blue"]{--bg:#15202b;--surface:#1a2734;--surface2:#22303c;--text:#f7f9f9;--muted:#8b98a5;--border:#38444d;--accent:#1d9bf0;--accent-text:#fff;--link:#1d9bf0;color-scheme:dark}
+html[data-theme="saffron"]{--bg:#1a1207;--surface:#241a0d;--surface2:#2e2110;--text:#fff4e5;--muted:#c4a882;--border:#453217;--accent:#ff9933;--accent-text:#1a1207;--link:#ffb35c;color-scheme:dark}
+html[data-theme="emerald"]{--bg:#071a12;--surface:#0c2419;--surface2:#123324;--text:#e6fff2;--muted:#7fb89c;--border:#1d4632;--accent:#10b981;--accent-text:#04150d;--link:#34d399;color-scheme:dark}
+html[data-theme="royal-purple"]{--bg:#150a24;--surface:#1e1033;--surface2:#2a1845;--text:#f3eaff;--muted:#a78bca;--border:#3b2660;--accent:#a855f7;--accent-text:#fff;--link:#c084fc;color-scheme:dark}
+html[data-theme="rose"]{--bg:#1f0a12;--surface:#2a0f1a;--surface2:#381524;--text:#ffeef3;--muted:#c48ba0;--border:#4d2136;--accent:#f43f5e;--accent-text:#fff;--link:#fb7185;color-scheme:dark}
+html[data-theme="high-contrast"]{--bg:#000;--surface:#000;--surface2:#111;--text:#fff;--muted:#e8e8e8;--border:#fff;--accent:#ffff00;--accent-text:#000;--link:#00e5ff;color-scheme:dark}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text)}
+/* Instant theme + no scroll repaint: kill color/bg transitions */
+a,button,.card,.side-link,.chip,.pill,.theme-card,.home-tab,.bottomnav a,.post,.drawer-link,.login-points li{
+  transition:transform .16s var(--ease),opacity .16s var(--ease)}
+html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{transition:none!important;animation:none!important}
+/* Solid sticky bars — backdrop blur was the main mobile scroll jank */
+.topbar,.bottomnav,.home-tabs{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.login-eyebrow,.login-points li,.login-card,.signin-btn{backdrop-filter:none;-webkit-backdrop-filter:none}
+.login-card{background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.28)}
+.aurora-blob{filter:none;opacity:.28;animation:none;will-change:auto}
+.bx-mark,.login-logo-mobile .bx-mark{filter:none}
+html{scroll-behavior:auto}
+body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+.post,.card,.trend-item{content-visibility:auto;contain-intrinsic-size:auto 120px}
+.skeleton{animation-duration:2s}
+.live-dot,.login-live-dot{animation:none}
+.page-enter{animation-duration:.18s}
+@media(max-width:820px){
+  .btn:hover,.create-btn:hover,.google-btn:hover,.signin-btn:hover,.side-link:hover,.login-points li:hover{transform:none}
+  .card{box-shadow:none}
+  .drawer{box-shadow:none}
+}
