@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/Logo";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase, toAuthUserInfo, upsertOwnProfile, markSignedIn, clearSignedIn, type AuthUserInfo } from "@/lib/supabase";
 import { PROFILE_EVENT, loadLocalProfile, fetchOwnProfile, type BharatProfile } from "@/lib/profile";
 
@@ -99,6 +99,12 @@ const ICONS: Record<string, React.ReactNode> = {
   analytics: <><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" /></>,
   lists: <><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none" /><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none" /><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none" /></>,
   calls: <path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
+  follow: <><circle cx="10" cy="8" r="3.5" /><path d="M3.5 20c.7-3.2 3.2-5 6.5-5 1.8 0 3.4.6 4.6 1.7" /><path d="M18 14v6M15 17h6" /></>,
+  chat: <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z" />,
+  history: <><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6" /><path d="M3.5 12H8M12 7.5V12l3 2" /></>,
+  premium: <><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.2 2.4 2.4 4.6-5" /></>,
+  business: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a3 3 0 0 1 6 0v2M3 13h18" /></>,
+  ads: <><path d="m4 11 13-5v12L4 13z" /><path d="M7 13v6a2 2 0 0 0 4 0v-4.5" /></>,
   help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12.5V14" /><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none" /></>,
 };
 function Icon({ name }: { name: string }) {
@@ -113,47 +119,36 @@ function Icon({ name }: { name: string }) {
 const MAIN: [string, string, string][] = [
   ["/", "Home", "home"],
   ["/explore", "Explore", "explore"],
-  ["/explore#trending", "Trending Live", "trending"],
-  ["/news", "Live News 24/7", "news"],
   ["/notifications", "Notifications", "bell"],
-  ["/messages", "Messages", "messages"],
-  ["/pricing", "Pricing & Earning", "pricing"],
+  ["/explore#follow", "Follow", "follow"],
+  ["/messages", "Chat", "chat"],
+  ["/ai", "BharatAI", "ai"],
   ["/profile", "Profile", "profile"],
 ];
 const MORE: [string, string, string][] = [
-  ["/ai", "BharatAI", "ai"],
-  ["/bookmarks", "Bookmarks", "bookmarks"],
+  ["/lists", "Lists", "lists"],
   ["/communities", "Communities", "communities"],
+  ["/calls", "Calls", "calls"],
+  ["/history", "History", "history"],
   ["/studio", "Creator Studio", "studio"],
   ["/articles", "Articles", "articles"],
-  ["/spaces", "Spaces", "spaces"],
+  ["/premium", "Premium", "premium"],
+  ["/business", "Business", "business"],
+  ["/ads", "Ads", "ads"],
+  ["/spaces", "Create your Space", "spaces"],
+  ["/bookmarks", "Bookmarks", "bookmarks"],
+  ["/news", "Live News 24/7", "news"],
   ["/analytics", "Analytics", "analytics"],
-  ["/lists", "Lists", "lists"],
-  ["/calls", "Calls", "calls"],
-  ["/settings", "Settings", "settings"],
+  ["/settings", "Settings and privacy", "settings"],
   ["/help", "Help", "help"],
 ];
 /** Every section, in drawer order — nothing is desktop-only. */
 const ALL: [string, string, string][] = [
-  ["/", "Home", "home"],
-  ["/explore", "Explore", "explore"],
+  ...MAIN.slice(0, 3),
   ["/explore#trending", "Trending Live", "trending"],
-  ["/news", "Live News 24/7", "news"],
-  ["/ai", "BharatAI", "ai"],
-  ["/notifications", "Notifications", "bell"],
-  ["/messages", "Messages", "messages"],
-  ["/bookmarks", "Bookmarks", "bookmarks"],
-  ["/communities", "Communities", "communities"],
-  ["/studio", "Creator Studio", "studio"],
-  ["/articles", "Articles", "articles"],
-  ["/spaces", "Spaces", "spaces"],
-  ["/analytics", "Analytics", "analytics"],
-  ["/lists", "Lists", "lists"],
-  ["/calls", "Calls", "calls"],
+  ...MAIN.slice(3),
+  ...MORE,
   ["/pricing", "Pricing & Earning", "pricing"],
-  ["/profile", "Profile", "profile"],
-  ["/settings", "Settings", "settings"],
-  ["/help", "Help", "help"],
 ];
 const TITLES: Record<string, string> = Object.fromEntries(ALL.map(([h, l]) => [h, l]));
 const isAuthScreen = (path: string) => path === "/login" || path.startsWith("/auth/");
@@ -241,6 +236,8 @@ export function SideBar() {
   const user = authUser && edited ? { ...authUser, name: edited.name, avatar: edited.avatarUrl ?? authUser.avatar } : authUser;
   const path = usePathname() || "/";
   const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => { setMoreOpen(false); }, [path]);
+  useEffect(() => { if (!moreOpen) return; const k=(e:KeyboardEvent)=>{if(e.key==="Escape")setMoreOpen(false)}; document.addEventListener("keydown",k); return ()=>document.removeEventListener("keydown",k); }, [moreOpen]);
   if (isAuthScreen(path)) return null;
   const active = (h: string) => {
     const base = h.split("#")[0];
@@ -264,8 +261,10 @@ export function SideBar() {
         </button>
         {moreOpen && (
           <div className="side-more">
-            {MORE.map(([h, l]) => (
-              <Link key={h} href={h} className={"side-link small" + (active(h) ? " active" : "")}>{l}</Link>
+            {MORE.map(([h, l, icon]) => (
+              <Link key={h + l} href={h} className={"side-more-link" + (active(h) ? " active" : "")}>
+                <Icon name={icon} /><span>{l}</span>
+              </Link>
             ))}
           </div>
         )}
@@ -289,7 +288,7 @@ export function SideBar() {
 export function BottomNav() {
   const path = usePathname() || "/";
   if (isAuthScreen(path)) return null;
-  const items = MAIN.filter(([h]) => ["/", "/explore", "/notifications", "/messages", "/profile"].includes(h));
+  const items = MAIN.filter(([h]) => ["/", "/explore", "/notifications", "/messages", "/ai"].includes(h));
   return (
     <nav className="bottomnav" aria-label="Mobile">
       {items.map(([h, l, icon]) => (
@@ -309,11 +308,27 @@ export function BottomNav() {
  *  app screens get sidebar + smooth page-enter transition per route. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname() || "/";
+  const prev = useRef(path);
+  const back = useRef(false);
+  const [dir, setDir] = useState<"forward" | "back">("forward");
+  useEffect(() => {
+    const onPop = () => { back.current = true; };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    if (prev.current !== path) {
+      setDir(back.current ? "back" : "forward");
+      back.current = false;
+      prev.current = path;
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [path]);
   if (isAuthScreen(path)) return <div className="auth-shell">{children}</div>;
   return (
     <div className="shell">
       <SideBar />
-      <div className="content page-enter" key={path}>{children}</div>
+      <div className={"content page-enter page-" + dir} key={path}>{children}</div>
     </div>
   );
 }

@@ -72,6 +72,7 @@ export default function Pricing() {
   const [planId, setPlanId] = useState("premium");
   const [subPrice, setSubPrice] = useState(99);
   const [tips, setTips] = useState(0);
+  const [billing, setBilling] = useState<"monthly"|"annual">("monthly");
 
   const plan = EARNING_PLANS.find((p) => p.id === planId) || EARNING_PLANS[1];
   const stats = { views, followers, subscribers };
@@ -102,6 +103,43 @@ export default function Pricing() {
         for a reach boost, faster unlock and higher rate. You only see <b>your spend, your eligibility and your earning</b>. Payments are
         demo until Razorpay launch.
       </p>
+
+      <section className="monetize-hero">
+        <div className="monetize-head">
+          <h2>Monetize on BharatX</h2>
+          <div className="billing-toggle" role="tablist" aria-label="Billing period">
+            <button role="tab" aria-selected={billing==="monthly"} className={billing==="monthly"?"active":""} onClick={()=>setBilling("monthly")}>Monthly</button>
+            <button role="tab" aria-selected={billing==="annual"} className={billing==="annual"?"active":""} onClick={()=>setBilling("annual")}>Annual</button>
+          </div>
+        </div>
+        <p className="muted">X Premium India me ₹2,833/month (annual) se shuru hota hai. BharatX wahi creator power Bharat ke price par deta hai — GST breakup pehle se clear, koi hidden charge nahi.</p>
+        <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,250px),1fr))",alignItems:"stretch"}}>
+          <section className="card tier-card">
+            <h3>Free</h3><div className="price">₹0<span className="muted" style={{fontSize:15}}>/month</span></div>
+            <p className="muted">Everything to start, and:</p>
+            <ul className="tier-list"><li>Long posts 25,000 chars, Articles, Communities</li><li>BharatAI chat, writing, translation</li><li>Earn ₹2,000/1M views after unlock</li><li>Creator subscriptions 90% to you</li></ul>
+            <span className="pill">No card needed</span>
+          </section>
+          <section className="card tier-card tier-popular">
+            <p className="pill" style={{alignSelf:"flex-start"}}>Most popular</p>
+            <h3>Premium</h3>
+            <div className="price">{billing==="monthly"?"₹352.82":"₹294.90"}<span className="muted" style={{fontSize:15}}>/month incl. GST</span></div>
+            <p className="muted">{billing==="monthly"?"₹299 + 18% GST (₹53.82)":"₹3,538.82/year incl. GST (₹2,999 + GST)"} · Cancel anytime</p>
+            <p className="muted">Everything in Free, and:</p>
+            <ul className="tier-list"><li>Ad-free scrolling on most surfaces</li><li>Preferred @handle</li><li>Higher reply boost · 2× reach</li><li>4× BharatAI usage, BharatAI Bot</li><li>Latest BharatAI models, faster replies</li><li>Make stunning AI images &amp; prompts</li><li>Earn ₹4,000/1M views after unlock</li></ul>
+            <CheckoutBtn plan="premium" />
+          </section>
+          <section className="card tier-card">
+            <h3>Premium+</h3>
+            <div className="price">{billing==="monthly"?"₹1,060.82":"₹884.90"}<span className="muted" style={{fontSize:15}}>/month incl. GST</span></div>
+            <p className="muted">{billing==="monthly"?"₹899 + 18% GST (₹161.82)":"₹10,618.82/year incl. GST (₹8,999 + GST)"} · Cancel anytime</p>
+            <p className="muted">Everything in Premium, and:</p>
+            <ul className="tier-list"><li>15× BharatAI usage</li><li>Priority model access at peak times</li><li>Faster responses &amp; generations</li><li>4× reach + trending priority + spotlight</li><li>Earliest access to new features</li><li>Earn ₹6,000/1M views after unlock</li></ul>
+            <CheckoutBtn plan="premium_plus" />
+          </section>
+        </div>
+        <p className="muted" style={{fontSize:13}}>Prices include 18% GST breakup shown above. Subscriptions auto-renew until cancelled; cancel anytime before renewal. Reach/AI usage improve opportunity — views aur earning guarantee nahi hoti.</p>
+      </section>
 
       <div
         className="grid"

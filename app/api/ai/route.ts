@@ -10,6 +10,8 @@ export async function POST(req:NextRequest){
  const prompt=typeof body.prompt==="string"?body.prompt.trim():"";
  const mode=typeof body.mode==="string"?body.mode:"chat";
  const history=Array.isArray(body.history)?body.history.slice(-12):[];
+ const modelPref=typeof body.model==="string"?body.model:"Auto";
+ const image=(body.image&&typeof body.image.data==="string"&&typeof body.image.mime==="string"&&body.image.mime.startsWith("image/")&&body.image.data.length<5500000)?body.image:null;
  if(!prompt)return NextResponse.json({ok:false,error:"Pehle kuch likho, phir Send dabao."},{status:400});
  const key=process.env.GEMINI_API_KEY;
  if(!key)return NextResponse.json({ok:true,demo:true,reply:"BharatAI demo mode me hai. Owner ko server par GEMINI_API_KEY set karna hoga."});
@@ -18,16 +20,19 @@ export async function POST(req:NextRequest){
   if(h&&typeof h.text==="string"&&h.text.trim())
    contents.push({role:h.role==="user"?"user":"model",parts:[{text:h.text.slice(0,4000)}]});
  }
- contents.push({role:"user",parts:[{text:`[Mode: ${mode}] ${prompt.slice(0,12000)}`}]});
+ const parts:any[]=[{text:`[Mode: ${mode}] ${prompt.slice(0,12000)}`}];
+ if(image)parts.push({inlineData:{mimeType:image.mime,data:image.data}});
+ contents.push({role:"user",parts});
  let lastErr="";
- for(const model of MODELS){
+ const order=modelPref==="Deep Think"?["gemini-2.5-flash",...MODELS]:MODELS;
+ for(const model of order){
   try{
    const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),30000);
    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
     method:"POST",signal:ctrl.signal,
     headers:{"content-type":"application/json","x-goog-api-key":key},
     body:JSON.stringify({systemInstruction:{parts:[{text:SYSTEM}]},contents,
-     generationConfig:{temperature:0.7,maxOutputTokens:4096}})});
+     generationConfig:{temperature:modelPref==="Deep Think"?0.4:0.7,maxOutputTokens:modelPref==="Deep Think"?8192:4096}})});
    clearTimeout(t);
    if(!res.ok){lastErr=`Gemini ${res.status}`;continue;}
    const data=await res.json();
