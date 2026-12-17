@@ -1086,3 +1086,46 @@ th,td{padding:16px 18px;text-align:left;line-height:1.6}
   h1{font-size:26px}
   .login-happening{font-size:36px}
 }
+
+/* ===== Professional overhaul (owner screenshots 17 Dec 23:36) ===== */
+/* Follow rows: avatar | name/bio | compact button. Never giant ovals. */
+.follow-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:start;gap:12px;padding:16px 4px;border-bottom:1px solid var(--border)}
+.follow-row:last-child{border-bottom:0}
+.follow-avatar{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.follow-main{display:flex;flex-direction:column;min-width:0;gap:2px}
+.follow-name{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap;line-height:1.35}
+.follow-name b{white-space:nowrap}
+.follow-handle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.follow-bio{font-size:14px;line-height:1.5}
+.verified-badge{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:11px;font-weight:900;flex:none;line-height:1}
+.follow-btn{flex:none;align-self:start;height:36px;min-height:36px;padding:0 18px;border-radius:999px;border:0;background:var(--text);color:var(--bg);font:inherit;font-size:14px;font-weight:750;cursor:pointer;white-space:nowrap}
+.follow-btn.is-following{background:transparent;color:var(--text);border:1px solid var(--border)}
+.follow-actions{display:flex;gap:8px;flex:none}
+.explore-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+/* Tags / bubbles / pills: perfectly centred, one line */
+.pill,.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1;vertical-align:middle;white-space:nowrap}
+.chip-row{align-items:center}
+.badge{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+/* Most popular: inside card flow, never clipped */
+.grok-pop{position:static;transform:none;align-self:flex-start;display:inline-flex;align-items:center;margin-bottom:14px;padding:5px 14px;line-height:1.3}
+.grok-tiers{margin-top:20px}
+/* Drawer/sidebar: name + handle always visible in drawer */
+.drawer-profile .side-user-meta{display:flex!important;flex-direction:column;min-width:0}
+.drawer-profile .side-user-meta b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-profile .side-user-meta small{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Live dot without emoji */
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e0245e;margin-right:8px;vertical-align:middle}
+/* Business page */
+.business-page{max-width:1120px}
+.business-lead{font-size:17px;max-width:780px}
+.business-actions{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 28px}
+.business-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.business-plans{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:stretch}
+.business-steps{line-height:2;padding-left:22px}
+@media(max-width:820px){
+ .follow-row{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:14px 2px}
+ .follow-avatar{width:40px;height:40px;font-size:14px}
+ .follow-btn{height:34px;min-height:34px;padding:0 14px;font-size:13.5px}
+ .follow-name{font-size:15px}
+ .business-actions .btn,.business-actions .btn2{flex:1;text-align:center}
+}

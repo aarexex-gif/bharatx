@@ -11,14 +11,14 @@ export default function Developers(){return(<main className="wrap docs-page">
  <p className="muted">BharatAI models, context windows and per-token API pricing — for chat, code, image and voice. The API is in preview; prices will be final at launch with a GST invoice.</p>
  <p><Link className="btn" href="/developers/console">Create API key ›</Link>{" "}<Link className="btn2" href="/ai">Try BharatAI</Link>{" "}<Link className="btn2" href="/pricing">Pricing</Link></p>
  {MODELS.map(m=>(<section className="card docs-model" key={m.id}>
-   <div><h2>{m.name} <span className="pill">{m.badge}</span></h2><p className="muted"><code>{m.id}</code></p><p>{m.desc}</p>
-   <p><Link className="btn2" href="/ai">Try in BharatAI</Link></p></div>
-   <table><tbody>
-     <tr><td className="muted">Context</td><td><b>{m.ctx}</b></td></tr>
-     <tr><td className="muted">Input</td><td><b>{m.inp}</b></td></tr>
-     <tr><td className="muted">Output</td><td><b>{m.out}</b></td></tr>
-     <tr><td className="muted">Reasoning</td><td><b>{m.reason}</b></td></tr>
-   </tbody></table>
+ <div><h2>{m.name} <span className="pill">{m.badge}</span></h2><p className="muted"><code>{m.id}</code></p><p>{m.desc}</p>
+ <p><Link className="btn2" href="/ai">Try in BharatAI</Link></p></div>
+ <table><tbody>
+ <tr><td className="muted">Context</td><td><b>{m.ctx}</b></td></tr>
+ <tr><td className="muted">Input</td><td><b>{m.inp}</b></td></tr>
+ <tr><td className="muted">Output</td><td><b>{m.out}</b></td></tr>
+ <tr><td className="muted">Reasoning</td><td><b>{m.reason}</b></td></tr>
+ </tbody></table>
  </section>))}
  <section className="card"><h2>Which model should I choose?</h2>
  <table><thead><tr><th>Use case</th><th>Model</th></tr></thead><tbody>
@@ -31,7 +31,7 @@ export default function Developers(){return(<main className="wrap docs-page">
  <li>API keys are in preview/waitlist; production billing starts after the Razorpay launch.</li></ul>
  <h3>Quickstart (preview)</h3>
  <pre className="docs-code">{`curl https://bharatx.vercel.app/api/ai \\
-  -H "content-type: application/json" \\
-  -d '{"prompt":"Explain SIP simply","mode":"chat","model":"Auto"}'`}</pre>
+ -H "content-type: application/json" \\
+ -d '{"prompt":"Explain SIP simply","mode":"chat","model":"Auto"}'`}</pre>
  </section>
 </main>);}

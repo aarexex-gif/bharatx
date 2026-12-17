@@ -1,4 +1,4 @@
-export const profile={name:"Aarex",handle:"@wtfaarex",following:674,followers:717,bio:"Building BharatX 🇮🇳 India's own X. Post in your language, grow your audience, earn as a creator.",location:"Bengaluru, India",joined:"Joined BharatX 2026"};
+export const profile={name:"Aarex",handle:"@wtfaarex",following:674,followers:717,bio:"Building BharatX India's own X. Post in your language, grow your audience, earn as a creator.",location:"Bengaluru, India",joined:"Joined BharatX 2026"};
 export const demoUsers=[
 {name:"Priya Sharma",handle:"@priyabuilds",bio:"Bengaluru founder · building in public"},
 {name:"Cricket Bharat",handle:"@cricketbharat",bio:"Cricket, Spaces, match-day polls"},
@@ -17,9 +17,9 @@ export const spaces=[
 {title:"How earning from 1M views works",host:"@moneysamjho",listeners:0,live:false},
 {title:"AI Bharat Weekly",host:"@techbharat",listeners:0,live:false}];
 export const notifications=[
-{icon:"❤️",text:"Priya Sharma liked your pinned post",time:"12m"},
-{icon:"👥",text:"128 new followers this week",time:"1h"},
-{icon:"🔴",text:"Cricket Bharat is live in a Space",time:"2h"},
-{icon:"💰",text:"Your earning update: payout estimate refreshed",time:"5h"},
-{icon:"📰",text:"Trending in India: check Explore for live topics",time:"8h"}];
+{icon:"",text:"Priya Sharma liked your pinned post",time:"12m"},
+{icon:"",text:"128 new followers this week",time:"1h"},
+{icon:"",text:"Cricket Bharat is live in a Space",time:"2h"},
+{icon:"",text:"Your earning update: payout estimate refreshed",time:"5h"},
+{icon:"",text:"Trending in India: check Explore for live topics",time:"8h"}];
 export const analytics={views:[420,610,540,890,760,1120,980],likes:[38,52,47,81,69,104,92],labels:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],totalViews:"5.32M",engagement:"6.8%",newFollowers:"+1,248",estEarning:"₹31,920"};

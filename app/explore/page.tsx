@@ -1,9 +1,12 @@
 import Trending from "@/components/Trending";
 import {demoUsers} from "@/lib/data";
-import {FollowBtn} from "@/components/widgets";
+import {FollowRow} from "@/components/widgets";
 export const metadata={title:"Explore · Trending Live"};
-export default function Explore(){return(<main className="wrap"><h1>Explore · 🔴 Trending Live</h1>
-<p className="muted">Live from Google News sources across the internet. Auto-refresh 5 minutes. Counts = headline mentions, never fake. Premium creators also get trending priority and profile spotlight.</p>
-<div className="grid"><Trending/><section className="card"><h2>Who to follow</h2>
-{demoUsers.map(u=>(<div className="post" key={u.handle}><b>{u.name}</b> <span className="badge">✓</span> <span className="muted">{u.handle}</span><p className="muted">{u.bio} · DEMO</p><FollowBtn/></div>))}
+export default function Explore(){return(<main className="wrap">
+<h1>Explore</h1>
+<p className="muted">Live trending topics from news sources across the internet, refreshed every 5 minutes. Counts show headline mentions from real sources.</p>
+<div className="grid explore-grid"><Trending/>
+<section className="card" id="follow"><h2>Who to follow</h2>
+<p className="muted">Suggested accounts to get started. Demo profiles until real accounts join.</p>
+{demoUsers.map(u=><FollowRow key={u.handle} user={u} note="Demo"/>)}
 </section></div></main>);}

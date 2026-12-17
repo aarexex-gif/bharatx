@@ -5,8 +5,8 @@ export default function Console(){
  const [key,setKey]=useState("");const [email,setEmail]=useState("");const [msg,setMsg]=useState("");
  useEffect(()=>{try{setKey(localStorage.getItem("bharatai-api-key")||"");}catch{}},[]);
  function create(){const k="bx_preview_"+Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b=>b.toString(16).padStart(2,"0")).join("");
-  setKey(k);try{localStorage.setItem("bharatai-api-key",k);}catch{}
-  setMsg("Preview key created — it is only on this device for now; production API access comes via the waitlist.");}
+ setKey(k);try{localStorage.setItem("bharatai-api-key",k);}catch{}
+ setMsg("Preview key created — it is only on this device for now; production API access comes via the waitlist.");}
  return(<main className="wrap docs-page"><p className="pill">API CONSOLE · PREVIEW</p><h1>API Keys</h1>
  <p className="muted">The BharatAI API is in preview. Create a preview key, read the docs, and join the waitlist for production access. Never share your key in a public post or chat.</p>
  <section className="card"><h2>Your preview key</h2>
