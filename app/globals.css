@@ -533,3 +533,142 @@ body{font-size:15px;line-height:1.5}
 [data-theme="clean-light"] .card{box-shadow:0 1px 2px rgba(15,20,25,.04)}
 footer{border-top:1px solid var(--border)}
 .bottomnav{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+
+/* ============================================================
+   Mobile perfect-fit (17 Dec 2026 owner screenshots)
+   Theme lives in Settings > Appearance only. Mobile header is
+   menu + logo + avatar; every section is in the drawer.
+   No horizontal overflow at 360 / 390 / 430px.
+   ============================================================ */
+html,body{max-width:100%;overflow-x:clip}
+img,video,svg{max-width:100%}
+.appearance-card{scroll-margin-top:76px}
+.appearance-sub{margin:14px 0 4px;font-size:16px}
+.icon-btn{display:none}
+.drawer-layer{display:none}
+.profile-badges{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.profile-badges .pill{margin:0}
+.profile-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.profile-tab{border:1px solid var(--border);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--muted)}
+.profile-tab.active{color:var(--text);border-color:var(--accent)}
+.profile-counts{display:flex;gap:22px;flex-wrap:wrap}
+.profile-timeline{margin-top:16px}
+
+@media(max-width:820px){
+  body{font-size:15px;line-height:1.55;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  h1{font-size:26px}h2{font-size:19px}
+  .shell{grid-template-columns:minmax(0,1fr);width:100%}
+  .content,.wrap,.home-layout,.home-center{width:100%;min-width:0;max-width:100%}
+  .wrap{padding:18px 16px 32px}
+  .card{padding:16px;border-radius:16px}
+  .grid,.statgrid{grid-template-columns:minmax(0,1fr)!important;gap:14px}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  footer{padding:28px 16px calc(28px + env(safe-area-inset-bottom))}
+
+  /* Clean mobile header: menu + logo + avatar (no theme, no sign-out) */
+  .topbar{display:flex;align-items:center;gap:6px;min-height:calc(54px + env(safe-area-inset-top));
+    padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
+  .topbar .logo{font-size:21px;flex:1;min-width:0}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;
+    background:none;border:0;border-radius:50%;color:var(--text)}
+  .icon-btn:active{background:var(--surface2)}
+  .top-actions{display:flex;align-items:center;flex:none}
+  .top-avatar{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px}
+  .top-join{min-height:40px;padding:8px 16px;white-space:nowrap}
+
+  /* Drawer: every section, thumb-friendly */
+  .drawer-layer{display:block;position:fixed;inset:0;z-index:80}
+  .drawer-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;
+    background:rgba(0,0,0,.45);animation:fadeIn .2s var(--ease) both}
+  .drawer{position:absolute;top:0;left:0;bottom:0;width:min(84vw,320px);overflow-y:auto;overscroll-behavior:contain;
+    background:var(--bg);color:var(--text);border-right:1px solid var(--border);
+    padding:calc(10px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+    animation:drawerIn .26s var(--ease) both;box-shadow:24px 0 60px rgba(0,0,0,.28)}
+  @keyframes drawerIn{from{transform:translateX(-100%)}to{transform:none}}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}
+  .drawer-logo{font-size:23px;font-weight:900;letter-spacing:-.03em}
+  .drawer-profile{display:flex;align-items:center;gap:12px;padding:12px 8px;border-radius:16px;min-height:64px}
+  .drawer-profile:active{background:var(--surface2)}
+  .drawer-join{display:block;text-align:center;margin:12px 0}
+  .drawer-post{display:block;text-align:center;margin:10px 0 14px;padding:13px 20px;min-height:48px;font-size:16px}
+  .drawer-nav{display:flex;flex-direction:column}
+  .drawer-link{display:flex;align-items:center;gap:16px;min-height:50px;padding:10px 12px;border-radius:999px;
+    font-size:16.5px;font-weight:550;color:var(--text)}
+  .drawer-link:active{background:var(--surface2)}
+  .drawer-link.active{font-weight:800}
+  .drawer-link.active .nav-icon{color:var(--accent)}
+  .drawer-signout{display:block;width:100%;margin-top:16px;min-height:48px}
+
+  /* Bottom nav: 5 equal, safe-area aware */
+  .bottomnav{display:flex;left:0;right:0;padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+  .bottomnav a{flex:1 1 0;min-width:0;min-height:52px;padding:4px 2px;gap:2px}
+  .bottomnav a small{font-size:10.5px;line-height:1.2;white-space:nowrap}
+  .bottomnav .nav-icon{width:24px;height:24px}
+
+  /* Home tabs fit exactly, sticky under header */
+  .home-tabs{top:calc(54px + env(safe-area-inset-top));width:100%}
+  .home-tab{flex:1 1 0;min-width:0;padding:15px 6px 13px;font-size:15px;white-space:nowrap}
+
+  /* Composer: tools wrap, count inline, Post always on screen */
+  .composer{gap:10px;padding:14px 16px 10px}
+  .composer .post-avatar{width:38px;height:38px;font-size:16px}
+  .composer textarea{font-size:17px;padding:8px 0 2px;width:100%}
+  .composer-hint{font-size:12.5px;margin:2px 0 8px}
+  .composer-bar{flex-wrap:wrap;row-gap:4px;column-gap:8px;padding-top:8px}
+  .composer-tools{flex-wrap:wrap;gap:0}
+  .composer-tool{width:36px;height:40px;font-size:13px}
+  .composer-right{margin-left:auto;gap:10px;flex:none}
+  .composer-count{font-size:12px;white-space:nowrap}
+  .composer-post{padding:8px 18px;min-height:38px;font-size:14.5px;white-space:nowrap}
+
+  /* Posts */
+  .post{gap:10px;padding:14px 16px}
+  .post .post-avatar{width:38px;height:38px;font-size:16px}
+  .post-head{font-size:14.5px;row-gap:0}
+  .post-text{font-size:15px;line-height:1.5}
+  .actions{max-width:100%;gap:2px}
+  .actions button{min-height:40px;padding:6px 5px;font-size:12.5px}
+
+  /* Profile: banner/avatar/badges/tabs all fit */
+  .profile-page{padding:0 0 28px}
+  .profile-page .banner{height:112px;border-radius:0}
+  .profile-body{padding:0 16px}
+  .profile-page .avatar{width:76px;height:76px;font-size:30px;margin-top:-38px}
+  .profile-name{font-size:24px;margin:10px 0 2px}
+  .profile-handle{margin:0 0 10px}
+  .profile-bio{margin:0 0 10px;font-size:15px}
+  .profile-meta{margin:0 0 12px}
+  .profile-counts{margin:0;gap:20px}
+  .profile-badges{gap:8px;margin:14px 0 12px}
+  .profile-badges .pill{padding:7px 12px;font-size:13px;min-height:36px;display:inline-flex;align-items:center}
+  .profile-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .profile-tab{text-align:center;padding:10px 2px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .profile-timeline{margin-top:14px}
+
+  /* Settings > Appearance theme cards: 2-up, fully visible */
+  .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .theme-card{padding:12px 10px;gap:8px;font-size:13.5px;min-height:54px;min-width:0}
+  .theme-swatch{width:30px;height:30px;border-radius:9px}
+  .appearance-card{scroll-margin-top:calc(66px + env(safe-area-inset-top))}
+
+  .chip-row{gap:6px}
+  .chip{min-height:38px;padding:7px 13px;font-size:13px}
+  .pill{max-width:100%}
+  .price{font-size:34px}
+  input,textarea,select{font-size:16px} /* prevents iOS focus zoom */
+  .composer textarea{font-size:17px}
+}
+@media(max-width:380px){
+  .composer{padding-left:12px;padding-right:12px}
+  .post{padding-left:12px;padding-right:12px}
+  .profile-body{padding:0 12px}
+  .wrap{padding-left:14px;padding-right:14px}
+  .theme-card{font-size:12.5px;padding:10px 8px}
+  .profile-tab{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.drawer,.drawer-backdrop{animation:none}}
+@media(max-width:820px){
+  input,textarea,select{min-width:0}
+  .post,.card,.wrap{overflow-wrap:break-word}
+  .btn,.btn2{max-width:100%}
+}

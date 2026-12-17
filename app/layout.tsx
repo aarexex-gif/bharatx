@@ -13,7 +13,7 @@ const inter = Inter({
   display: "swap",
   preload: true,
 });
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 const base = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatx.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(base),

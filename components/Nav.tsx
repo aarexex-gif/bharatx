@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ThemeSelect } from "@/components/ThemePicker";
 import { Wordmark } from "@/components/Logo";
 import { useEffect, useState } from "react";
 import { supabase, toAuthUserInfo, upsertOwnProfile, markSignedIn, clearSignedIn, type AuthUserInfo } from "@/lib/supabase";
@@ -74,45 +73,111 @@ const MAIN: [string, string, string][] = [
   ["/pricing", "Pricing & Earning", "pricing"],
   ["/profile", "Profile", "profile"],
 ];
-const MORE: [string, string][] = [
-  ["/ai", "BharatAI"],
-  ["/bookmarks", "Bookmarks"],
-  ["/communities", "Communities"],
-  ["/studio", "Creator Studio"],
-  ["/articles", "Articles"],
-  ["/spaces", "Spaces"],
-  ["/analytics", "Analytics"],
-  ["/lists", "Lists"],
-  ["/calls", "Calls"],
-  ["/settings", "Settings"],
-  ["/help", "Help"],
+const MORE: [string, string, string][] = [
+  ["/ai", "BharatAI", "ai"],
+  ["/bookmarks", "Bookmarks", "bookmarks"],
+  ["/communities", "Communities", "communities"],
+  ["/studio", "Creator Studio", "studio"],
+  ["/articles", "Articles", "articles"],
+  ["/spaces", "Spaces", "spaces"],
+  ["/analytics", "Analytics", "analytics"],
+  ["/lists", "Lists", "lists"],
+  ["/calls", "Calls", "calls"],
+  ["/settings", "Settings", "settings"],
+  ["/help", "Help", "help"],
 ];
-const TITLES: Record<string, string> = Object.fromEntries(
-  [...MAIN, ...MORE.map(([h, l]) => [h, l, ""] as [string, string, string])].map(([h, l]) => [h, l])
-);
+/** Every section, in drawer order — nothing is desktop-only. */
+const ALL: [string, string, string][] = [
+  ["/", "Home", "home"],
+  ["/explore", "Explore", "explore"],
+  ["/explore#trending", "Trending Live", "trending"],
+  ["/news", "Live News 24/7", "news"],
+  ["/ai", "BharatAI", "ai"],
+  ["/notifications", "Notifications", "bell"],
+  ["/messages", "Messages", "messages"],
+  ["/bookmarks", "Bookmarks", "bookmarks"],
+  ["/communities", "Communities", "communities"],
+  ["/studio", "Creator Studio", "studio"],
+  ["/articles", "Articles", "articles"],
+  ["/spaces", "Spaces", "spaces"],
+  ["/analytics", "Analytics", "analytics"],
+  ["/lists", "Lists", "lists"],
+  ["/calls", "Calls", "calls"],
+  ["/pricing", "Pricing & Earning", "pricing"],
+  ["/profile", "Profile", "profile"],
+  ["/settings", "Settings", "settings"],
+  ["/help", "Help", "help"],
+];
+const TITLES: Record<string, string> = Object.fromEntries(ALL.map(([h, l]) => [h, l]));
 const isAuthScreen = (path: string) => path === "/login" || path.startsWith("/auth/");
 
 export function TopBar() {
   const user = useAuthUser();
   const path = usePathname() || "/";
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  useEffect(() => { setDrawerOpen(false); }, [path]);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawerOpen(false); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [drawerOpen]);
   if (isAuthScreen(path)) return null;
-  const title = TITLES[path] || "BharatX";
+  const active = (h: string) => {
+    const base = h.split("#")[0];
+    return base === "/" ? path === "/" : path.startsWith(base) && !h.includes("#");
+  };
+  const handle = user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex";
   return (
-    <header className="topbar">
-      <Link className="logo" href="/" aria-label="BharatX home"><Wordmark target /></Link>
-      <div className="crumb" aria-label="breadcrumb">
-        <Link href="/">Home</Link>
-        {path !== "/" && <><span className="sep">/</span><span className="crumb-now">{title}</span></>}
-      </div>
-      <span className="top-actions"><ThemeSelect />{user ? (
-        <span className="user-chip">
-          <Link href="/profile" className="user-chip-main" aria-label={"Profile of " + user.name}>
-            <Avatar user={user} /><span className="user-name">{user.name}</span>
+    <>
+      <header className="topbar">
+        <button className="icon-btn" aria-label="Open menu" aria-expanded={drawerOpen}
+          aria-controls="mobile-drawer" onClick={() => setDrawerOpen(true)}>
+          <Icon name="menu" />
+        </button>
+        <Link className="logo" href="/" aria-label="BharatX home"><Wordmark target /></Link>
+        <span className="top-actions">{user ? (
+          <Link href="/profile" className="top-avatar" aria-label={"Profile of " + user.name}>
+            <Avatar user={user} size={36} />
           </Link>
-          <button className="btn2 btn-sm" onClick={signOut}>Sign out</button>
-        </span>
-      ) : <Link className="btn btn-sm" href="/login">Join Free</Link>}</span>
-    </header>
+        ) : <Link className="btn btn-sm top-join" href="/login">Join Free</Link>}</span>
+      </header>
+      {drawerOpen && (
+        <div className="drawer-layer">
+          <button className="drawer-backdrop" aria-label="Close menu" onClick={() => setDrawerOpen(false)} />
+          <aside className="drawer" id="mobile-drawer" aria-label="All sections">
+            <div className="drawer-head">
+              <Link className="drawer-logo" href="/" aria-label="BharatX home" onClick={() => setDrawerOpen(false)}><Wordmark /></Link>
+              <button className="icon-btn" aria-label="Close menu" onClick={() => setDrawerOpen(false)}><Icon name="close" /></button>
+            </div>
+            {user ? (
+              <Link href="/profile" className="drawer-profile" onClick={() => setDrawerOpen(false)}>
+                <Avatar user={user} size={44} />
+                <span className="side-user-meta"><b>{user.name}</b><small>{handle}</small></span>
+              </Link>
+            ) : (
+              <Link href="/login" className="btn drawer-join" onClick={() => setDrawerOpen(false)}>Join Free</Link>
+            )}
+            <Link href="/#composer" className="btn drawer-post" onClick={() => setDrawerOpen(false)}>Post</Link>
+            <nav className="drawer-nav" aria-label="All sections">
+              {ALL.map(([h, l, icon]) => (
+                <Link key={h + l} href={h} onClick={() => setDrawerOpen(false)}
+                  className={"drawer-link" + (active(h) ? " active" : "")}
+                  aria-current={active(h) ? "page" : undefined}>
+                  <Icon name={icon} /><span>{l}</span>
+                </Link>
+              ))}
+              <Link href="/settings#appearance" className="drawer-link" onClick={() => setDrawerOpen(false)}>
+                <Icon name="appearance" /><span>Appearance &amp; Theme</span>
+              </Link>
+            </nav>
+            {user && <button className="btn2 drawer-signout" onClick={signOut}>Sign out</button>}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -151,7 +216,6 @@ export function SideBar() {
       </nav>
       <Link href="/#composer" className="btn side-post">Post</Link>
       <div className="side-bottom">
-        <ThemeSelect />
         {user ? (
           <div className="side-profile">
             <Link href="/profile" className="side-profile-main">

@@ -97,7 +97,7 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
               ))}
             </span>
             <span className="composer-right">
-              <span className="muted composer-count">{text.length} / 25,000</span>
+              <span className="muted composer-count">{text.length}/25,000</span>
               <button className="btn composer-post" onClick={publish} disabled={!text.trim()}>Post</button>
             </span>
           </div>
