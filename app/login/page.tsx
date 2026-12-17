@@ -41,7 +41,7 @@ export default function Login() {
 
  async function google() {
  if (!supabase) {
- setMsg("Demo mode: Supabase env not set yet. Owner: set NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel and enable the Google provider in Supabase Auth.");
+ setMsg("Sign-in is temporarily unavailable. Please try again shortly.");
  return;
  }
  setBusy(true); setMsg("");
@@ -90,7 +90,7 @@ export default function Login() {
  <p className="login-terms">
  By signing up, you agree to our <Link href="/terms">Terms</Link> and{" "}
  <Link href="/privacy">Privacy Policy</Link>. BharatX never collects your
- Google password{supabaseConfigured ? "" : " (demo mode until Supabase env is set)"}.
+ Google password.
  </p>
 
  {msg && <p className="login-msg" role="alert">{msg}</p>}

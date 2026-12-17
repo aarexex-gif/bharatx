@@ -16,7 +16,7 @@ const CATS:[string,[string,string][]][]=[
 ["What if BharatAI makes a mistake?","AI can make mistakes — verify important things. News/fact-check mode provides sources. For medical/legal/financial matters, confirm with a professional."],
 ["Developer API?","Models and pricing are on the Developers page. The API is in preview/waitlist; create a preview key in the console."]]],
 [" Account, Login & Safety",[
-["How do I log in?","Continue with Google (Supabase Auth). BharatX never asks for your password or OTP."],
+["How do I log in?","Continue with Google. BharatX never asks for your password or OTP."],
 ["Username/bio/photo change?","Profile → Edit profile: name, username, bio, profile photo, header — all free, anytime."],
 ["Report / grievance","Report posts in-app. India IT Rules grievance officer details will be published at public launch."]]],
 [" Teams & Business",[

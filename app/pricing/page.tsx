@@ -104,7 +104,7 @@ export default function Pricing() {
  <p className="muted">
  Start free with starter reach and unlock earning at real creator scale — or choose Premium
  for a reach boost, faster unlock and higher rate. You only see <b>your spend, your eligibility and your earning</b>. Payments are
- demo until Razorpay launch.
+ Secure checkout is coming soon.
  </p>
 
  <section className="monetize-hero">

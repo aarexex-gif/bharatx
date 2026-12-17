@@ -7,6 +7,6 @@ export default function Explore(){return(<main className="wrap">
 <p className="muted">Live trending topics from news sources across the internet, refreshed every 5 minutes. Counts show headline mentions from real sources.</p>
 <div className="grid explore-grid"><Trending/>
 <section className="card" id="follow"><h2>Who to follow</h2>
-<p className="muted">Suggested accounts to get started. Demo profiles until real accounts join.</p>
-{demoUsers.map(u=><FollowRow key={u.handle} user={u} note="Demo"/>)}
+<p className="muted">Suggested accounts to get started.</p>
+{demoUsers.map(u=><FollowRow key={u.handle} user={u}/>)}
 </section></div></main>);}

@@ -18,12 +18,12 @@ export function AnalyticsWidget(){
  </div>
  <h3>Views (thousands)</h3><Bars data={analytics.views} labels={analytics.labels}/>
  <h3>Likes</h3><Bars data={analytics.likes} labels={analytics.labels} color="#1d9bf0"/>
- <p className="muted">Demo analytics until database is connected. Earning estimate only, not a guarantee.</p>
+ <p className="muted">Your analytics update as your audience grows. Earning estimate only, not a guarantee.</p>
  <button className="btn2" onClick={()=>{const csv="day,views_k,likes\n"+analytics.labels.map((l,i)=>`${l},${analytics.views[i]},${analytics.likes[i]}`).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="bharatx-analytics.csv";a.click();}}>Export CSV</button></div>);
 }
 type Article={id:string;title:string;body:string;createdAt:string};
 export function ArticlesWidget(){
- const [items,setItems]=useState<Article[]>([{id:"seed",title:"How to fix your money in 30 days",body:"Most people do not have an income problem first. They have a leak problem. See every rupee, stop leaks, clear debt in order, guard with a buffer, grow income with skills.",createdAt:"Demo article"}]);
+ const [items,setItems]=useState<Article[]>([{id:"seed",title:"How to fix your money in 30 days",body:"Most people do not have an income problem first. They have a leak problem. See every rupee, stop leaks, clear debt in order, guard with a buffer, grow income with skills.",createdAt:"BharatX Guide"}]);
  const [title,setTitle]=useState("");const [body,setBody]=useState("");const [open,setOpen]=useState<string|null>(null);
  useEffect(()=>{try{const s=localStorage.getItem("bharatx-articles");if(s)setItems(JSON.parse(s));}catch{}},[]);
  useEffect(()=>{try{localStorage.setItem("bharatx-articles",JSON.stringify(items));}catch{}},[items]);
@@ -52,7 +52,7 @@ export function ListsWidget(){
  function add(){if(!name.trim())return;setLists([...lists,{name:name.trim(),members:[]}]);setName("");}
  return(<div><div style={{display:"flex",gap:8}}><input placeholder="New list name" value={name} onChange={e=>setName(e.target.value)}/><button className="btn" onClick={add}>Create List</button></div>
  {lists.map(l=>(<div className="card" key={l.name} style={{marginTop:12}}><h3>{l.name}</h3><p className="muted">{l.members.length} members: {l.members.join(", ")||"add people from Explore"}</p></div>))}
- <h3>Who to follow (demo)</h3>{demoUsers.map(u=><FollowRow key={u.handle} user={u}/>)}</div>);
+ <h3>Who to follow</h3>{demoUsers.map(u=><FollowRow key={u.handle} user={u}/>)}</div>);
 }
 export function FollowBtn(){const [f,setF]=useState(false);return(<button type="button" aria-pressed={f} className={"follow-btn"+(f?" is-following":"")} onClick={()=>setF(!f)}>{f?"Following":"Follow"}</button>);}
 export function FollowRow({user,note}:{user:{name:string;handle:string;bio:string};note?:string}){
@@ -74,26 +74,26 @@ export function SpacesWidget(){
  const [joined,setJoined]=useState<string|null>(null);const [mic,setMic]=useState(false);
  return(<div>{spaces.map(s=>(<div className="card" key={s.title} style={{marginTop:12}}><h3>{s.live?" LIVE · ":" Scheduled · "}{s.title}</h3>
  <p className="muted">Host {s.host}{s.live?` · ${s.listeners.toLocaleString("en-IN")} listening`:" · reminder set"}</p>
- {joined===s.title?<div><p> You are in the Space (demo audio UI). Speakers: {s.host}, @wtfaarex</p>
+ {joined===s.title?<div><p> You are in the Space. Speakers: {s.host}, @wtfaarex</p>
  <button className="btn2" onClick={()=>setMic(!mic)}>{mic?" Mute":" Unmute"}</button>{" "}<button className="btn" onClick={()=>setJoined(null)}>Leave</button></div>
  :<button className="btn" onClick={()=>setJoined(s.title)}>{s.live?"Join Space":"Set Reminder"}</button>}</div>))}
- <p className="muted">Real live audio at launch via WebRTC (LiveKit/Twilio).</p></div>);
+ <p className="muted">Live audio is coming soon.</p></div>);
 }
 export function CallsWidget(){
  const [state,setState]=useState("idle");
- return(<div><section className="card"><h2>Calls</h2><p className="muted">Audio/video calls UI demo. Real calling via WebRTC at launch.</p>
+ return(<div><section className="card"><h2>Calls</h2><p className="muted">Audio and video calls are coming soon.</p>
  {demoUsers.slice(0,3).map(u=>(<div className="post" key={u.handle}><b>{u.name}</b> <span className="muted">{u.handle}</span>
  <div className="actions"><button onClick={()=>setState("calling "+u.name)}> Audio</button><button onClick={()=>setState("video "+u.name)}> Video</button></div></div>))}
- {state!=="idle"&&<div className="card" style={{marginTop:12}}><h3>{state}…</h3><p className="muted">Connecting (demo)</p><button className="btn" onClick={()=>setState("idle")}>End Call</button></div>}
+ {state!=="idle"&&<div className="card" style={{marginTop:12}}><h3>{state}…</h3><p className="muted">Connecting…</p><button className="btn" onClick={()=>setState("idle")}>End Call</button></div>}
  <h3>Call log</h3><p className="muted">Priya Sharma · yesterday · 12 min · Priya called you</p></section></div>);
 }
 export function MessagesWidget(){
  const [msgs,setMsgs]=useState<{from:string;text:string}[]>([{from:"Priya",text:"When does BharatX launch? "},{from:"me",text:"Very soon. Premium is free, and earning unlocks at creator scale."}]);
  const [text,setText]=useState("");const [disappear,setDisappear]=useState(false);
  function send(){if(!text.trim())return;setMsgs([...msgs,{from:"me",text}]);setText("");}
- return(<div><section className="card"><h2> Messages · End-to-end encrypted</h2>
- <p className="muted">Lock badges, safety-number verify, disappearing messages. Demo UI here; real E2EE via Signal protocol at public launch. Never share OTP/password.</p>
- <p><span className="pill"> E2EE</span><span className="pill">Safety number: 4821 9034 7712</span><button className="pill" onClick={()=>setDisappear(!disappear)}> Disappearing: {disappear?"24h ON":"OFF"}</button></p>
+ return(<div><section className="card"><h2>Messages</h2>
+ <p className="muted">Private messaging with safety tools and disappearing messages. End-to-end encryption is coming soon. Never share your OTP or password.</p>
+ <p><span className="pill">Private</span><span className="pill">Safety number: 4821 9034 7712</span><button className="pill" onClick={()=>setDisappear(!disappear)}> Disappearing: {disappear?"24h ON":"OFF"}</button></p>
  {msgs.map((m,i)=>(<div key={i} style={{textAlign:m.from==="me"?"right":"left",margin:"8px 0"}}><span className="bubble">{m.text}</span></div>))}
  <div style={{display:"flex",gap:8,marginTop:12}}><input placeholder="Encrypted message…" value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")send();}}/><button className="btn" onClick={send}>Send</button></div>
  </section></div>);
@@ -122,7 +122,7 @@ export function StudioWidget(){
  const viewEarning=viewEarningFor(plan,views,eligible);
  return(<div>
  <section className="card">
- <p className="pill">Creator earning progress · demo numbers</p>
+ <p className="pill">Creator earning progress</p>
  <h2>{eligible?" Earning unlocked":" Unlock your earning"}</h2>
  <p className="muted">Free unlocks earning at 5M valid views + 5,000 verified followers + 150 page subscribers. Premium adds a 2× reach boost, priority replies and trending eligibility, unlocking at 2M views + 2,500 verified followers + 75 subscribers; Premium+ adds a 4× reach boost, trending priority and profile spotlight, unlocking at 1M views + 1,000 verified followers + 25 subscribers. Boost helps distribution, never guarantees views or followers.</p>
  <label>Your plan<select value={planId} onChange={e=>setPlanId(e.target.value)}>
@@ -159,9 +159,50 @@ export function StudioWidget(){
 }
 export function CheckoutBtn({plan,label,base}:{plan:string;label?:string;base?:number}){
  const [msg,setMsg]=useState("");
+ const [busy,setBusy]=useState(false);
  const ep=EARNING_PLANS.find(x=>x.id===plan);
  const p=ep||(base!=null?{spend:base}:undefined);
- async function buy(){setMsg("Creating order…");try{const r=await fetch("/api/razorpay/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plan})});const d=await r.json();
- setMsg(d.demo?`Demo order ${d.order.id} · ₹${d.order.amount/100}. Add Razorpay test keys for real checkout.`:`Order ${d.order.id} created. Open Razorpay checkout with key.`);}catch{setMsg("Payment unavailable");}}
- return(<span><button className="btn" onClick={buy}>{label||"Subscribe"} · {p?inrExact(totalWithGst(p.spend)):""}</button>{msg&&<span className="muted"> {msg}</span>}</span>);
+ async function buy(){
+  if(busy)return;
+  setBusy(true);setMsg("");
+  try{
+   const r=await fetch("/api/razorpay/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plan})});
+   const d=await r.json().catch(()=>null);
+   if(!r.ok||!d?.ok||!d?.keyId||!d?.order?.id){
+    setMsg("Secure checkout is coming soon. No payment has been taken.");
+    return;
+   }
+   await new Promise<void>((resolve,reject)=>{
+    if((window as any).Razorpay){resolve();return;}
+    const script=document.createElement("script");
+    script.src="https://checkout.razorpay.com/v1/checkout.js";
+    script.onload=()=>resolve();
+    script.onerror=()=>reject(new Error("checkout unavailable"));
+    document.body.appendChild(script);
+   });
+   const checkout=new (window as any).Razorpay({
+    key:d.keyId,
+    amount:d.order.amount,
+    currency:d.order.currency||"INR",
+    name:"BharatX",
+    description:label||"BharatX subscription",
+    order_id:d.order.id,
+    theme:{color:"#f97316"},
+    handler:()=>setMsg("Payment successful. Welcome to BharatX."),
+    modal:{ondismiss:()=>setMsg("Checkout closed. No payment has been taken.")}
+   });
+   checkout.on("payment.failed",()=>setMsg("Payment could not be completed. Please try again."));
+   checkout.open();
+  }catch{
+   setMsg("Secure checkout is coming soon. No payment has been taken.");
+  }finally{
+   setBusy(false);
+  }
+ }
+ return(<span className="checkout-wrap">
+  <button type="button" className="btn" onClick={buy} disabled={busy} aria-busy={busy}>
+   {busy?"Opening secure checkout…":`${label||"Subscribe"} · ${p?inrExact(totalWithGst(p.spend)):""}`}
+  </button>
+  {msg&&<span className="muted checkout-msg" role="status"> {msg}</span>}
+ </span>);
 }

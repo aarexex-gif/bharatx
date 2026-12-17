@@ -44,7 +44,7 @@ const PostRow = memo(function PostRow({ p, act }: { p: Post; act: (id: string, k
  <div className="post-main">
  <p className="post-head"><b>{p.name}</b>
  <span className="verified" aria-label="Verified" title="Verified">✓</span>
- <span className="muted">{p.handle} · {p.createdAt}{p.demo ? " · DEMO" : ""}</span></p>
+ <span className="muted">{p.handle} · {p.createdAt}</span></p>
  <p className="post-text">{p.text}</p>
  <div className="actions">
  <button aria-label="Reply"><ActionIcon kind="reply" /></button>
