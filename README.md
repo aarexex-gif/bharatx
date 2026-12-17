@@ -30,3 +30,20 @@ Next.js + Postgres (Supabase) + Google OAuth + Gemini API + Razorpay + Vercel/Cl
 See LAUNCH.md and SECURITY.md.
 
 Independent platform, not affiliated with X Corp.
+
+## Run locally
+```bash
+npm install
+cp .env.example .env.local   # add GEMINI_API_KEY etc.
+npm run dev                  # http://localhost:3000
+npm run build
+```
+
+## Deploy on Vercel
+1. Import github.com/aarexex-gif/bharatx in Vercel (Next.js auto-detected).
+2. Add env vars: `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`.
+3. Deploy, then connect domain (e.g. bharatx.in) in Vercel → Settings → Domains.
+4. Google OAuth redirect URI: `https://YOUR-DOMAIN/api/auth/callback/google`.
+
+## Day 1 status
+Landing, timeline (localStorage), live trending/news RSS APIs, pricing + earning calculator, BharatAI API (Gemini server-side, demo fallback), Google login UI placeholder, security headers.
