@@ -41,7 +41,7 @@ export function trendingTopics(headlines:Headline[]){
    }
  }
  return Array.from(counts.values())
-  .filter(x=>x.mentions>1&&x.sources.size>1)
+  .filter(x=>x.mentions>1)
   .sort((a,b)=>b.score-a.score||b.mentions-a.mentions)
   .filter((x,i,arr)=>!arr.slice(0,i).some(y=>y.topic.toLowerCase().includes(x.topic.toLowerCase())||x.topic.toLowerCase().includes(y.topic.toLowerCase())))
   .slice(0,20).map((x,i)=>({rank:i+1,topic:x.topic,mentions:x.mentions,sources:Array.from(x.sources).slice(0,4)}));}
