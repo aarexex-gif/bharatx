@@ -1431,3 +1431,62 @@ html[data-theme="jatayu"]{scrollbar-color:#2c2c5c #050510}
 .bx-live img{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
   -webkit-mask-image:radial-gradient(ellipse 68% 68% at 50% 50%,#000 48%,rgba(0,0,0,.8) 62%,transparent 78%);
   mask-image:radial-gradient(ellipse 68% 68% at 50% 50%,#000 48%,rgba(0,0,0,.8) 62%,transparent 78%)}
+
+/* ===== Jatayu BIRD ONLY — pure SVG/CSS code, NO image, NO box =====
+   The bird is drawn in code (components/Logo.tsx). No background, no
+   border, no border-radius, no tile, no mask, no shadow box anywhere.
+   Wing flaps around the shoulder pivot; body bobs; glow follows the
+   bird's own silhouette via drop-shadow. */
+.bx-bird{position:relative;display:inline-block;flex:none;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;
+  width:56px;height:56px;line-height:0}
+.bx-bird-svg{width:100%;height:100%;display:block;overflow:visible;
+  filter:drop-shadow(0 0 10px rgba(255,140,0,.45)) drop-shadow(0 0 22px rgba(34,211,238,.22))}
+.bx-bird-all{transform-box:view-box;transform-origin:150px 150px;animation:bxBirdBob 2.6s ease-in-out infinite}
+.bx-bird-wing{transform-box:view-box;transform-origin:150px 148px;animation:bxWingFlap 1.15s ease-in-out infinite;will-change:transform}
+.bx-bird-head{transform-box:view-box;transform-origin:170px 130px;animation:bxHeadBob 2.6s ease-in-out infinite}
+.bx-bird-tail{transform-box:view-box;transform-origin:145px 210px;animation:bxTailSway 2.6s ease-in-out infinite}
+@keyframes bxWingFlap{
+  0%,100%{transform:rotate(7deg) scale(1,1)}
+  38%{transform:rotate(-13deg) scale(1.02,.94)}
+  55%{transform:rotate(-16deg) scale(1.03,.92)}
+  78%{transform:rotate(2deg) scale(1,1.01)}}
+@keyframes bxBirdBob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(-1.2deg)}}
+@keyframes bxHeadBob{0%,100%{transform:rotate(0deg)}50%{transform:rotate(2.4deg) translateY(-1.5px)}}
+@keyframes bxTailSway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-4deg)}}
+/* Sizes per surface — bird only, always free-form */
+.bx-wordmark .bx-bird{width:1.9em;height:1.9em}
+.topbar .bx-bird{width:54px;height:54px}
+.drawer-logo .bx-bird{width:62px;height:62px}
+.bx-mark-side{width:96px;height:96px}
+.login-wordmark .bx-bird{width:176px;height:176px;margin:0 auto}
+.login-logo-mobile .bx-bird{width:148px;height:148px;margin:0 auto}
+@media(max-width:1024px){.bx-mark-side{width:58px;height:58px}}
+/* Kill every old tile/mask rule for good */
+.bx-live,.bx-live img{-webkit-mask-image:none!important;mask-image:none!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.bx-shimmer{display:none!important}
+
+/* Startup: the bird flies forward, through the screen, into the app */
+.splash-birdfly{background:radial-gradient(80% 65% at 50% 46%,#160b2e 0%,#070714 55%,#03030a 100%)!important}
+.splash-bird-stage{position:relative;display:grid;place-items:center;width:min(72vmin,420px);height:min(72vmin,420px)}
+.splash-bird{width:100%;height:100%;overflow:visible;
+  filter:drop-shadow(0 0 26px rgba(255,140,0,.65)) drop-shadow(0 0 60px rgba(34,211,238,.35));
+  animation:splashBirdFly 2.35s cubic-bezier(.3,.6,.4,1) both;will-change:transform,opacity}
+.splash-bird .bx-bird-wing{animation-duration:.42s}
+.splash-bird .bx-bird-all{animation-duration:.84s}
+@keyframes splashBirdFly{
+  0%{opacity:0;transform:translate3d(-6%,4%,0) scale(.28) rotate(-4deg)}
+  16%{opacity:1;transform:translate3d(-3%,1%,0) scale(.52) rotate(-2deg)}
+  42%{transform:translate3d(0,-2%,0) scale(.86) rotate(0deg)}
+  68%{transform:translate3d(2%,-4%,0) scale(1.35) rotate(1.5deg)}
+  88%{opacity:1;transform:translate3d(4%,-6%,0) scale(2.15) rotate(2deg)}
+  100%{opacity:0;transform:translate3d(6%,-9%,0) scale(3.1) rotate(3deg)}}
+.splash-bird-ring{position:absolute;border-radius:50%;pointer-events:none;
+  border:1px solid rgba(245,185,66,.35);animation:splashBirdRing 2.35s ease-out both}
+.splash-bird-ring-1{width:62%;height:62%}
+.splash-bird-ring-2{width:84%;height:84%;border-color:rgba(34,211,238,.3);animation-delay:.22s}
+@keyframes splashBirdRing{0%{opacity:0;transform:scale(.5)}30%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+.splash-birdfly.splash-out{opacity:0;transition:opacity .52s cubic-bezier(.4,0,.2,1)}
+@media(prefers-reduced-motion:reduce){
+  .bx-bird-all,.bx-bird-wing,.bx-bird-head,.bx-bird-tail,.splash-bird,.splash-bird-ring{animation:none!important}}
