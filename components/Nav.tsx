@@ -248,7 +248,7 @@ export function SideBar() {
  return (
  <aside className="sidebar">
  <Link className="side-logo" href="/" aria-label="BharatX home">
- <Wordmark target />
+ <Wordmark target sidebar />
  <span className="side-tagline">Premium features, free for Bharat.</span>
  </Link>
  <nav aria-label="Main" className="side-nav">

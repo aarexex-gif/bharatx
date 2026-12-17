@@ -9,8 +9,8 @@ import { BharatXMark } from "@/components/Logo";
  * gold rule before the app fades in underneath. Transform/opacity
  * only, tap or key to skip, reduced-motion safe, once per session.
  */
-const EXIT_AT_MS = 1500;
-const OUT_MS = 420;
+const EXIT_AT_MS = 2300;
+const OUT_MS = 650;
 
 export default function Splash() {
   const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
@@ -70,16 +70,16 @@ export default function Splash() {
 
   return (
     <div
-      className={`splash splash-pro${phase === "out" ? " splash-out" : ""}`}
+      className={`splash splash-pro splash-neon${phase === "out" ? " splash-out" : ""}`}
       onClick={exit}
       aria-hidden="true"
       data-testid="bharatx-splash"
     >
-      <div className="splash-stage">
+      <div className="splash-stage splash-jatayu">
+        <span className="splash-ring splash-ring-1" aria-hidden="true" />
+        <span className="splash-ring splash-ring-2" aria-hidden="true" />
+        <span className="splash-burst" aria-hidden="true" />
         <BharatXMark className="splash-mark" />
-        <div className="splash-name">Bharat<span>X</span></div>
-        <div className="splash-rule" />
-        <div className="splash-tag">India&apos;s own X</div>
       </div>
     </div>
   );
