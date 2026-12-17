@@ -62,8 +62,8 @@ async function generateImage(imgPrompt:string,key:string){
  }
  for(const seed of [Math.floor(Math.random()*99999),7,42]){
   try{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),50000);
-   const enhanced=`${clean}. The main subject and its exact action must be clearly visible in the centre of the frame, interacting exactly as described, nothing cropped out, full subject in frame, photorealistic, ultra detailed, sharp focus, professional composition, no text, no watermark, no logo, no signature`;
-   const res=await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(enhanced)}?width=1024&height=1180&nologo=true&model=flux&seed=${seed}`,{signal:ctrl.signal});
+   const enhanced=`${clean}, detailed scene showing exactly this happening: the main subject performing this exact action, the object it interacts with big and clearly visible beside its face in the centre of the frame, nothing cropped out, photorealistic photo, ultra detailed, sharp focus, no text, no watermark, no logo`;
+   const res=await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(enhanced)}?width=1024&height=1180&nologo=true&model=turbo&seed=${seed}`,{signal:ctrl.signal});
    clearTimeout(t);
    if(res.ok&&(res.headers.get("content-type")||"").startsWith("image/")){
     const buf=Buffer.from(await res.arrayBuffer());
