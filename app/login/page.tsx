@@ -15,6 +15,15 @@ function GoogleMark() {
   );
 }
 
+function CheckIcon() {
+  return (
+    <svg className="login-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.16" />
+      <path d="m8 12.5 2.6 2.6L16 9.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function Login() {
   const router = useRouter();
   const [msg, setMsg] = useState("");
@@ -44,14 +53,21 @@ export default function Login() {
 
   return (
     <main className="login-page">
-      <section className="login-brand" aria-hidden="true">
+      <div className="login-aurora" aria-hidden="true">
+        <span className="aurora-blob aurora-saffron" />
+        <span className="aurora-blob aurora-green" />
+        <span className="aurora-blob aurora-blue" />
+        <span className="login-grid" />
+      </div>
+      <section className="login-brand">
         <div className="login-brand-inner">
-          <div className="login-wordmark">Bharat<span>X</span></div>
-          <p className="login-tagline">India ka apna X.<br />Premium features, free for everyone.</p>
+          <p className="login-eyebrow"><span className="login-live-dot" /> India ka apna social platform</p>
+          <div className="login-wordmark" aria-label="BharatX">Bharat<span>X</span></div>
+          <p className="login-tagline">India ka apna X.<br />Premium features, <em>free for everyone.</em></p>
           <ul className="login-points">
-            <li>Long posts, Articles &amp; BharatAI</li>
-            <li>Live trending from across India</li>
-            <li>Creators earn from 1M views</li>
+            <li><CheckIcon /> Long posts, Articles &amp; BharatAI</li>
+            <li><CheckIcon /> Live trending from across India</li>
+            <li><CheckIcon /> Creators earn from 1M views</li>
           </ul>
         </div>
       </section>
@@ -84,6 +100,16 @@ export default function Login() {
           <p className="login-guest">
             Just looking? <Link href="/explore">Explore as guest →</Link>
           </p>
+
+          <nav className="login-footer" aria-label="BharatX">
+            <Link href="/explore">Explore</Link>
+            <Link href="/news">News</Link>
+            <Link href="/pricing">Premium</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/help">Help</Link>
+          </nav>
+          <p className="login-copy">© 2026 BharatX · Made in India</p>
         </div>
       </section>
     </main>

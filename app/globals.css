@@ -269,3 +269,76 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ============================================================
+   Login page — premium aurora / glass polish (owner request)
+   Ultra-crisp type, subtle tricolor glow, 60fps transform-only
+   motion. Login functionality untouched.
+   ============================================================ */
+.login-page{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:1.08fr .92fr;background:
+  radial-gradient(1100px 700px at 12% -10%,color-mix(in srgb,#ff9933 20%,transparent),transparent 60%),
+  radial-gradient(900px 650px at 95% 110%,color-mix(in srgb,#138808 16%,transparent),transparent 62%),
+  radial-gradient(800px 600px at 65% 45%,color-mix(in srgb,#1d9bf0 10%,transparent),transparent 65%),
+  var(--bg)}
+.login-aurora{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora-blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;will-change:transform}
+.aurora-saffron{width:560px;height:560px;left:-160px;top:-220px;background:radial-gradient(circle,#ff9933 0%,transparent 68%);animation:auroraDrift 18s ease-in-out infinite alternate}
+.aurora-green{width:520px;height:520px;right:-140px;bottom:-240px;background:radial-gradient(circle,#138808 0%,transparent 68%);animation:auroraDrift 22s ease-in-out infinite alternate-reverse}
+.aurora-blue{width:440px;height:440px;left:44%;top:32%;background:radial-gradient(circle,#1d9bf0 0%,transparent 68%);opacity:.32;animation:auroraDrift 26s ease-in-out infinite alternate}
+@keyframes auroraDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(56px,38px,0) scale(1.12)}}
+.login-grid{position:absolute;inset:0;background-image:linear-gradient(color-mix(in srgb,var(--text) 4.5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--text) 4.5%,transparent) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 45%,#000 30%,transparent 78%);mask-image:radial-gradient(ellipse 90% 80% at 50% 45%,#000 30%,transparent 78%)}
+
+.login-brand{border-right:1px solid color-mix(in srgb,var(--border) 65%,transparent);background:transparent;padding:56px clamp(40px,6vw,96px)}
+.login-brand-inner{max-width:640px;animation:loginRise .7s var(--ease) both}
+.login-eyebrow{display:inline-flex;align-items:center;gap:9px;margin:0 0 30px;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid color-mix(in srgb,var(--border) 80%,transparent);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
+.login-live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:livePulse 2.2s ease-out infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.login-wordmark{font-size:clamp(72px,8.5vw,144px);font-weight:900;letter-spacing:-.055em;line-height:.98;background:linear-gradient(180deg,var(--text) 30%,color-mix(in srgb,var(--text) 62%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 18px 44px rgba(0,0,0,.45))}
+.login-wordmark span{background:linear-gradient(135deg,#ffb35c,#ff9933 45%,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-tagline{font-size:clamp(22px,2.5vw,32px);font-weight:650;line-height:1.42;margin:34px 0 30px;letter-spacing:-.018em;color:color-mix(in srgb,var(--text) 88%,transparent)}
+.login-tagline em{font-style:normal;font-weight:800;color:var(--accent)}
+.login-points{gap:12px;font-size:16.5px;font-weight:550}
+.login-points li{gap:13px;padding:14px 18px;border-radius:16px;color:color-mix(in srgb,var(--text) 82%,transparent);background:color-mix(in srgb,var(--surface) 46%,transparent);border:1px solid color-mix(in srgb,var(--border) 70%,transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);transition:transform .25s var(--ease),border-color .25s var(--ease)}
+.login-points li:hover{transform:translateX(5px);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.login-points li::before{display:none}
+.login-check{color:var(--accent);flex:none}
+
+.login-panel{padding:48px clamp(24px,4vw,56px);overflow-y:auto;scrollbar-width:none}
+.login-panel::-webkit-scrollbar{width:0}
+.login-card{max-width:440px;padding:clamp(34px,4vw,48px);border-radius:32px;background:color-mix(in srgb,var(--surface) 68%,transparent);border:1px solid color-mix(in srgb,var(--border) 85%,transparent);box-shadow:0 40px 90px rgba(0,0,0,.5),inset 0 1px 0 color-mix(in srgb,var(--text) 14%,transparent);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);animation:loginRise .7s var(--ease) .08s both}
+@keyframes loginRise{from{opacity:0;transform:translateY(18px) scale(.995)}to{opacity:1;transform:none}}
+.login-logo-mobile{font-size:42px;font-weight:900;letter-spacing:-.05em;margin-bottom:28px}
+.login-logo-mobile span{color:var(--accent)}
+.login-happening{font-size:clamp(44px,4.6vw,62px);font-weight:900;letter-spacing:-.038em;line-height:1.04;margin:0 0 12px}
+.login-join{font-size:clamp(25px,2.6vw,32px);font-weight:800;letter-spacing:-.024em;margin:0 0 34px;color:color-mix(in srgb,var(--text) 92%,transparent)}
+.google-btn,.create-btn,.signin-btn{min-height:56px;font-size:16px;font-weight:750;letter-spacing:-.01em;position:relative;overflow:hidden;transition:transform .22s var(--ease),box-shadow .22s var(--ease),background-color .22s var(--ease),border-color .22s var(--ease)}
+.google-btn{background:linear-gradient(180deg,#fff,#f4f6f8);box-shadow:0 10px 28px rgba(0,0,0,.32),inset 0 1px 0 #fff}
+.google-btn:hover{background:linear-gradient(180deg,#fff,#eef1f4);transform:translateY(-2px);box-shadow:0 16px 36px rgba(0,0,0,.38)}
+.create-btn{background:linear-gradient(135deg,#ffb35c,var(--accent) 48%,#f97316);box-shadow:0 14px 34px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.45)}
+.create-btn:hover{transform:translateY(-2px);box-shadow:0 20px 44px color-mix(in srgb,var(--accent) 48%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+.signin-btn{background:color-mix(in srgb,var(--surface2) 55%,transparent);border-color:color-mix(in srgb,var(--border) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.signin-btn:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--link) 60%,transparent)}
+.google-btn:active,.create-btn:active,.signin-btn:active{transform:scale(.975)}
+.login-divider{margin:22px 0;font-size:13.5px;font-weight:600;letter-spacing:.06em}
+.login-terms{font-size:12.5px;line-height:1.65;margin-top:16px}
+.login-msg{padding:13px 16px;border-radius:14px;background:color-mix(in srgb,#f4212e 12%,transparent);border:1px solid color-mix(in srgb,#f4212e 40%,transparent);font-weight:600;line-height:1.5}
+.login-already{margin:40px 0 15px;font-size:17.5px;letter-spacing:-.015em}
+.login-guest{margin-top:28px}
+.login-footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:34px;padding-top:24px;border-top:1px solid color-mix(in srgb,var(--border) 75%,transparent)}
+.login-footer a{font-size:13px;font-weight:600;color:var(--muted);transition:color .18s var(--ease)}
+.login-footer a:hover{color:var(--text)}
+.login-copy{margin:14px 0 0;text-align:center;font-size:12px;color:var(--muted);letter-spacing:.02em}
+
+@media(max-width:900px){
+  .login-page{grid-template-columns:1fr}
+  .login-brand{display:none}
+  .login-logo-mobile{display:block}
+  .login-panel{align-items:center;padding:36px 18px 48px}
+  .login-card{max-width:460px;padding:36px 26px;border-radius:28px}
+  .login-happening{font-size:clamp(42px,11vw,54px)}
+  .aurora-saffron{width:420px;height:420px}
+  .aurora-green{width:400px;height:400px}
+}
+@media(prefers-reduced-motion:reduce){
+  .aurora-blob,.login-live-dot{animation:none!important}
+}
