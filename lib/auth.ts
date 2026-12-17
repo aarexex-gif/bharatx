@@ -1,3 +1,5 @@
+// Deprecated: Google login moved to Supabase Auth (app/login, app/auth/callback).
+// Kept only so old imports do not break; do not wire new code to this.
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 // Graceful demo mode: if Google env vars are missing, providers list is empty

@@ -42,9 +42,9 @@ npm run build
 
 ## Deploy on Vercel
 1. Import github.com/aarexex-gif/bharatx in Vercel (Next.js auto-detected).
-2. Add env vars: `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`.
+2. Add env vars: `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 3. Deploy, then connect domain (e.g. bharatx.in) in Vercel → Settings → Domains.
-4. Google OAuth redirect URI: `https://YOUR-DOMAIN/api/auth/callback/google`.
+4. Google login (Supabase Auth): enable Google provider in Supabase → Authentication → Providers with a Google Cloud OAuth client; Google authorized redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`, and add `https://YOUR-DOMAIN/auth/callback` to Supabase Auth redirect URLs.
 
 ## Day 1 status
 Landing, timeline (localStorage), live trending/news RSS APIs, pricing + earning calculator, BharatAI API (Gemini server-side, demo fallback), Google login UI placeholder, security headers.
@@ -54,7 +54,7 @@ Landing, timeline (localStorage), live trending/news RSS APIs, pricing + earning
 `/bookmarks` folders · `/lists` · `/communities` · `/spaces` · `/calls` · `/studio` ·
 `/analytics` charts+CSV · `/pricing` earning calculator + Razorpay order API · `/ai` BharatAI ·
 `/messages` E2EE UI · `/notifications` · `/settings` privacy/security centre · `/help` `/terms` `/privacy` ·
-`/login` Google NextAuth (demo mode if env missing) · `/api/health` · PWA manifest · sitemap/robots · rate-limit middleware.
+`/login` Google via Supabase Auth (demo mode if Supabase env missing) · `/auth/callback` OAuth return · `/api/health` · PWA manifest · sitemap/robots · rate-limit middleware.
 
 ## Run / deploy
 ```bash
@@ -63,6 +63,6 @@ cp .env.example .env.local   # fill values, never commit secrets
 npm run build && npm start
 ```
 Vercel: import `aarexex-gif/bharatx`, add env vars from `.env.example`, deploy, connect domain.
-Google OAuth redirect: `https://YOUR-DOMAIN/api/auth/callback/google`.
+Google login: Supabase Auth provider; site redirect `https://YOUR-DOMAIN/auth/callback` (allow-list it in Supabase Auth URL settings).
 Database: run `supabase/schema.sql` in Supabase, set DATABASE_URL/Supabase env.
 Payments: Razorpay test keys first (`RAZORPAY_KEY_ID/SECRET`), then KYC for live.

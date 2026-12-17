@@ -10,7 +10,14 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const supabaseConfigured = Boolean(url && anonKey);
 
 export const supabase: SupabaseClient | null = supabaseConfigured
-  ? createClient(url as string, anonKey as string)
+  ? createClient(url as string, anonKey as string, {
+      auth: {
+        flowType: "pkce",
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
   : null;
 
 export type DbPost = {
@@ -42,24 +49,44 @@ export async function currentUser() {
 
 /**
  * Ensure a profiles row exists for the signed-in user (profiles.id = auth uid).
- * Handle derives from email local-part; user can change it later in settings.
+ * Handle derives from email/name; on a handle collision a short uid suffix is
+ * added. Existing rows only refresh name/avatar, never overwrite the handle.
  */
 export async function upsertOwnProfile(): Promise<boolean> {
   if (!supabase) return false;
   const user = await currentUser();
   if (!user) return false;
   const meta = user.user_metadata || {};
-  const base = (user.email || "user").split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").toLowerCase() || "user";
-  const { error } = await supabase.from("profiles").upsert(
-    {
-      id: user.id,
-      handle: "@" + base,
-      name: meta.full_name || meta.name || base,
-      avatar_url: meta.avatar_url || null,
-    },
-    { onConflict: "id", ignoreDuplicates: true }
-  );
-  return !error;
+  const name = meta.full_name || meta.name || (user.email || "BharatX user").split("@")[0];
+  const avatar = meta.avatar_url || meta.picture || null;
+  const { data: existing } = await supabase
+    .from("profiles").select("id").eq("id", user.id).maybeSingle();
+  if (existing) {
+    const { error } = await supabase.from("profiles")
+      .update({ name, avatar_url: avatar }).eq("id", user.id);
+    return !error;
+  }
+  const base = ((user.email || name || "user").split("@")[0])
+    .replace(/[^a-zA-Z0-9_]/g, "").toLowerCase() || "user";
+  for (const handle of ["@" + base, "@" + base + "_" + user.id.slice(0, 6)]) {
+    const { error } = await supabase.from("profiles")
+      .insert({ id: user.id, handle, name, avatar_url: avatar });
+    if (!error) return true;
+  }
+  return false;
+}
+
+export type AuthUserInfo = { id: string; name: string; email: string | null; avatar: string | null };
+
+export function toAuthUserInfo(user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> } | null): AuthUserInfo | null {
+  if (!user) return null;
+  const meta = user.user_metadata || {};
+  return {
+    id: user.id,
+    name: String(meta.full_name || meta.name || (user.email || "BharatX user").split("@")[0]),
+    email: user.email ?? null,
+    avatar: (meta.avatar_url as string) || (meta.picture as string) || null,
+  };
 }
 
 /** Insert a post as the signed-in user. Returns the new row id, or null. */

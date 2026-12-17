@@ -1,4 +1,11 @@
-import NextAuth from "next-auth";
-import { authOptions } from "@/lib/auth";
-const handler = NextAuth(authOptions);
-export { handler as GET, handler as POST };
+import { NextResponse } from "next/server";
+
+// Legacy NextAuth endpoint, retired: Google login now runs through
+// Supabase Auth (see app/login + app/auth/callback). Kept as a redirect so
+// old links land on the working login page instead of erroring.
+export async function GET(req: Request) {
+  return NextResponse.redirect(new URL("/login", req.url));
+}
+export async function POST(req: Request) {
+  return NextResponse.redirect(new URL("/login", req.url), 303);
+}
