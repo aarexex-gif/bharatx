@@ -53,6 +53,15 @@ const ICONS: Record<string, React.ReactNode> = {
   bell: <><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9" /><path d="M10 20a2.2 2.2 0 0 0 4 0" /></>,
   more: <><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></>,
   settings: <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" /></>,
+  menu: <><path d="M4 6.5h16" /><path d="M4 12h16" /><path d="M4 17.5h16" /></>,
+  close: <><path d="M5 5l14 14" /><path d="M19 5L5 19" /></>,
+  appearance: <><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" /></>,
+  articles: <><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4" /><path d="M9 12h6M9 16h6" /></>,
+  spaces: <><circle cx="12" cy="12" r="3" /><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7" /></>,
+  analytics: <><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" /></>,
+  lists: <><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none" /><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none" /><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none" /></>,
+  calls: <path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
+  help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12.5V14" /><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none" /></>,
 };
 function Icon({ name }: { name: string }) {
   return (
@@ -117,6 +126,11 @@ export function TopBar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   useEffect(() => { setDrawerOpen(false); }, [path]);
   useEffect(() => {
+    const open = () => setDrawerOpen(true);
+    window.addEventListener("bharatx:open-menu", open);
+    return () => window.removeEventListener("bharatx:open-menu", open);
+  }, []);
+  useEffect(() => {
     if (!drawerOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawerOpen(false); };
     document.addEventListener("keydown", onKey);
@@ -133,7 +147,7 @@ export function TopBar() {
   return (
     <>
       <header className="topbar">
-        <button className="icon-btn" aria-label="Open menu" aria-expanded={drawerOpen}
+        <button className="icon-btn menu-btn" aria-label="Open menu" aria-expanded={drawerOpen}
           aria-controls="mobile-drawer" onClick={() => setDrawerOpen(true)}>
           <Icon name="menu" />
         </button>
@@ -241,6 +255,10 @@ export function BottomNav() {
           <Icon name={icon} /><small>{l}</small>
         </Link>
       ))}
+      <button type="button" className="bottomnav-more" aria-label="More sections and settings"
+        onClick={() => window.dispatchEvent(new Event("bharatx:open-menu"))}>
+        <Icon name="menu" /><small>More</small>
+      </button>
     </nav>
   );
 }
