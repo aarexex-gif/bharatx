@@ -35,7 +35,7 @@ export type DbPost = {
   body: string;
   likes: number;
   created_at: string;
-  profiles: { name: string | null; handle: string } | null;
+  profiles: { name: string | null; handle: string; plan?: string | null } | null;
 };
 
 /** Latest posts from the DB, newest first. Returns null in demo mode / on error. */
@@ -43,7 +43,7 @@ export async function fetchDbPosts(limit = 50): Promise<DbPost[] | null> {
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("posts")
-    .select("id, body, likes, created_at, profiles(name, handle)")
+    .select("id, body, likes, created_at, profiles(name, handle, plan)")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error || !data) return null;

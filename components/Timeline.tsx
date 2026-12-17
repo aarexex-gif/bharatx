@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { fetchDbPosts, insertDbPost, supabase, supabaseConfigured, toAuthUserInfo } from "@/lib/supabase";
+import { rankFeed } from "@/lib/reach";
 
-type Post = { id: string; name: string; handle: string; text: string; likes: number; liked?: boolean; reposted?: boolean; bookmarked?: boolean; demo?: boolean; pinned?: boolean; createdAt: string };
+type Post = { id: string; name: string; handle: string; text: string; likes: number; authorPlan?: string; liked?: boolean; reposted?: boolean; bookmarked?: boolean; demo?: boolean; pinned?: boolean; createdAt: string };
 
 const seed: Post[] = [
-  { id: "1", name: "Aarex", handle: "@wtfaarex", pinned: true, likes: 717, demo: false, createdAt: "Pinned",
+  { id: "1", name: "Aarex", handle: "@wtfaarex", authorPlan: "premium_plus", pinned: true, likes: 717, demo: false, createdAt: "Pinned",
     text: "Welcome to BharatX — jahan har Premium feature sabke liye FREE hai:\n✓ Verified badge\n✓ 25,000-character long posts\n✓ Articles\n✓ Edit post anytime\n✓ Analytics\n✓ Bookmark folders\n✓ No ads on Premium\n\nPost karo apni bhasha mein — Hindi, English, Hinglish, sab chalega. #BharatX #India" },
-  { id: "2", name: "Priya Sharma", handle: "@priyabuilds", text: "Bengaluru startup scene is on fire. Building in public, day 1. #StartupIndia", likes: 342, demo: true, createdAt: "2h" },
-  { id: "3", name: "Cricket Bharat", handle: "@cricketbharat", text: "Match day energy! Kaun jeetega aaj? Polls, Spaces aur live trending — sab free.", likes: 1204, demo: true, createdAt: "4h" },
-  { id: "4", name: "Money Samjho", handle: "@moneysamjho", text: "₹500/day leak = ₹15,000/month. See every rupee. Stop leaks. Build buffer.", likes: 589, demo: true, createdAt: "6h" },
+  { id: "2", name: "Priya Sharma", handle: "@priyabuilds", authorPlan: "free", text: "Bengaluru startup scene is on fire. Building in public, day 1. #StartupIndia", likes: 342, demo: true, createdAt: "2h" },
+  { id: "3", name: "Cricket Bharat", handle: "@cricketbharat", authorPlan: "premium", text: "Match day energy! Kaun jeetega aaj? Polls, Spaces aur live trending — sab free.", likes: 1204, demo: true, createdAt: "4h" },
+  { id: "4", name: "Money Samjho", handle: "@moneysamjho", authorPlan: "free", text: "₹500/day leak = ₹15,000/month. See every rupee. Stop leaks. Build buffer.", likes: 589, demo: true, createdAt: "6h" },
 ];
 
 const AVATAR_COLORS = ["#f97316", "#0ea5e9", "#22c55e", "#a855f7", "#ec4899", "#eab308"];
@@ -50,7 +51,7 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
     fetchDbPosts().then((rows) => {
       if (rows && rows.length) setPosts(rows.map((r) => ({
         id: r.id, name: r.profiles?.name || "BharatX user", handle: r.profiles?.handle || "@user",
-        text: r.body, likes: r.likes || 0, createdAt: new Date(r.created_at).toLocaleDateString("en-IN"),
+        text: r.body, likes: r.likes || 0, authorPlan: r.profiles?.plan || "free", createdAt: new Date(r.created_at).toLocaleDateString("en-IN"),
       })));
     }).catch(() => {});
     supabase?.auth.getSession().then(({ data }) => {
@@ -66,7 +67,7 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
     const body = text.trim();
     // Logged-in + Supabase configured: save to DB (RLS own-row). Guest/demo: local only.
     const dbId = supabaseConfigured ? await insertDbPost(body).catch(() => null) : null;
-    setPosts([{ id: dbId || Date.now().toString(), name: me.name, handle: "@wtfaarex", text: body, likes: 0, createdAt: "now" }, ...posts]);
+    setPosts([{ id: dbId || Date.now().toString(), name: me.name, handle: "@wtfaarex", authorPlan: "free", text: body, likes: 0, createdAt: "now" }, ...posts]);
     setText("");
   }
   function act(id: string, kind: "like" | "bookmark" | "repost") {
@@ -76,7 +77,12 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
       : { ...p, bookmarked: !p.bookmarked }));
   }
 
-  const visible = followingOnly ? posts.filter((p) => p.pinned || p.handle === "@wtfaarex") : posts;
+  // For You uses plan-weighted ranking (lib/reach.ts): Free authors are
+  // reach-capped in discovery, Premium 2x, Premium+ 4x. Following is
+  // follower-first and not reach-capped.
+  const visible = followingOnly
+    ? posts.filter((p) => p.pinned || p.handle === "@wtfaarex")
+    : rankFeed(posts);
 
   return (
     <div className="timeline">

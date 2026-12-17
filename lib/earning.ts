@@ -15,6 +15,8 @@ export type EarningPlan = {
   };
   reachBoost: string;
   reachDetail: string;
+  /** Hard monthly cap on view-earning payout (null = no plan cap). */
+  monthlyPayoutCap: number | null;
   features: string[];
 };
 
@@ -28,14 +30,15 @@ export const EARNING_PLANS: EarningPlan[] = [
     tagline: "Build your audience first. Earning unlocks when your page reaches real scale.",
     unlockLabel: "Unlock at creator scale",
     requirements: { views: 5_000_000, followers: 5_000, subscribers: 150 },
-    reachBoost: "Standard reach",
-    reachDetail: "Normal For You and Explore distribution. Free creators grow organically and unlock earning at creator scale.",
+    reachBoost: "Starter reach",
+    reachDetail: "Grow organically with your followers and Explore discovery while you build towards creator scale. Premium plans add stronger distribution when you are ready to grow faster.",
+    monthlyPayoutCap: 10_000,
     features: [
       "25,000-character long posts & Articles",
       "Edit posts, bookmarks & basic analytics",
       "BharatAI starter access",
       "Creator page + subscriptions",
-      "Standard reach · ads-supported experience",
+      "Starter reach · ads-supported experience",
     ],
   },
   {
@@ -48,7 +51,8 @@ export const EARNING_PLANS: EarningPlan[] = [
     unlockLabel: "Unlock earning faster",
     requirements: { views: 2_000_000, followers: 2_500, subscribers: 75 },
     reachBoost: "2× reach boost",
-    reachDetail: "Stronger For You and Explore distribution plus priority replies, helping good posts reach eligibility faster.",
+    reachDetail: "Stronger For You and Explore distribution, priority replies and trending eligibility to help good posts grow faster.",
+    monthlyPayoutCap: null,
     features: [
       "Everything in Free, with no ads",
       "2× reach boost in For You & Explore",
@@ -69,6 +73,7 @@ export const EARNING_PLANS: EarningPlan[] = [
     requirements: { views: 1_000_000, followers: 1_000, subscribers: 25 },
     reachBoost: "4× reach boost",
     reachDetail: "Maximum For You and Explore distribution, trending-eligibility priority and profile spotlight for serious creators.",
+    monthlyPayoutCap: null,
     features: [
       "Everything in Premium",
       "4× reach boost in For You & Explore",
@@ -123,3 +128,22 @@ export function isEligible(
 ) {
   return requirementRows(plan, stats).every((row) => row.missing === 0);
 }
+
+/**
+ * Payout protection (owner loss guard). Free view-earning is capped at
+ * Rs 10,000/month even if views go far beyond 5M, so a viral Free
+ * account can never create an unbounded payout liability.
+ */
+export function viewEarningFor(plan: EarningPlan, validViews: number, eligible: boolean): number {
+  if (!eligible) return 0;
+  const raw = (Math.max(0, validViews) / 1_000_000) * plan.rate;
+  return plan.monthlyPayoutCap == null ? raw : Math.min(raw, plan.monthlyPayoutCap);
+}
+
+/** Fair, user-visible payout-protection rules (Pricing / Studio / Help / Terms). */
+export const PAYOUT_PROTECTION_RULES: string[] = [
+  "Only ad-validated views count: logged-in, real, unique viewers on original content, counted on a rolling 30-day window.",
+  "Views from logged-out visitors, bots, repeat/self viewing, bought traffic and copied content are excluded before payout.",
+  "Your first payout is manually reviewed (content originality, audience quality and payment details) before release.",
+  "View payouts are paid from the creator rewards budget funded by ads and subscriptions. If validated revenue for a period does not cover calculated payouts, payouts for that period may be reduced or deferred pro-rata, with the adjustment shown in your payout statement. Estimates are not guarantees.",
+];

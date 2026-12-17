@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {analytics,communities,demoUsers,notifications,spaces} from "@/lib/data";
-import {EARNING_PLANS,compact,inr,isEligible,requirementRows} from "@/lib/earning";
+import {EARNING_PLANS,compact,inr,isEligible,requirementRows,viewEarningFor,PAYOUT_PROTECTION_RULES} from "@/lib/earning";
 
 export function Bars({data,labels,color="#ff9933"}:{data:number[];labels:string[];color?:string}){
   const max=Math.max(...data);
@@ -109,12 +109,12 @@ export function StudioWidget(){
   const stats={views,followers,subscribers};
   const rows=requirementRows(plan,stats);
   const eligible=isEligible(plan,stats);
-  const viewEarning=eligible?(views/1000000)*plan.rate:0;
+  const viewEarning=viewEarningFor(plan,views,eligible);
   return(<div>
   <section className="card">
     <p className="pill">Creator earning progress · demo numbers</p>
     <h2>{eligible?"🎉 Earning unlocked":"🔓 Unlock your earning"}</h2>
-    <p className="muted">Free has standard reach and unlocks at 5M valid views + 5,000 verified followers + 150 page subscribers. Premium adds 2× reach boost and unlocks at 2M views + 2,500 verified followers + 75 subscribers; Premium+ adds 4× reach boost, trending priority and profile spotlight, unlocking at 1M views + 1,000 verified followers + 25 subscribers. Boost helps distribution, never guarantees views or followers.</p>
+    <p className="muted">Free unlocks earning at 5M valid views + 5,000 verified followers + 150 page subscribers. Premium adds a 2× reach boost, priority replies and trending eligibility, unlocking at 2M views + 2,500 verified followers + 75 subscribers; Premium+ adds a 4× reach boost, trending priority and profile spotlight, unlocking at 1M views + 1,000 verified followers + 25 subscribers. Boost helps distribution, never guarantees views or followers.</p>
     <label>Your plan<select value={planId} onChange={e=>setPlanId(e.target.value)}>
       {EARNING_PLANS.map(p=><option key={p.id} value={p.id}>{p.name} — {inr(p.spend)}/month · {inr(p.rate)}/1M views</option>)}
     </select></label>
@@ -144,6 +144,7 @@ export function StudioWidget(){
   <section className="card" style={{marginTop:12}}><h3>Drafts & scheduled posts</h3>
   <textarea rows={3} placeholder="Draft post…" value={draft} onChange={e=>setDraft(e.target.value)}/>
   <p><button className="btn" onClick={()=>{localStorage.setItem("bharatx-draft",draft);alert("Draft saved");}}>Save Draft</button>{" "}<button className="btn2">Schedule</button></p>
+  <h3>How view payouts work</h3><ul style={{paddingLeft:20,lineHeight:1.75}}>{PAYOUT_PROTECTION_RULES.map(r=><li key={r}>{r}</li>)}</ul>
   <p className="muted">Your earning only: valid views, subscribers, UPI tips, paid Spaces and brand deals. Original content only; fake/bot views and fraud = no payout. Payout from ₹500 UPI/bank; fees/taxes shown in your payout statement. Estimate, not guarantee.</p></section></div>);
 }
 export function CheckoutBtn({plan}:{plan:string}){

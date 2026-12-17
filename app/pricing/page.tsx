@@ -8,6 +8,8 @@ import {
   inr,
   isEligible,
   requirementRows,
+  viewEarningFor,
+  PAYOUT_PROTECTION_RULES,
 } from "@/lib/earning";
 
 const numberInput = (value: string) => Math.max(0, Number(value) || 0);
@@ -74,7 +76,7 @@ export default function Pricing() {
   const eligible = isEligible(plan, stats);
   const missing = rows.filter((row) => row.missing > 0);
 
-  const viewEarning = eligible ? (views / 1_000_000) * plan.rate : 0;
+  const viewEarning = viewEarningFor(plan, views, eligible);
   const subscriberEarning = subscribers * subPrice * 0.9;
   const gross = viewEarning + subscriberEarning + tips;
   const net = gross - plan.spend;
@@ -92,7 +94,7 @@ export default function Pricing() {
       <p className="pill">🇮🇳 India-first creator earning</p>
       <h1>Pricing &amp; Your Earning</h1>
       <p className="muted">
-        Start free with standard reach and unlock earning at real creator scale — or choose Premium
+        Start free with starter reach and unlock earning at real creator scale — or choose Premium
         for a reach boost, faster unlock and higher rate. You only see <b>your spend, your eligibility and your earning</b>. Payments are
         demo until Razorpay launch.
       </p>
@@ -186,7 +188,7 @@ export default function Pricing() {
               <tr>
                 <td><b>Free</b><br />₹0/month</td>
                 <td>5M views + 5,000 verified followers + 150 subscribers</td>
-                <td>Standard reach</td>
+                <td>Starter reach</td>
                 <td>₹2,000 / 1M</td>
                 <td>90% to creator</td>
                 <td>100% year one</td>
@@ -214,7 +216,7 @@ export default function Pricing() {
           </table>
         </div>
         <p className="muted">
-          Fair design: Free stays free with standard reach while you grow; paid plans buy stronger
+          Fair design: Free stays free while you grow; paid plans buy stronger
           distribution, a lower unlock bar, higher rate and pro features. Reach boost improves
           distribution opportunity — it does not guarantee views, followers or earnings. No hidden
           deductions in the calculator.
@@ -295,7 +297,7 @@ export default function Pricing() {
             <span className="muted">View earning</span>
             <div className="price">{inr(viewEarning)}</div>
             <span className="muted">
-              {eligible ? `${compact(views)} views × ${inr(plan.rate)}/1M` : "Locked until checklist completes"}
+              {eligible ? `${compact(views)} views × ${inr(plan.rate)}/1M${plan.monthlyPayoutCap ? ` · Free program limit ${inr(plan.monthlyPayoutCap)}/month` : ""}` : "Locked until checklist completes"}
             </span>
           </div>
           <div className="card">
@@ -340,7 +342,7 @@ export default function Pricing() {
             </thead>
             <tbody>
               {exampleViews.map((v) => {
-                const exampleGross = (v / 1_000_000) * plan.rate;
+                const exampleGross = viewEarningFor(plan, v, true);
                 return (
                   <tr key={v}>
                     <td>{compact(v)}</td>
@@ -354,6 +356,12 @@ export default function Pricing() {
           </table>
         </div>
 
+        <h3>How view payouts work</h3>
+        <ul style={{ paddingLeft: 20, lineHeight: 1.75 }}>
+          {PAYOUT_PROTECTION_RULES.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
         <p className="muted">
           Fair rules: payout from ₹500 via UPI/bank, monthly. Payment-gateway fees and applicable
           taxes/TDS, if any, are deducted at payout and shown in your payout statement; this
