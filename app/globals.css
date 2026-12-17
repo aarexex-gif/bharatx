@@ -1339,3 +1339,84 @@ html[data-theme="jatayu"] .bx-live{background:#050510;
   box-shadow:0 0 0 1px rgba(245,185,66,.18),0 10px 34px rgba(0,0,0,.5),0 0 26px rgba(255,140,0,.24)}
 html[data-theme="jatayu"] ::selection{background:rgba(245,185,66,.34);color:#fff}
 html[data-theme="jatayu"]{scrollbar-color:#2c2c5c #050510}
+
+/* ===== Jatayu free-form — NO box tile anywhere =====
+   The mark floats transparently on the page: radial mask melts the
+   artwork's dark edges into any background, no border, no tile,
+   no square shadow. Only a soft living aura remains. */
+.bx-live,html[data-theme="jatayu"] .bx-live,.topbar .bx-live,.drawer-logo .bx-live,
+.login-wordmark .bx-live,.login-logo-mobile .bx-live,.bx-mark-side,
+.splash-jatayu .splash-mark{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow:visible!important;animation:none!important}
+.bx-live img{
+  -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 52%,rgba(0,0,0,.85) 66%,transparent 82%);
+  mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 52%,rgba(0,0,0,.85) 66%,transparent 82%);
+  filter:drop-shadow(0 0 14px rgba(255,140,0,.35)) drop-shadow(0 0 26px rgba(34,211,238,.16));
+  transform:scale(1.18)}
+.bx-shimmer{display:none!important}
+/* Slightly larger now that the tile is gone, so the X reads bold */
+.topbar .bx-live{height:46px;width:46px}
+.drawer-logo .bx-live{height:52px;width:52px}
+.login-logo-mobile .bx-live{height:104px;width:104px}
+.login-wordmark .bx-live{height:128px;width:128px}
+.bx-mark-side{height:82px;width:82px}
+@media(max-width:1024px){.bx-mark-side{height:50px;width:50px}}
+
+/* ===== Startup: X only → Jatayu separates and flies forward =====
+   Layered copies of the artwork: base X, wing layer, body layer,
+   lightning layer. First only the X charges; then the wing breaks
+   free flapping, the body surges toward the viewer with parallax,
+   and the whole bird flies through into the app. */
+.splash-fly{position:relative;width:min(64vmin,360px);height:min(64vmin,360px);
+  perspective:700px;transform-style:preserve-3d}
+.splash-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 52%,rgba(0,0,0,.85) 66%,transparent 82%);
+  mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 52%,rgba(0,0,0,.85) 66%,transparent 82%)}
+.splash-layer-base{animation:flyBase 2.9s cubic-bezier(.22,1,.36,1) both}
+@keyframes flyBase{
+  0%{opacity:0;transform:scale(.42);filter:brightness(.75) saturate(1.2)}
+  18%{opacity:1;transform:scale(.9);filter:brightness(1.05) saturate(1.3)}
+  34%{transform:scale(1);filter:brightness(1.25) saturate(1.45)}
+  52%{opacity:1;transform:scale(1.04)}
+  78%{opacity:.25;transform:scale(1.35);filter:brightness(1.5)}
+  100%{opacity:0;transform:scale(1.9);filter:brightness(1.9)}}
+/* Wing: top-left of the artwork, breaks free and flaps */
+.splash-layer-wing{clip-path:polygon(2% 6%,52% 30%,56% 58%,34% 66%,8% 52%);
+  transform-origin:52% 52%;opacity:0;animation:flyWing 2.9s cubic-bezier(.22,1,.36,1) both}
+@keyframes flyWing{
+  0%,36%{opacity:0;transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+  44%{opacity:1;transform:translate3d(-4%,-3%,40px) rotate(-7deg) scale(1.06)}
+  54%{transform:translate3d(-7%,1%,70px) rotate(5deg) scale(1.14)}
+  64%{transform:translate3d(-10%,-5%,110px) rotate(-9deg) scale(1.26)}
+  74%{transform:translate3d(-13%,0,160px) rotate(6deg) scale(1.42)}
+  86%{opacity:1;transform:translate3d(-16%,-8%,230px) rotate(-6deg) scale(1.7)}
+  100%{opacity:0;transform:translate3d(-20%,-14%,320px) rotate(-2deg) scale(2.3);filter:brightness(1.8)}}
+/* Body/eagle head: centre, surges toward the viewer, parallax lead */
+.splash-layer-body{clip-path:polygon(30% 34%,72% 30%,82% 62%,58% 86%,34% 74%);
+  transform-origin:54% 52%;opacity:0;animation:flyBody 2.9s cubic-bezier(.22,1,.36,1) both}
+@keyframes flyBody{
+  0%,40%{opacity:0;transform:translate3d(0,0,0) scale(1)}
+  52%{opacity:1;transform:translate3d(2%,-2%,60px) scale(1.12)}
+  66%{transform:translate3d(4%,-5%,130px) scale(1.34)}
+  80%{transform:translate3d(6%,-8%,220px) scale(1.72)}
+  92%{opacity:1;transform:translate3d(8%,-11%,320px) scale(2.3);filter:brightness(1.5)}
+  100%{opacity:0;transform:translate3d(10%,-14%,430px) scale(3.1);filter:brightness(2)}}
+/* Lightning diagonal: streaks forward fastest, light trail */
+.splash-layer-bolt{clip-path:polygon(18% 88%,62% 34%,86% 12%,94% 20%,58% 58%,30% 96%);
+  transform-origin:56% 50%;opacity:0;animation:flyBolt 2.9s cubic-bezier(.22,1,.36,1) both}
+@keyframes flyBolt{
+  0%,44%{opacity:0;transform:translate3d(0,0,0) scale(1)}
+  56%{opacity:1;transform:translate3d(3%,-3%,80px) scale(1.16);filter:brightness(1.4)}
+  72%{transform:translate3d(7%,-7%,190px) scale(1.55);filter:brightness(1.7)}
+  88%{opacity:1;transform:translate3d(12%,-12%,330px) scale(2.4);filter:brightness(2)}
+  100%{opacity:0;transform:translate3d(16%,-16%,470px) scale(3.4);filter:brightness(2.4)}}
+/* Feather/ember particles drifting past as he flies */
+.splash-ember{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#ffd98a,rgba(255,122,0,0) 70%);
+  animation:flyEmber 2.9s ease-out both}
+@keyframes flyEmber{0%,42%{opacity:0;transform:translate3d(0,0,0) scale(.6)}
+  60%{opacity:1}100%{opacity:0;transform:translate3d(var(--ex,30px),var(--ey,-70px),0) scale(1.6)}}
+.splash-neon.splash-out{opacity:0;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
+.splash-neon.splash-out .splash-stage{animation:jatayuThrough .5s cubic-bezier(.55,0,.85,.4) both}
+@media(prefers-reduced-motion:reduce){.splash-layer,.splash-ember{animation:none!important}}

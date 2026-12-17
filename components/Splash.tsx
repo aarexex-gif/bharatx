@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BharatXMark } from "@/components/Logo";
 
 /**
  * BharatX startup — professional, calm and precise.
@@ -9,8 +8,8 @@ import { BharatXMark } from "@/components/Logo";
  * gold rule before the app fades in underneath. Transform/opacity
  * only, tap or key to skip, reduced-motion safe, once per session.
  */
-const EXIT_AT_MS = 2300;
-const OUT_MS = 650;
+const EXIT_AT_MS = 2900;
+const OUT_MS = 500;
 
 export default function Splash() {
   const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
@@ -79,7 +78,23 @@ export default function Splash() {
         <span className="splash-ring splash-ring-1" aria-hidden="true" />
         <span className="splash-ring splash-ring-2" aria-hidden="true" />
         <span className="splash-burst" aria-hidden="true" />
-        <BharatXMark className="splash-mark" />
+        <div className="splash-fly" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="splash-layer splash-layer-base" src="/icons/jatayu-x.jpg" alt="" draggable={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="splash-layer splash-layer-wing" src="/icons/jatayu-x.jpg" alt="" draggable={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="splash-layer splash-layer-body" src="/icons/jatayu-x.jpg" alt="" draggable={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="splash-layer splash-layer-bolt" src="/icons/jatayu-x.jpg" alt="" draggable={false} />
+          {[
+            ["38%","58%","7px","-46px","-84px","0s"],["55%","62%","5px","38px","-96px",".08s"],
+            ["46%","44%","6px","-30px","-110px",".16s"],["62%","50%","4px","56px","-78px",".24s"],
+            ["34%","48%","5px","-62px","-66px",".3s"],["58%","38%","6px","44px","-120px",".36s"],
+          ].map(([left,top,size,ex,ey,delay],i)=>(
+            <span key={i} className="splash-ember" style={{left,top,width:size,height:size,animationDelay:delay,["--ex" as string]:ex,["--ey" as string]:ey}} />
+          ))}
+        </div>
       </div>
     </div>
   );
