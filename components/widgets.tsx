@@ -147,10 +147,11 @@ export function StudioWidget(){
   <h3>How view payouts work</h3><ul style={{paddingLeft:20,lineHeight:1.75}}>{PAYOUT_PROTECTION_RULES.map(r=><li key={r}>{r}</li>)}</ul>
   <p className="muted">Your earning only: valid views, subscribers, UPI tips, paid Spaces and brand deals. Original content only; fake/bot views and fraud = no payout. Payout from ₹500 UPI/bank; fees/taxes shown in your payout statement. Estimate, not guarantee.</p></section></div>);
 }
-export function CheckoutBtn({plan}:{plan:string}){
+export function CheckoutBtn({plan,label,base}:{plan:string;label?:string;base?:number}){
   const [msg,setMsg]=useState("");
-  const p=EARNING_PLANS.find(x=>x.id===plan);
+  const ep=EARNING_PLANS.find(x=>x.id===plan);
+  const p=ep||(base!=null?{spend:base}:undefined);
   async function buy(){setMsg("Creating order…");try{const r=await fetch("/api/razorpay/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plan})});const d=await r.json();
   setMsg(d.demo?`Demo order ${d.order.id} · ₹${d.order.amount/100}. Add Razorpay test keys for real checkout.`:`Order ${d.order.id} created. Open Razorpay checkout with key.`);}catch{setMsg("Payment unavailable");}}
-  return(<span>{p&&p.spend>0&&<span className="muted" style={{display:"block",marginBottom:8}}>{inr(p.spend)} + 18% GST ({inrExact(gstFor(p.spend))}) = <b>{inrExact(totalWithGst(p.spend))} total</b> — breakup shown before payment.</span>}<button className="btn" onClick={buy}>Subscribe · {p?inrExact(totalWithGst(p.spend)):""}</button>{msg&&<span className="muted"> {msg}</span>}</span>);
+  return(<span>{p&&p.spend>0&&<span className="muted" style={{display:"block",marginBottom:8}}>{inr(p.spend)} + 18% GST ({inrExact(gstFor(p.spend))}) = <b>{inrExact(totalWithGst(p.spend))} total</b> — breakup shown before payment.</span>}<button className="btn" onClick={buy}>{label||"Subscribe"} · {p?inrExact(totalWithGst(p.spend)):""}</button>{msg&&<span className="muted"> {msg}</span>}</span>);
 }

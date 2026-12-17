@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-type Msg = { role: "user" | "ai"; text: string; img?: string };
+type Msg = { role: "user" | "ai"; text: string; img?: string; model?: string; sources?: {title:string;url:string}[] };
 const MODES: [string, string][] = [["chat","Chat"],["write","Write"],["image","Imagine"],["code","Code"],["math","Maths"],["translate","Translate"],["news","News"],["fact-check","Fact-check"],["summarise","Summarise"],["career","Career"]];
 const SUGGESTIONS = ["SIP samjhao simple Hindi me","Ek viral thread likho India startups par","Translate to Tamil: Good morning, how are you?","Python me palindrome code likho","Aaj ke trending news simple me samjhao","Mere liye ek cool profile bio likho"];
 export default function AI() {
@@ -27,7 +27,7 @@ export default function AI() {
       const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ prompt: full, mode, model, history, image: img ? { mime: img.mime, data: img.data } : undefined }), signal: ctrl.signal });
       clearTimeout(t); const d = await r.json().catch(() => ({}));
-      setMsgs(m => [...m, { role: "ai", text: d.reply || d.error || "BharatAI abhi reply nahi de paya. Dobara try karo." }]);
+      setMsgs(m => [...m, { role: "ai", text: d.reply || d.error || "BharatAI abhi reply nahi de paya. Dobara try karo.", model: d.model, sources: d.sources }]);
     } catch { setMsgs(m => [...m, { role: "ai", text: "Connection slow hai. Dobara try karo." }]); }
     setImg(null); setFileText(""); setFileName(""); setBusy(false);
   }
@@ -74,6 +74,8 @@ export default function AI() {
           <div key={i} className={"ai-msg " + m.role}>
             {m.img && <img src={m.img} alt="Uploaded" className="ai-msg-img" />}
             <div>{m.text}</div>
+            {m.sources&&m.sources.length>0&&<div className="ai-sources">Sources: {m.sources.map((s,j)=>(<span key={j}><a href={s.url} target="_blank" rel="noreferrer">{s.title||s.url}</a>{j<m.sources!.length-1?" · ":""}</span>))}</div>}
+            {m.model&&<div className="ai-model-tag">BharatAI · {m.model.includes("pro")?"Deep":m.model.includes("2.5-flash")?"Smart":"Fast"}</div>}
             {m.role === "ai" && <div className="ai-msg-actions">
               <button onClick={() => navigator.clipboard?.writeText(m.text)}>Copy</button>
               <button onClick={() => { try { const u = new SpeechSynthesisUtterance(m.text.slice(0, 600)); u.lang = "hi-IN"; speechSynthesis.speak(u); } catch {} }}>Listen</button>
@@ -120,7 +122,7 @@ export default function AI() {
             </div>
           </div>
         </div>
-        <p className="ai-disclaimer">BharatAI galti kar sakta hai. Important cheezein verify karo.</p>
+        <p className="ai-disclaimer">BharatAI galti kar sakta hai — important cheezein verify karo. Chat memory is device par rehti hai; Private mode me save nahi hoti. Image/video generation Soon.</p>
       </div>
     </main>
   );

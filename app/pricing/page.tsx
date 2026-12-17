@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { CheckoutBtn } from "@/components/widgets";
+import { TIERS, priceLabel, gstNote } from "@/lib/plans";
+import Link from "next/link";
 import {
   EARNING_PLANS,
   compact,
@@ -73,6 +75,7 @@ export default function Pricing() {
   const [subPrice, setSubPrice] = useState(99);
   const [tips, setTips] = useState(0);
   const [billing, setBilling] = useState<"monthly"|"annual">("monthly");
+  const [tab, setTab] = useState<"personal"|"teams"|"api">("personal");
 
   const plan = EARNING_PLANS.find((p) => p.id === planId) || EARNING_PLANS[1];
   const stats = { views, followers, subscribers };
@@ -105,40 +108,74 @@ export default function Pricing() {
       </p>
 
       <section className="monetize-hero">
+        <div className="grok-tabs" role="tablist" aria-label="Pricing type">
+          {(["personal","teams","api"] as const).map(t=>(<button key={t} role="tab" aria-selected={tab===t} className={tab===t?"active":""} onClick={()=>setTab(t)}>{t==="personal"?"Personal":t==="teams"?"Teams":"API"}</button>))}
+        </div>
         <div className="monetize-head">
-          <h2>Monetize on BharatX</h2>
-          <div className="billing-toggle" role="tablist" aria-label="Billing period">
+          <h2>{tab==="api"?"BharatAI API":tab==="teams"?"BharatX for Teams":"Monetize on BharatX"}</h2>
+          {tab==="personal"&&<div className="billing-toggle" role="tablist" aria-label="Billing period">
             <button role="tab" aria-selected={billing==="monthly"} className={billing==="monthly"?"active":""} onClick={()=>setBilling("monthly")}>Monthly</button>
             <button role="tab" aria-selected={billing==="annual"} className={billing==="annual"?"active":""} onClick={()=>setBilling("annual")}>Annual</button>
+          </div>}
+        </div>
+        {tab==="personal"&&<>
+        <p className="muted">Grok/X Premium India me ₹2,833/month (annual) se shuru hota hai, Super ₹11,299, Ultra ₹22,599. BharatX wahi power Bharat ke price par — GST breakup pehle se clear, koi hidden charge nahi.</p>
+        <div className="grok-tiers">
+          {TIERS.map(t=>(
+          <section key={t.id} className={"card grok-tier"+(t.popular?" tier-popular":"")}>
+            {t.popular&&<span className="grok-pop">Most popular</span>}
+            <h3>{t.name}</h3>
+            <div className="price">{priceLabel(t,billing==="annual")}<span className="muted" style={{fontSize:15}}>/month{billing==="annual"&&t.base>0?" · billed yearly":""}</span></div>
+            <p className="muted" style={{fontSize:13}}>{gstNote(t,billing==="annual")}{t.base>0?" · Cancel anytime":""}</p>
+            {t.checkout?<CheckoutBtn plan={billing==="annual"?(t.checkoutYearly||t.checkout):t.checkout} label={t.cta} base={billing==="annual"?t.yearly:t.base}/>:<Link className="btn2 grok-cta" href="/login">{t.cta}</Link>}
+            {t.everything&&<p className="muted" style={{marginTop:16}}>{t.everything}</p>}
+            <div className="grok-usage">{t.usage}</div><p className="muted" style={{marginTop:0}}>{t.usageSub}</p>
+            <p className="grok-feat-head">AI features</p>
+            <ul className="tier-list">{t.ai.map(f=><li key={f}>{f}</li>)}</ul>
+            <p className="grok-feat-head">BharatX features</p>
+            <ul className="tier-list">{t.x.map(f=><li key={f}>{f}</li>)}</ul>
+            <p className="grok-earn">💰 {t.earn}</p>
+          </section>))}
+        </div>
+        <p className="muted" style={{fontSize:13}}>Prices base + 18% GST on top, breakup har card par. Subscriptions auto-renew until cancelled; cancel anytime before renewal. AI usage/reach opportunity badhate hain — views aur earning guarantee nahi hoti. AI videos, cloud agents aur code hosting roadmap par hain (Soon), abhi live claim nahi.</p>
+        <section className="card" style={{marginTop:18}}><h3>Compare features across plans</h3>
+          <div style={{overflowX:"auto"}}><table style={{minWidth:720}}><thead><tr><th>Feature</th>{TIERS.map(t=><th key={t.id}>{t.name}</th>)}</tr></thead>
+          <tbody>{[["AI usage","Limited","Shared","4x Plus","15x Plus","50x Plus"],["BharatAI Chat","Limited","✓","✓","✓","✓"],["BharatAI Bot","—","—","✓","✓","✓"],["Deep Think priority","—","—","✓","✓","First"],["Image understanding","✓","✓","✓","✓","✓"],["Ad-free","—","—","✓","✓","✓"],["Reach boost","Starter","Starter","2×","4×","4× + priority"],["View earning rate","₹2,000/1M","₹2,000/1M","₹4,000/1M","₹6,000/1M","₹6,000/1M"],["API access","—","Preview","Preview","✓","✓"]].map(row=>(<tr key={row[0]}>{row.map((c,i)=><td key={i}>{i===0?<b>{c}</b>:c}</td>)}</tr>))}</tbody></table></div>
+        </section></>}
+        {tab==="teams"&&<div className="grok-teams">
+          <section className="card grok-team-card">
+            <div className="monetize-head"><h3>Teams</h3><span className="pill">Premium · Super · Ultra seats</span></div>
+            <div className="price">₹352.82<span className="muted" style={{fontSize:15}}>/seat/month incl. GST</span></div>
+            <p><b>Individual</b> <span className="muted">usage pool shared across products · Super seat ₹1,060.82, Ultra seat ₹2,948.82 incl. GST</span></p>
+            <p><Link className="btn" href="/business">Get Teams</Link></p>
+            <div className="grok-workspace"><p className="muted">Workspace · Your team · mix seat types</p>
+            <p>👤 Creator lead <span className="pill">Ultra</span></p><p>👤 Editor <span className="pill">Super</span></p><p>👤 Support <span className="pill">Premium</span></p></div>
+            <span className="pill">One bill · every seat, any tier</span>
+            <p className="grok-feat-head">For teams that build together</p>
+            <ul className="tier-list"><li>BharatAI Chat + Bot + Build</li><li>BharatAI API access</li><li>Team marketplace for rules, skills &amp; plugins (Soon)</li><li>Usage analytics &amp; centralised billing</li><li>Team-wide privacy settings</li><li>Mix and match seat types</li></ul>
+          </section>
+          <section className="card grok-team-card">
+            <h3>Enterprise</h3><div className="price">Custom</div>
+            <p><b>Shared</b> <span className="muted">usage pool across all team members</span></p>
+            <p><Link className="btn" href="/business">Contact Sales</Link>{" "}<Link href="/developers">BharatAI for Enterprise →</Link></p>
+            <div className="grok-workspace"><p className="muted">Organization controls</p>
+            <p>SCIM seat management <span className="pill">Soon</span></p><p>Spend limits per group <span className="pill">on</span></p><p>Audit logs &amp; service accounts <span className="pill">Soon</span></p></div>
+            <span className="pill">Invoice / PO billing</span>
+            <p className="grok-feat-head">Everything in Teams, and:</p>
+            <ul className="tier-list"><li>Invoice/PO billing (GST invoice)</li><li>Granular spend controls</li><li>Group-level settings &amp; spend limits</li><li>Custom rate limits &amp; volume pricing</li><li>Dedicated support &amp; data residency options</li><li>SSO/SAML/OIDC (Soon — honestly labelled)</li></ul>
+          </section>
+        </div>}
+        {tab==="api"&&<section className="card">
+          <h3>BharatAI Developer API</h3>
+          <p className="muted">Models, context, per-token pricing aur API console — Grok docs jaisa saaf page, BharatX ke honest launch prices ke saath.</p>
+          <div className="statgrid">
+            <div className="card"><span className="muted">BharatAI Flash</span><div className="price">₹40</div><span className="muted">/1M input tokens + GST · fast chat/code</span></div>
+            <div className="card"><span className="muted">BharatAI Deep</span><div className="price">₹120</div><span className="muted">/1M input tokens + GST · reasoning</span></div>
+            <div className="card"><span className="muted">Context</span><div className="price">1M</div><span className="muted">tokens long context</span></div>
           </div>
-        </div>
-        <p className="muted">X Premium India me ₹2,833/month (annual) se shuru hota hai. BharatX wahi creator power Bharat ke price par deta hai — GST breakup pehle se clear, koi hidden charge nahi.</p>
-        <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,250px),1fr))",alignItems:"stretch"}}>
-          <section className="card tier-card">
-            <h3>Free</h3><div className="price">₹0<span className="muted" style={{fontSize:15}}>/month</span></div>
-            <p className="muted">Everything to start, and:</p>
-            <ul className="tier-list"><li>Long posts 25,000 chars, Articles, Communities</li><li>BharatAI chat, writing, translation</li><li>Earn ₹2,000/1M views after unlock</li><li>Creator subscriptions 90% to you</li></ul>
-            <span className="pill">No card needed</span>
-          </section>
-          <section className="card tier-card tier-popular">
-            <p className="pill" style={{alignSelf:"flex-start"}}>Most popular</p>
-            <h3>Premium</h3>
-            <div className="price">{billing==="monthly"?"₹352.82":"₹294.90"}<span className="muted" style={{fontSize:15}}>/month incl. GST</span></div>
-            <p className="muted">{billing==="monthly"?"₹299 + 18% GST (₹53.82)":"₹3,538.82/year incl. GST (₹2,999 + GST)"} · Cancel anytime</p>
-            <p className="muted">Everything in Free, and:</p>
-            <ul className="tier-list"><li>Ad-free scrolling on most surfaces</li><li>Preferred @handle</li><li>Higher reply boost · 2× reach</li><li>4× BharatAI usage, BharatAI Bot</li><li>Latest BharatAI models, faster replies</li><li>Make stunning AI images &amp; prompts</li><li>Earn ₹4,000/1M views after unlock</li></ul>
-            <CheckoutBtn plan="premium" />
-          </section>
-          <section className="card tier-card">
-            <h3>Premium+</h3>
-            <div className="price">{billing==="monthly"?"₹1,060.82":"₹884.90"}<span className="muted" style={{fontSize:15}}>/month incl. GST</span></div>
-            <p className="muted">{billing==="monthly"?"₹899 + 18% GST (₹161.82)":"₹10,618.82/year incl. GST (₹8,999 + GST)"} · Cancel anytime</p>
-            <p className="muted">Everything in Premium, and:</p>
-            <ul className="tier-list"><li>15× BharatAI usage</li><li>Priority model access at peak times</li><li>Faster responses &amp; generations</li><li>4× reach + trending priority + spotlight</li><li>Earliest access to new features</li><li>Earn ₹6,000/1M views after unlock</li></ul>
-            <CheckoutBtn plan="premium_plus" />
-          </section>
-        </div>
-        <p className="muted" style={{fontSize:13}}>Prices include 18% GST breakup shown above. Subscriptions auto-renew until cancelled; cancel anytime before renewal. Reach/AI usage improve opportunity — views aur earning guarantee nahi hoti.</p>
+          <p style={{marginTop:16}}><Link className="btn" href="/developers">Developer Docs &amp; Models</Link>{" "}<Link className="btn2" href="/developers/console">API Console</Link></p>
+          <p className="muted" style={{fontSize:13}}>API abhi preview hai — keys console se waitlist/preview access milega, billing launch par GST invoice ke saath.</p>
+        </section>}
       </section>
 
       <div

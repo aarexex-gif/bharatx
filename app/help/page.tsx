@@ -1,11 +1,36 @@
-export const metadata={title:"Help Center"};
-export default function Help(){return(<main className="wrap"><h1>Help Center</h1>
-<div className="card"><h3>How do I earn?</h3><p className="muted"><b>Free:</b> unlock at 5M valid views in 30 days + 5,000 verified followers + 150 page subscribers, then earn ₹2,000 per 1M valid views. <b>Premium ₹299/month + 18% GST (₹352.82 total):</b> unlock at 2M valid views + 2,500 verified followers + 75 page subscribers, then earn ₹4,000 per 1M. <b>Premium+ ₹899/month + 18% GST (₹1,060.82 total):</b> unlock at 1M valid views + 1,000 verified followers + 25 page subscribers, then earn ₹6,000 per 1M. Creator subscriptions pay 90% to you and UPI tips pay 100% to you in year one. Example at eligibility threshold: Premium at 2M valid views = ₹8,000 gross − ₹352.82 plan incl. GST = ₹7,647.18 net before fees/taxes. Estimate, not guarantee. Payout from ₹500 UPI/bank.</p>
-<h3>Do Premium plans get more reach?</h3><p className="muted">Yes. Premium gets a 2× reach boost in For You and Explore plus priority replies and trending eligibility. Premium+ gets a 4× reach boost, trending-eligibility priority and profile spotlight. Boost improves distribution opportunity and can help good content reach eligibility faster, but it never guarantees views, followers, subscribers or earnings.</p>
-<h3>Why is Free earning locked until creator scale?</h3><p className="muted">Free stays free while you grow. The higher Free unlock bar keeps payouts sustainable, while Premium and Premium+ add reach boost, let creators unlock faster, and pay higher rates with pro features. Creator Studio shows your exact progress and what is still missing.</p>
-<h3>What views count?</h3><p className="muted">Only ad-validated views count: logged-in, real, unique viewers on original content, counted on a rolling 30-day window. Logged-out, bot, repeat/self views, bought traffic and copied content are excluded. Fees/taxes, if any, are shown in your payout statement.</p>
-<h3>How are payouts reviewed?</h3><p className="muted">Your first payout is reviewed before release to confirm original content, audience quality and payment details. Total creator view payouts for a month are capped at 40% of the previous month's real platform revenue. If total calculated claims exceed that payout pool, the pool is shared pro-rata across eligible creators. Your payout statement shows your calculation and any pro-rata adjustment. Estimates are not guarantees.</p>
-<h3>Is Premium free?</h3><p className="muted">Core Premium-style features are free. Bharat Premium ₹299/month + 18% GST (₹352.82 total; yearly ₹2,999 + GST = ₹3,538.82) removes ads, adds BharatAI Pro, unlocks earning faster and raises the view rate.</p>
-<h3>Login</h3><p className="muted">Continue with Google (Supabase Auth). BharatX never asks your password or OTP.</p>
-<h3>Report / grievance</h3><p className="muted">Report posts in-app. India IT Rules grievance officer details published at public launch.</p>
-<h3>Launch checklist for owner</h3><p className="muted">Vercel import → env vars (Gemini, Supabase) + Google provider in Supabase Auth + Razorpay → domain → Razorpay KYC → moderation + grievance officer → beta users.</p></div></main>);}
+"use client";
+import {useState} from "react";
+import Link from "next/link";
+const CATS:[string,[string,string][]][]=[
+["💰 Earning & Monetization",[
+["How do I earn?","Free: unlock at 5M valid views/30 days + 5,000 verified followers + 150 page subscribers, then ₹2,000/1M valid views (Free program limit ₹10,000/month). Premium ₹299+GST=₹352.82: 2M + 2,500 + 75, then ₹4,000/1M. Super/Premium+ ₹899+GST=₹1,060.82: 1M + 1,000 + 25, then ₹6,000/1M. Creator subscriptions 90% to you, UPI tips 100% year one. Payout from ₹500. Estimate, not guarantee."],
+["What views count?","Only ad-validated views: logged-in, real, unique viewers on original content, rolling 30 days. Logged-out, bot, repeat/self, bought traffic and copied content excluded."],
+["How are payouts reviewed?","First payout manually reviewed. Total creator view payouts capped at 40% of previous month's real platform revenue; if claims exceed pool, pro-rata shared. Statement shows calculation."],
+["Do paid plans get more reach?","Premium 2× reach + priority replies. Super/Ultra 4× + trending priority + spotlight. Boost improves distribution opportunity, never guarantees views/followers/earnings."]]],
+["⭐ Premium, Plus, Super, Ultra",[
+["Plans aur prices?","Free ₹0 · Plus ₹149+GST=₹175.82 · Premium ₹299+GST=₹352.82 · Super ₹899+GST=₹1,060.82 · Ultra ₹2,499+GST=₹2,948.82 per month. Annual cheaper per month. Full comparison Pricing page par."],
+["AI usage Limited/Shared/4x/15x/50x matlab?","Free Limited, Plus Shared pool, Premium 4x Plus, Super 15x, Ultra 50x BharatAI usage. Zyada usage = zyada chats, Deep Think priority, faster peak-time replies."],
+["Cancel kaise karu?","Settings → Subscription → Cancel. Renewal se pehle cancel karne par next charge nahi lagega; current period ke benefits rehte hain."]]],
+["🤖 BharatAI",[
+["BharatAI kya kar sakta hai?","Chat memory, Deep Think, web/news grounding with sources, code, maths, translation (all Indian languages), image understanding, voice input/read-aloud, post/thread/article writing, fact-check."],
+["BharatAI galti kare to?","AI galti kar sakta hai — important cheezein verify karo. News/fact-check mode sources deta hai. Medical/legal/financial me professional se confirm karo."],
+["Developer API?","Models aur pricing Developers page par. API preview/waitlist me hai; console se preview key banta hai."]]],
+["🔐 Account, Login & Safety",[
+["Login kaise karu?","Continue with Google (Supabase Auth). BharatX kabhi password/OTP nahi mangta."],
+["Username/bio/photo change?","Profile → Edit profile: name, username, bio, profile photo, header — sab free, kabhi bhi."],
+["Report / grievance","Posts in-app report karo. India IT Rules grievance officer details public launch par published honge."]]],
+["👥 Teams & Business",[
+["Teams pricing?","Premium seat ₹352.82, Super ₹1,060.82, Ultra ₹2,948.82/seat/month incl. GST. Mix seat types, one bill, usage analytics."],
+["Enterprise?","Custom: shared pool, invoice/PO GST billing, spend controls, volume pricing. SSO/SCIM Soon — honestly labelled."]]],
+];
+export default function Help(){
+ const [q,setQ]=useState("");
+ const filtered=CATS.map(([c,items])=>[c,items.filter(([t,b])=>(t+b).toLowerCase().includes(q.toLowerCase()))] as [string,[string,string][]]).filter(([,i])=>i.length);
+ return(<main className="wrap docs-page"><p className="pill">HELP CENTER</p><h1>Kaise madad kar sakte hain?</h1>
+ <input placeholder="Search help… earning, Premium, BharatAI, login" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search help"/>
+ <p style={{marginTop:14}}><Link className="btn2" href="/pricing">Pricing &amp; Earning</Link>{" "}<Link className="btn2" href="/studio">Creator Studio</Link>{" "}<Link className="btn2" href="/developers">Developer Docs</Link>{" "}<Link className="btn2" href="/ai">Ask BharatAI</Link></p>
+ {filtered.map(([cat,items])=>(<section key={cat}><h2 style={{marginTop:28}}>{cat}</h2>
+ {items.map(([t,b])=>(<details className="card help-item" key={t}><summary><b>{t}</b></summary><p className="muted">{b}</p></details>))}
+ </section>))}
+ {filtered.length===0&&<p className="muted">Kuch nahi mila. BharatAI se poochho ya dusra word try karo.</p>}
+ </main>);}

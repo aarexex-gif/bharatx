@@ -140,6 +140,7 @@ const MORE: [string, string, string][] = [
   ["/news", "Live News 24/7", "news"],
   ["/analytics", "Analytics", "analytics"],
   ["/settings", "Settings and privacy", "settings"],
+  ["/developers", "Developer Docs", "studio"],
   ["/help", "Help", "help"],
 ];
 /** Every section, in drawer order — nothing is desktop-only. */
