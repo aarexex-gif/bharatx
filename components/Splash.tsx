@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/Logo";
 
 /**
- * Splash intro v2 (owner feedback): transition must be buttery smooth and
+ * Splash intro v3 — perfectly centered, transform/opacity only (no blur filters), blades converge, FLIP lands on the primary (login) wordmark (owner feedback): transition must be buttery smooth and
  * the login page must NOT be visible behind the logo.
  * - Opaque black stage from the very first frame (no fade-in).
  * - Page content hidden pre-paint (html.splash-pending) until reveal.
@@ -12,8 +12,8 @@ import { Wordmark } from "@/components/Logo";
  *   in from opacity 0. Long ease, GPU transform/opacity only.
  * Once per session, click/key to skip, reduced-motion safe.
  */
-const EXIT_MS = 1150;
-const HOLD_MS = 1700;
+const EXIT_MS = 950;
+const HOLD_MS = 1550;
 
 export default function Splash() {
   const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
@@ -33,7 +33,9 @@ export default function Splash() {
     exiting.current = true;
     const root = rootRef.current, logo = logoRef.current;
     // FLIP: measure splash wordmark vs the page wordmark it lands on.
-    const target = [...document.querySelectorAll<HTMLElement>("[data-splash-target]")].find((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+    const visible = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight; };
+    const target = [...document.querySelectorAll<HTMLElement>('[data-splash-target="primary"]')].find(visible)
+      ?? [...document.querySelectorAll<HTMLElement>("[data-splash-target]")].find(visible);
     if (root && logo && target) {
       const a = logo.getBoundingClientRect();
       const b = target.getBoundingClientRect();

@@ -359,39 +359,55 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);
    ============================================================ */
 html.splash-lock{overflow:hidden;background:#000}
 html.splash-skip .splash{display:none!important}
-/* Page fully hidden pre-paint until the reveal moment */
+/* Page fully hidden pre-paint until the reveal moment — login never
+   visible behind the logo. Reveal is opacity-only so the FLIP target
+   never moves (no landing jump). */
 html.splash-pending body>*:not(.splash){opacity:0!important;visibility:hidden!important}
-html.splash-pending.splash-reveal body>*:not(.splash){visibility:visible!important;animation:pageReveal 1.15s cubic-bezier(.22,1,.36,1) both}
-@keyframes pageReveal{0%{opacity:0;transform:translateY(10px) scale(.992)}55%{opacity:1}100%{opacity:1;transform:none}}
+html.splash-pending.splash-reveal body>*:not(.splash){visibility:visible!important;animation:pageReveal .95s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageReveal{from{opacity:0}to{opacity:1}}
 
-.splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;background:transparent;-webkit-tap-highlight-color:transparent;--flip-x:0px;--flip-y:0px;--flip-s:.32}
-/* Opaque black stage from first frame — no fade-in, nothing behind shows */
-.splash-bg{position:absolute;inset:0;background:radial-gradient(1000px 640px at 50% 42%,#1a1206 0%,#050505 55%,#000 100%);opacity:1;will-change:opacity}
+/* Perfectly centered stage: grid place-items on the full dynamic
+   viewport; tagline/progress are absolute so they cannot push the
+   logo off optical center. Transform/opacity only — no blur filters
+   (the old blur(16px)/blur(28px) caused mobile jank). */
+.splash{position:fixed;inset:0;height:100dvh;z-index:9999;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:#000;contain:layout paint;-webkit-tap-highlight-color:transparent;--flip-x:0px;--flip-y:0px;--flip-s:.32}
+.splash-bg{position:absolute;inset:0;background:radial-gradient(1000px 640px at 50% 50%,#1c1307 0%,#050505 55%,#000 100%);opacity:1;will-change:opacity}
 .splash-out{pointer-events:none}
-.splash-out .splash-bg{opacity:0;transition:opacity 1.15s cubic-bezier(.22,1,.36,1)}
-.splash-glow{position:absolute;width:min(88vw,760px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,153,51,.34) 0%,rgba(255,153,51,.10) 42%,transparent 68%);filter:blur(28px);animation:splashGlow 1.9s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
-@keyframes splashGlow{0%{opacity:0;transform:scale(.55)}45%{opacity:1}100%{opacity:.85;transform:scale(1.08)}}
-.splash-out .splash-glow{opacity:0;transform:scale(1.5);transition:opacity .9s ease,transform 1.15s cubic-bezier(.22,1,.36,1)}
+.splash-out .splash-bg{opacity:0;transition:opacity .95s cubic-bezier(.22,1,.36,1)}
+.splash-glow{position:absolute;left:50%;top:50%;width:min(92vw,780px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,153,51,.30) 0%,rgba(255,153,51,.10) 42%,transparent 68%);transform:translate(-50%,-50%) scale(.6);opacity:0;animation:splashGlow 1.6s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
+@keyframes splashGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}45%{opacity:1}100%{opacity:.85;transform:translate(-50%,-50%) scale(1.05)}}
+.splash-out .splash-glow{animation:none;opacity:0;transform:translate(-50%,-50%) scale(1.45);transition:opacity .8s ease,transform .95s cubic-bezier(.22,1,.36,1)}
 .splash-streaks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.splash-streak{position:absolute;left:-30%;width:55%;height:2px;border-radius:999px;opacity:0;filter:blur(.4px);will-change:transform,opacity}
-.streak-saffron{top:36%;background:linear-gradient(90deg,transparent,#ff9933,transparent);animation:splashStreak 1.3s cubic-bezier(.22,1,.36,1) .35s both}
-.streak-amber{top:50%;background:linear-gradient(90deg,transparent,rgba(251,191,36,.95),transparent);animation:splashStreak 1.3s cubic-bezier(.22,1,.36,1) .5s both}
-.streak-gold{top:64%;background:linear-gradient(90deg,transparent,#f59e0b,transparent);animation:splashStreak 1.3s cubic-bezier(.22,1,.36,1) .65s both}
-@keyframes splashStreak{0%{opacity:0;transform:translate3d(-70%,0,0) scaleX(.6)}30%{opacity:.95}100%{opacity:0;transform:translate3d(240%,0,0) scaleX(1.25)}}
-.splash-out .splash-streaks{opacity:0;transition:opacity .35s ease}
-.splash-stage{position:relative;text-align:center;padding:0 24px;animation:splashStageIn 1.15s cubic-bezier(.16,1,.3,1) both;will-change:transform,opacity,filter}
-@keyframes splashStageIn{0%{opacity:0;transform:scale(.82) translateY(16px);filter:blur(16px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
-/* FLIP element: glides to login/header wordmark position on exit */
-.splash-logo{will-change:transform,opacity;transition:transform 1.15s cubic-bezier(.22,1,.36,1),opacity .55s ease .6s}
+.splash-streak{position:absolute;left:-30%;width:55%;height:2px;border-radius:999px;opacity:0;will-change:transform,opacity}
+.streak-saffron{top:38%;background:linear-gradient(90deg,transparent,#ff9933,transparent);animation:splashStreak 1.15s cubic-bezier(.22,1,.36,1) .3s both}
+.streak-amber{top:50%;background:linear-gradient(90deg,transparent,rgba(251,191,36,.95),transparent);animation:splashStreak 1.15s cubic-bezier(.22,1,.36,1) .45s both}
+.streak-gold{top:62%;background:linear-gradient(90deg,transparent,#f59e0b,transparent);animation:splashStreak 1.15s cubic-bezier(.22,1,.36,1) .6s both}
+@keyframes splashStreak{0%{opacity:0;transform:translate3d(-70%,0,0) scaleX(.6)}30%{opacity:.9}100%{opacity:0;transform:translate3d(240%,0,0) scaleX(1.25)}}
+.splash-out .splash-streaks{opacity:0;transition:opacity .3s ease}
+.splash-stage{position:relative;display:grid;place-items:center;text-align:center}
+.splash-logo{position:relative;will-change:transform,opacity;transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .4s ease .55s}
 .splash-out .splash-logo{transform:translate3d(var(--flip-x),var(--flip-y),0) scale(var(--flip-s));opacity:0}
-.splash-wordmark{font-size:clamp(62px,11vw,134px);color:#fff}
+.splash-wordmark{font-size:clamp(52px,14.5vw,128px);color:#fff;animation:splashWordIn .9s cubic-bezier(.16,1,.3,1) both;will-change:transform,opacity}
+@keyframes splashWordIn{0%{opacity:0;transform:translate3d(0,14px,0) scale(.94)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 .splash-wordmark .bx-word{background:linear-gradient(180deg,#fff 30%,#aeb8c4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.splash-wordmark .bx-mark{filter:drop-shadow(0 18px 44px rgba(255,153,51,.5))}
-.splash-tag{margin:14px 0 0;font-size:13px;font-weight:800;letter-spacing:.42em;text-indent:.42em;color:rgba(255,255,255,.78);animation:splashTag .9s cubic-bezier(.22,1,.36,1) .8s both;transition:opacity .4s ease}
-@keyframes splashTag{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.splash-out .splash-tag{opacity:0}
-.splash-progress{position:absolute;left:50%;bottom:44px;width:min(240px,52vw);height:3px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;transform:translateX(-50%);transition:opacity .4s ease}
-.splash-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f97316,#ff9933,#fbbf24,#fde68a);transform-origin:left;animation:splashBar 1.7s cubic-bezier(.65,0,.25,1) both;will-change:transform}
+/* Stylish X: blades converge into place, hub pops, shine sweeps */
+.splash .bx-mark{filter:none;overflow:visible}
+.splash .bx-blade,.splash .bx-hub{transform-box:fill-box;transform-origin:center;will-change:transform,opacity}
+.splash .bx-blade-fall{animation:bladeFall .85s cubic-bezier(.16,1,.3,1) .05s both}
+.splash .bx-blade-rise{animation:bladeRise .85s cubic-bezier(.16,1,.3,1) .12s both}
+.splash .bx-blade-peak{animation:bladePeak .85s cubic-bezier(.16,1,.3,1) .19s both}
+.splash .bx-blade-shine{animation:bladeShine 1.1s cubic-bezier(.22,1,.36,1) .55s both}
+.splash .bx-hub{animation:hubPop .6s cubic-bezier(.34,1.56,.64,1) .5s both}
+@keyframes bladeFall{0%{opacity:0;transform:translate(-26%,-26%)}100%{opacity:1;transform:translate(0,0)}}
+@keyframes bladeRise{0%{opacity:0;transform:translate(-30%,30%)}100%{opacity:1;transform:translate(0,0)}}
+@keyframes bladePeak{0%{opacity:0;transform:translate(34%,-34%)}100%{opacity:1;transform:translate(0,0)}}
+@keyframes bladeShine{0%{opacity:0}35%{opacity:.55}100%{opacity:.32}}
+@keyframes hubPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+.splash-tag{position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);margin:0;white-space:nowrap;font-size:13px;font-weight:800;letter-spacing:.42em;text-indent:.42em;color:rgba(255,255,255,.78);animation:splashTag .8s cubic-bezier(.22,1,.36,1) .7s both;transition:opacity .35s ease;will-change:transform,opacity}
+@keyframes splashTag{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.splash-out .splash-tag{animation:none;opacity:0}
+.splash-progress{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));width:min(240px,52vw);height:3px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;transform:translateX(-50%);transition:opacity .35s ease}
+.splash-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f97316,#ff9933,#fbbf24,#fde68a);transform-origin:left;animation:splashBar 1.55s cubic-bezier(.65,0,.25,1) both;will-change:transform}
 @keyframes splashBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .splash-out .splash-progress{opacity:0}
 @media(prefers-reduced-motion:reduce){.splash{display:none!important}html.splash-pending body>*:not(.splash){opacity:1!important;visibility:visible!important}}
