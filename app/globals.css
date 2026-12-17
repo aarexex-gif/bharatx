@@ -1420,3 +1420,14 @@ html[data-theme="jatayu"]{scrollbar-color:#2c2c5c #050510}
 .splash-neon.splash-out{opacity:0;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
 .splash-neon.splash-out .splash-stage{animation:jatayuThrough .5s cubic-bezier(.55,0,.85,.4) both}
 @media(prefers-reduced-motion:reduce){.splash-layer,.splash-ember{animation:none!important}}
+
+/* ===== Startup: owner's exact Jatayu video, fullscreen, no box ===== */
+.splash-video{background:#000!important;display:block!important}
+.splash-video-el{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.splash-video.splash-out{opacity:0;transition:opacity .55s cubic-bezier(.4,0,.2,1)}
+.splash-video.splash-out .splash-video-el{transform:scale(1.04);transition:transform .55s cubic-bezier(.4,0,.2,1)}
+/* Logo: transparent blend, never a box/tile/border anywhere */
+.bx-live{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.bx-live img{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-mask-image:radial-gradient(ellipse 68% 68% at 50% 50%,#000 48%,rgba(0,0,0,.8) 62%,transparent 78%);
+  mask-image:radial-gradient(ellipse 68% 68% at 50% 50%,#000 48%,rgba(0,0,0,.8) 62%,transparent 78%)}
