@@ -3,34 +3,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BharatXMark } from "@/components/Logo";
 
 /**
- * Splash v7 — owner video reference (18 Dec 2026), recreated exactly:
- *  1. Eagle-lightning X logo small at centre on deep-space navy,
- *     radar rings + constellation dots, slowly growing/charging.
- *  2. Energy burst: rays explode from the eagle, logo surges huge.
- *  3. Zoom-through into a neon warp tunnel — cyan / magenta / gold
- *     light streaks rushing past toward a bright portal.
- *  4. Portal opens and the real app expands out of it into place
- *     (login or home underneath scales up to full screen).
- * Total ~2.9s, transform/opacity only, tap/key to skip,
- * reduced-motion safe, once per session.
+ * BharatX startup — professional, calm and precise.
+ * The wing blades settle in, the lightning diagonal lands, the eagle
+ * head resolves at the crossing, then the wordmark rises with a thin
+ * gold rule before the app fades in underneath. Transform/opacity
+ * only, tap or key to skip, reduced-motion safe, once per session.
  */
-const EXIT_AT_MS = 2350; // charge + burst + warp, then portal reveal
-const OUT_MS = 560; // portal expansion / fade
-
-// Deterministic warp streaks (angle, delay, length, colour).
-const STREAKS = Array.from({ length: 42 }, (_, i) => {
-  const angle = (i * 137.5) % 360;
-  const delay = ((i * 53) % 100) / 100;
-  const len = 90 + ((i * 71) % 160);
-  const colors = ["#22d3ee", "#e879f9", "#fbbf24", "#38bdf8", "#fb7185", "#fde68a"];
-  return { angle, delay, len, color: colors[i % colors.length] };
-});
-const DOTS = Array.from({ length: 26 }, (_, i) => ({
-  left: (i * 37.7) % 100,
-  top: (i * 53.3) % 100,
-  size: 2 + (i % 3),
-  delay: (i % 7) * 0.18,
-}));
+const EXIT_AT_MS = 1500;
+const OUT_MS = 420;
 
 export default function Splash() {
   const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
@@ -90,38 +70,17 @@ export default function Splash() {
 
   return (
     <div
-      className={`splash splash-warp${phase === "out" ? " splash-out" : ""}`}
+      className={`splash splash-pro${phase === "out" ? " splash-out" : ""}`}
       onClick={exit}
       aria-hidden="true"
       data-testid="bharatx-splash"
     >
-      <div className="splash-stars">
-        {DOTS.map((d, i) => (
-          <span key={i} style={{ left: `${d.left}%`, top: `${d.top}%`, width: d.size, height: d.size, animationDelay: `${d.delay}s` }} />
-        ))}
-      </div>
-      <div className="splash-rings" />
-      <div className="splash-rays" />
-      <div className="splash-streaks">
-        {STREAKS.map((s, i) => (
-          <span
-            key={i}
-            style={{
-              "--a": `${s.angle}deg`,
-              "--d": `${s.delay}s`,
-              "--l": `${s.len}px`,
-              background: `linear-gradient(90deg, transparent, ${s.color})`,
-            } as React.CSSProperties}
-          />
-        ))}
-      </div>
-      <div className="splash-portal" />
       <div className="splash-stage">
-        <BharatXMark className="splash-eagle" />
+        <BharatXMark className="splash-mark" />
         <div className="splash-name">Bharat<span>X</span></div>
+        <div className="splash-rule" />
         <div className="splash-tag">India&apos;s own X</div>
       </div>
-      <div className="splash-flash" />
     </div>
   );
 }

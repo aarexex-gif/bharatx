@@ -23,7 +23,7 @@ export const metadata: Metadata = {
  openGraph: { title: "BharatX — India's own X", description: "India's own social platform. Long posts, Articles, BharatAI, live trending. Creators earn from 1M views.", type: "website", locale: "en_IN", siteName: "BharatX" },
  twitter: { card: "summary_large_image", title: "BharatX", description: "India's own X — creators earn from 1M views" },
  robots: { index: true, follow: true },
- icons: { icon: "/icons/logo-512.jpg", shortcut: "/icons/logo-512.jpg", apple: "/icons/apple-touch-icon.png" },
+ icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
 // Apply saved theme before first paint (no flash).
 const themeInit = `try{var v=['clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v2');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
@@ -33,7 +33,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
  return (
  <html lang="en" data-theme="clean-light" className={inter.variable} suppressHydrationWarning>
  <body>
- <link rel="preload" as="image" href="/icons/logo-512.jpg" type="image/jpeg" />
  <script dangerouslySetInnerHTML={{ __html: themeInit + splashInit }} />
  <noscript><style>{`.splash{display:none!important}html.splash-pending body>*{opacity:1!important;visibility:visible!important}`}</style></noscript>
  <Splash />

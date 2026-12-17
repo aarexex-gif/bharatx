@@ -1130,83 +1130,56 @@ th,td{padding:16px 18px;text-align:left;line-height:1.6}
  .business-actions .btn,.business-actions .btn2{flex:1;text-align:center}
 }
 
-/* ===== Eagle-lightning logo + warp splash (owner video, 18 Dec) ===== */
-/* Logo mark: sharp rounded square, eagle artwork fills the tile */
-.bx-mark{height:1.02em;width:1.02em;border-radius:.24em;object-fit:cover;flex:none;display:block;
-  box-shadow:0 .08em .3em rgba(255,122,0,.35),0 0 0 1px rgba(255,255,255,.08);filter:none}
-.bx-wordmark{gap:.14em}
-.side-logo .bx-mark{height:1.15em;width:1.15em}
+/* ===== Original BharatX identity + professional startup ===== */
+/* Vector mark: sharp at every size, no raster artwork. */
+.bx-mark{height:1.04em;width:1.04em;flex:none;display:block;border-radius:.22em;
+  box-shadow:0 .08em .28em rgba(6,16,28,.28);filter:none}
+.bx-wordmark{gap:.16em;align-items:center}
+.side-logo .bx-mark{height:1.18em;width:1.18em}
 @media(max-width:1024px){.side-logo .bx-mark{height:38px;width:38px;border-radius:10px}}
 .topbar .bx-mark{height:34px;width:34px;border-radius:9px}
 .drawer-logo .bx-mark{height:36px;width:36px;border-radius:9px}
-.login-logo-mobile .bx-mark{height:1.1em;width:1.1em;border-radius:.22em;filter:none}
+.login-logo-mobile .bx-mark{height:1.12em;width:1.12em;border-radius:.24em;filter:none}
 
-/* Warp splash: charge -> burst -> tunnel -> portal -> app */
-.splash-warp{background:radial-gradient(120% 90% at 50% 42%,#141433 0%,#07071a 45%,#02020c 100%)}
-.splash-stars{position:absolute;inset:0;pointer-events:none}
-.splash-stars span{position:absolute;border-radius:50%;background:#cfe9ff;opacity:.25;animation:splashTwinkle 1.1s ease-in-out infinite alternate}
-@keyframes splashTwinkle{from{opacity:.12;transform:scale(.7)}to{opacity:.85;transform:scale(1.5)}}
-.splash-rings{position:absolute;left:50%;top:50%;width:min(88vmin,560px);aspect-ratio:1;border-radius:50%;
-  transform:translate(-50%,-50%);pointer-events:none;opacity:.55;
-  background:
-    radial-gradient(circle,transparent 31.5%,rgba(125,211,252,.28) 32%,transparent 32.6%),
-    radial-gradient(circle,transparent 44.5%,rgba(125,211,252,.18) 45%,transparent 45.6%),
-    radial-gradient(circle,transparent 49.2%,rgba(232,121,249,.22) 49.7%,transparent 50.2%);
-  animation:splashRings 2.35s cubic-bezier(.22,1,.36,1) both}
-@keyframes splashRings{0%{transform:translate(-50%,-50%) scale(.55) rotate(0deg);opacity:0}
-  18%{opacity:.55}55%{transform:translate(-50%,-50%) scale(1) rotate(24deg);opacity:.6}
-  78%{transform:translate(-50%,-50%) scale(2.6) rotate(70deg);opacity:0}100%{opacity:0}}
-.splash-rays{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;pointer-events:none;opacity:0;
-  transform:translate(-50%,-50%);
-  background:repeating-conic-gradient(from 0deg,rgba(56,189,248,.20) 0deg 1.2deg,transparent 1.2deg 7deg,rgba(251,191,36,.16) 7deg 8.2deg,transparent 8.2deg 15deg);
-  -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,transparent 62%);
-  animation:splashRays 2.35s ease-out both}
-@keyframes splashRays{0%,38%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(0deg)}
-  52%{opacity:1}82%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.5) rotate(38deg)}}
-.splash-stage{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:18px;
-  will-change:transform,opacity;animation:splashStage 2.35s cubic-bezier(.22,1,.36,1) both}
-@keyframes splashStage{
-  0%{transform:scale(.52);opacity:0}
-  14%{transform:scale(.72);opacity:1}
-  38%{transform:scale(.94)}
-  50%{transform:scale(1.22)}
-  62%{transform:scale(2.1);opacity:1}
-  76%{transform:scale(4.6);opacity:0}
-  100%{transform:scale(6);opacity:0}}
-.splash-eagle{width:min(46vmin,320px);height:min(46vmin,320px);border-radius:18%;object-fit:cover;display:block;
-  box-shadow:0 0 60px rgba(255,140,0,.55),0 0 140px rgba(56,189,248,.35),0 24px 70px rgba(0,0,0,.6)}
-.splash-name{font-size:clamp(40px,9vw,64px);font-weight:900;letter-spacing:-.035em;line-height:1;color:#fff;
-  text-shadow:0 4px 34px rgba(56,189,248,.45);animation:splashName 2.35s ease-out both}
-.splash-name span{background:linear-gradient(100deg,#fbbf24,#ff7a00 55%,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
-@keyframes splashName{0%,20%{opacity:0;transform:translateY(16px)}38%,58%{opacity:1;transform:none}76%,100%{opacity:0}}
-.splash-tag{font-size:15px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#a5c8ee;
-  animation:splashName 2.35s ease-out both}
-/* Warp tunnel streaks rushing past the camera */
-.splash-streaks{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.splash-streaks span{position:absolute;left:50%;top:50%;height:3px;width:var(--l);border-radius:999px;opacity:0;
-  transform-origin:0 50%;will-change:transform,opacity;
-  animation:splashStreak .85s cubic-bezier(.55,0,.85,.36) both;animation-delay:calc(1.25s + var(--d) * .55s)}
-@keyframes splashStreak{
-  0%{opacity:0;transform:rotate(var(--a)) translateX(6vmin) scaleX(.25)}
-  22%{opacity:1}
-  100%{opacity:0;transform:rotate(var(--a)) translateX(78vmax) scaleX(2.4)}}
-/* Bright portal the app expands out of */
-.splash-portal{position:absolute;left:50%;top:50%;z-index:2;width:min(72vw,620px);aspect-ratio:16/10;border-radius:22px;
-  transform:translate(-50%,-50%) scale(.12);opacity:0;pointer-events:none;
-  border:2px solid rgba(165,243,252,.9);
-  box-shadow:0 0 0 6px rgba(56,189,248,.14),0 0 90px rgba(56,189,248,.75),inset 0 0 90px rgba(232,121,249,.35);
-  animation:splashPortal 2.35s cubic-bezier(.22,1,.36,1) both}
-@keyframes splashPortal{0%,66%{opacity:0;transform:translate(-50%,-50%) scale(.12)}
-  80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.15)}}
-.splash-flash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none;
-  animation:splashFlash 2.35s ease-out both}
-@keyframes splashFlash{0%,46%{opacity:0}52%{opacity:.55}62%,100%{opacity:0}}
-.splash-warp.splash-out{opacity:0;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
-.splash-warp.splash-out .splash-stage{animation:none;opacity:0}
-/* App expands out of the portal into place */
+/* Startup: calm, precise, premium. Wing blades settle, bolt lands,
+   wordmark rises, thin gold rule draws, app fades in underneath. */
+.splash-pro{background:
+  radial-gradient(90% 70% at 50% 38%,#10233c 0%,#081627 52%,#040c16 100%)}
+.splash-stage{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;
+  gap:20px;padding:24px;will-change:transform,opacity;
+  animation:splashStageIn .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes splashStageIn{from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:none}}
+.splash-mark{width:min(34vmin,176px);height:min(34vmin,176px);border-radius:22%;display:block;
+  box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.07),0 10px 44px rgba(255,122,0,.18)}
+.splash-mark .bx-wing{transform-box:fill-box;transform-origin:100% 100%;
+  animation:splashWing .72s cubic-bezier(.22,1,.36,1) both}
+.splash-mark .bx-wing-2{animation-delay:.07s}
+.splash-mark .bx-wing-3{animation-delay:.14s}
+@keyframes splashWing{from{opacity:0;transform:translate(-7%,5%)}to{opacity:1;transform:none}}
+.splash-mark .bx-bolt{transform-box:fill-box;transform-origin:50% 50%;
+  animation:splashBolt .62s cubic-bezier(.22,1,.36,1) .16s both}
+@keyframes splashBolt{from{opacity:0;transform:translate(5%,-6%)}to{opacity:1;transform:none}}
+.splash-mark .bx-head,.splash-mark .bx-arm,.splash-mark .bx-arm-facet,.splash-mark .bx-tail{
+  animation:splashResolve .6s ease-out .3s both}
+@keyframes splashResolve{from{opacity:0}to{opacity:1}}
+.splash-name{font-size:clamp(42px,9vw,64px);font-weight:850;letter-spacing:-.04em;line-height:1;color:#fff;
+  animation:splashRise .65s cubic-bezier(.22,1,.36,1) .34s both}
+.splash-name span{background:linear-gradient(100deg,#fbbf24,#ff7a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash-rule{width:132px;height:2px;border-radius:999px;transform-origin:50% 50%;
+  background:linear-gradient(90deg,transparent,#f59e0b,#22d3ee,transparent);
+  animation:splashRule .7s cubic-bezier(.22,1,.36,1) .5s both}
+@keyframes splashRule{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+.splash-tag{font-size:13px;font-weight:650;letter-spacing:.34em;text-transform:uppercase;color:#9db8d2;
+  text-indent:.34em;animation:splashRise .65s cubic-bezier(.22,1,.36,1) .58s both}
+@keyframes splashRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.splash-pro.splash-out{opacity:0;transition:opacity .42s cubic-bezier(.4,0,.2,1)}
+.splash-pro.splash-out .splash-stage{animation:splashStageOut .42s cubic-bezier(.4,0,.2,1) both}
+@keyframes splashStageOut{to{opacity:0;transform:translateY(-8px) scale(1.015)}}
+/* App settles in underneath — no zoom, no warp. */
 html.splash-pending.splash-reveal body>*:not(.splash){visibility:visible!important;
-  animation:portalReveal .6s cubic-bezier(.22,1,.36,1) both;transform-origin:50% 42%}
-@keyframes portalReveal{from{opacity:0;transform:scale(.93) translateY(18px)}to{opacity:1;transform:none}}
+  animation:appReveal .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes appReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.splash{display:none!important}
   html.splash-pending body>*:not(.splash){opacity:1!important;visibility:visible!important;animation:none!important}}
 
@@ -1228,6 +1201,6 @@ input,textarea,select{letter-spacing:-.01em}
   body{font-size:15.5px}
   .wrap{width:100%;max-width:100%;padding:24px 18px 44px}
   .card{padding:22px 18px;border-radius:18px}
-  .splash-eagle{width:min(62vmin,300px);height:min(62vmin,300px)}
-  .splash-portal{width:88vw;aspect-ratio:4/5}
+  .splash-mark{width:min(42vmin,168px);height:min(42vmin,168px)}
+  .splash-stage{gap:18px}
 }
