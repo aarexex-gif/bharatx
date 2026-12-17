@@ -3,20 +3,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BharatXMark } from "@/components/Logo";
 
 /**
- * Splash intro v4 — minimal, like the X app but in BharatX style
- * (owner video feedback): pure black screen, ONLY the stylish
- * saffron-gold BharatX X mark, perfectly centered. No wordmark,
- * no tagline, no progress bar, no glow/streaks.
- * Gentle scale 0.96 -> 1 + fade in (400ms), hold 700ms, fade out
- * 350ms revealing login/app. Transform/opacity only, 60fps.
- * Once per session, tap/key to skip, reduced-motion safe.
+ * Splash intro v5 — restored earlier owner-loved animation, now with
+ * the premium v5 X mark: black stage, "Bharat" letters assemble one
+ * by one, the gold X ignites with a glow, then the whole lockup
+ * zooms through the screen revealing the login/app underneath.
+ * Perfectly centered, transform/opacity only (60fps), tap/key to
+ * skip, reduced-motion safe, once per session.
  */
-const IN_MS = 400;
-const HOLD_MS = 700;
-const OUT_MS = 350;
+const ASSEMBLE_MS = 950; // letters + X ignite
+const HOLD_MS = 550;
+const ZOOM_MS = 650;
 
 export default function Splash() {
-  const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
+  const [phase, setPhase] = useState<"in" | "zoom" | "gone">("in");
   const timers = useRef<number[]>([]);
   const exiting = useRef(false);
 
@@ -29,8 +28,8 @@ export default function Splash() {
     if (exiting.current) return;
     exiting.current = true;
     document.documentElement.classList.add("splash-reveal");
-    requestAnimationFrame(() => setPhase("out"));
-    timers.current.push(window.setTimeout(finish, OUT_MS + 40));
+    requestAnimationFrame(() => setPhase("zoom"));
+    timers.current.push(window.setTimeout(finish, ZOOM_MS + 60));
   }, [finish]);
 
   useEffect(() => {
@@ -43,7 +42,7 @@ export default function Splash() {
     if (seen || reduced) { finish(); return; }
 
     document.documentElement.classList.add("splash-lock", "splash-pending");
-    timers.current.push(window.setTimeout(exit, IN_MS + HOLD_MS));
+    timers.current.push(window.setTimeout(exit, ASSEMBLE_MS + HOLD_MS));
     const onKey = () => exit();
     window.addEventListener("keydown", onKey);
     const t = timers.current;
@@ -58,12 +57,20 @@ export default function Splash() {
 
   return (
     <div
-      className={`splash${phase === "out" ? " splash-out" : ""}`}
+      className={`splash${phase === "zoom" ? " splash-zoom" : ""}`}
       onClick={exit}
       aria-hidden="true"
       data-testid="bharatx-splash"
     >
-      <BharatXMark className="splash-x" />
+      <div className="splash-glow" />
+      <div className="splash-lockup">
+        <span className="splash-word">
+          {"Bharat".split("").map((ch, i) => (
+            <span key={i} className="splash-letter" style={{ animationDelay: `${i * 70}ms` }}>{ch}</span>
+          ))}
+        </span>
+        <BharatXMark className="splash-xmark" />
+      </div>
     </div>
   );
 }

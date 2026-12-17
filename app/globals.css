@@ -354,20 +354,28 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);
 .login-logo-mobile .bx-mark{filter:drop-shadow(0 6px 18px rgba(255,153,51,.4))}
 
 /* ============================================================
-   Splash intro v4 — minimal like X app, BharatX style: pure
-   black, ONLY the saffron-gold X mark centered. No wordmark,
-   tagline, progress, glow or streaks. Fade+scale in 400ms,
-   hold 700ms, fade out 350ms. Transform/opacity only, 60fps.
+   Splash intro v5 — restored owner-loved animation with the
+   premium v5 X: black stage, Bharat letters assemble, gold X
+   ignites, lockup zooms through revealing login/app. Centered,
+   transform/opacity only, 60fps.
    ============================================================ */
 html.splash-lock{overflow:hidden;background:#000}
 html.splash-skip .splash{display:none!important}
 html.splash-pending body>*:not(.splash){opacity:0!important;visibility:hidden!important}
-html.splash-pending.splash-reveal body>*:not(.splash){visibility:visible!important;animation:pageReveal .35s ease both}
+html.splash-pending.splash-reveal body>*:not(.splash){visibility:visible!important;animation:pageReveal .5s ease both}
 @keyframes pageReveal{from{opacity:0}to{opacity:1}}
-.splash{position:fixed;inset:0;height:100dvh;z-index:9999;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:#000;contain:layout paint;-webkit-tap-highlight-color:transparent;opacity:1;transition:opacity .35s ease;will-change:opacity}
-.splash-out{opacity:0;pointer-events:none}
-.splash-x{width:clamp(88px,24vw,132px);height:clamp(88px,24vw,132px);display:block;filter:none;animation:splashXIn .4s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
-@keyframes splashXIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.splash{position:fixed;inset:0;height:100dvh;z-index:9999;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:#000;contain:layout paint;-webkit-tap-highlight-color:transparent;opacity:1;transition:opacity .3s ease .35s;will-change:opacity}
+.splash-glow{position:absolute;left:50%;top:50%;width:min(72vw,520px);height:min(72vw,520px);transform:translate(-50%,-50%) scale(.7);border-radius:50%;background:radial-gradient(circle,rgba(255,153,51,.32) 0%,rgba(255,153,51,.12) 42%,transparent 68%);opacity:0;animation:splashGlow 1.5s cubic-bezier(.22,1,.36,1) .35s both;pointer-events:none;will-change:transform,opacity}
+@keyframes splashGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}45%{opacity:1}100%{opacity:.85;transform:translate(-50%,-50%) scale(1)}}
+.splash-lockup{position:relative;display:inline-flex;align-items:center;gap:.04em;font-weight:900;letter-spacing:-.045em;line-height:1;font-size:clamp(54px,15vw,124px);color:#fff;transform-origin:50% 50%;will-change:transform,opacity}
+.splash-letter{display:inline-block;opacity:0;animation:splashLetter .55s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
+@keyframes splashLetter{from{opacity:0;transform:translateY(.32em) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.splash-xmark{width:.9em;height:.9em;flex:none;display:block;opacity:0;transform-origin:50% 50%;animation:splashIgnite .7s cubic-bezier(.22,1,.36,1) .42s both;will-change:transform,opacity}
+@keyframes splashIgnite{0%{opacity:0;transform:scale(.55) rotate(-7deg)}55%{opacity:1;transform:scale(1.14) rotate(1.5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.splash-zoom{opacity:0;pointer-events:none}
+.splash-zoom .splash-lockup{animation:splashZoom .65s cubic-bezier(.55,0,.85,.36) both}
+@keyframes splashZoom{from{transform:scale(1);opacity:1}70%{opacity:1}to{transform:scale(16);opacity:0}}
+.splash-zoom .splash-glow{animation:none;opacity:0;transition:opacity .3s ease}
 @media(prefers-reduced-motion:reduce){.splash{display:none!important}html.splash-pending body>*:not(.splash){opacity:1!important;visibility:visible!important}}
 
 /* ============================================================

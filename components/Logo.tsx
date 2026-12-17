@@ -2,52 +2,59 @@
 import { useId } from "react";
 
 /**
- * BharatX unique X mark v3 — stylish twin blades in saffron-orange to
- * amber/gold: chamfered falling blade with a glass highlight, rising
- * blade ending in a peak/arrow head (growth), refined chakra hub at the
- * crossing. No tricolor, not a plain letter X. Blade classes let the
- * splash animate the blades converging (transform/opacity only).
+ * BharatX X mark v5 — premium twin-blade.
+ * One bold saffron falling blade with a metallic facet fold (light
+ * facet + deep facet), chamfered sharp cuts and a gloss edge; two
+ * gold rising shards with pointed inner tips woven underneath it,
+ * so the X reads as interlocking blades with real depth. A small
+ * diamond core with a bright centre is the memorable signature.
+ * Saffron-gold only — no tricolor, not a plain letter X.
  */
 export function BharatXMark({ className = "bx-mark" }: { className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const saffron = `bxS${uid}`, gold = `bxG${uid}`;
+  const light = `bxL${uid}`, deep = `bxD${uid}`, goldUp = `bxU${uid}`, goldLow = `bxW${uid}`;
   return (
     <svg className={className} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id={saffron} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ffe3a3" />
-          <stop offset="38%" stopColor="#ffb35c" />
-          <stop offset="72%" stopColor="#ff9933" />
-          <stop offset="100%" stopColor="#ea580c" />
+        <linearGradient id={light} x1="0" y1="0" x2="0.7" y2="1">
+          <stop offset="0%" stopColor="#fff0c2" />
+          <stop offset="42%" stopColor="#ffb35c" />
+          <stop offset="100%" stopColor="#ff9933" />
         </linearGradient>
-        <linearGradient id={gold} x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor="#92400e" />
-          <stop offset="52%" stopColor="#f59e0b" />
+        <linearGradient id={deep} x1="0" y1="0" x2="0.7" y2="1">
+          <stop offset="0%" stopColor="#ff8a2a" />
+          <stop offset="55%" stopColor="#ea580c" />
+          <stop offset="100%" stopColor="#c2410c" />
+        </linearGradient>
+        <linearGradient id={goldUp} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#f59e0b" />
+          <stop offset="58%" stopColor="#fcd34d" />
           <stop offset="100%" stopColor="#fef3c7" />
         </linearGradient>
+        <linearGradient id={goldLow} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#92400e" />
+          <stop offset="55%" stopColor="#d97706" />
+          <stop offset="100%" stopColor="#fbbf24" />
+        </linearGradient>
       </defs>
-      {/* Rising gold blade, lower half */}
-      <path className="bx-blade bx-blade-rise" fill={`url(#${gold})`} stroke={`url(#${gold})`} strokeWidth="2" strokeLinejoin="round" d="M10 112 L36 112 L55 83 L41 69 Z" />
-      {/* Peak / arrow head, upper right */}
-      <path className="bx-blade bx-blade-peak" fill={`url(#${gold})`} stroke={`url(#${gold})`} strokeWidth="2" strokeLinejoin="round" d="M65 51 L83 8 L110 8 L83 63 L69 49 Z" />
-      {/* Falling saffron blade, chamfered top */}
-      <path className="bx-blade bx-blade-fall" fill={`url(#${saffron})`} stroke={`url(#${saffron})`} strokeWidth="2" strokeLinejoin="round" d="M23 8 L44 8 L105 112 L79 112 L13 21 Z" />
-      {/* Glass highlight along the falling blade */}
-      <path className="bx-blade bx-blade-shine" fill="#ffffff" opacity="0.32" d="M29 14 L90 106 L84 106 L25 20 Z" />
-      {/* Chakra hub */}
-      <g className="bx-hub">
-        <circle cx="60" cy="60" r="9.5" fill="#140b02" />
-        <circle cx="60" cy="60" r="9.5" fill="none" stroke="#fbbf24" strokeWidth="2.2" />
-        <circle cx="60" cy="60" r="2.6" fill="#fde68a" />
-        <g stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round">
-          <path d="M60 53.5v3.4M60 63.1v3.4M53.5 60h3.4M63.1 60h3.4M55.4 55.4l2.4 2.4M62.2 62.2l2.4 2.4M64.6 55.4l-2.4 2.4M57.8 62.2l-2.4 2.4" />
-        </g>
+      {/* Rising gold shards, woven under the falling blade */}
+      <path className="bx-blade bx-shard-low" fill={`url(#${goldLow})`} d="M20 114 L50 114 L60 70 L34 88 Z" />
+      <path className="bx-blade bx-shard-up" fill={`url(#${goldUp})`} d="M70 6 L100 6 L86 32 L60 50 Z" />
+      {/* Falling saffron blade: light facet + deep facet = metallic fold */}
+      <path className="bx-blade bx-facet-light" fill={`url(#${light})`} d="M22 6 L34 6 L86 114 L74 114 L16 12 Z" />
+      <path className="bx-blade bx-facet-deep" fill={`url(#${deep})`} d="M34 6 L46 6 L104 108 L98 114 L86 114 Z" />
+      {/* Gloss edge along the light facet */}
+      <path className="bx-gloss" d="M26 18 L78 104" fill="none" stroke="#fff7e0" strokeWidth="3.5" strokeLinecap="round" opacity="0.55" />
+      {/* Diamond core signature */}
+      <g className="bx-core">
+        <path d="M60 51 L69 60 L60 69 L51 60 Z" fill="#140b02" stroke="#fbbf24" strokeWidth="2.4" strokeLinejoin="round" />
+        <circle cx="60" cy="60" r="2.8" fill="#fde68a" />
       </g>
     </svg>
   );
 }
 
-/** Bharat + unique X mark wordmark. target="primary" = splash FLIP landing. */
+/** Bharat + unique X mark wordmark. target="primary" = splash landing. */
 export function Wordmark({ className = "", target = false }: { className?: string; target?: boolean | "primary" }) {
   const attr = target ? { "data-splash-target": target === "primary" ? "primary" : "" } : {};
   return (
