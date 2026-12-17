@@ -43,12 +43,23 @@ function isInternalLeak(raw:string){return /"action"\s*:|action_input|"thought"\
 async function rewriteImagePrompt(clean:string,key:string){
  if(!key)return clean;
  try{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),15000);
-  const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",{method:"POST",signal:ctrl.signal,headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:`Rewrite this image request into ONE detailed photorealistic scene prompt (max 60 words). Keep the exact subject and exact action. Describe the subject, what it is doing, the object it interacts with held/placed big and clearly visible beside its face, setting, lighting. Output only the prompt, no quotes, no explanation. Request: ${clean}`}]}],generationConfig:{temperature:0.4,maxOutputTokens:200}})});
+  const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",{method:"POST",signal:ctrl.signal,headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:`Rewrite this image request into ONE detailed photorealistic scene prompt (max 60 words). Keep the exact subject and exact action. Describe the subject, what it is doing, the object it interacts with held/placed big and clearly visible beside its face, setting, lighting. Wide shot, subject not a close-up portrait, full scene visible. Output only the prompt, no quotes, no explanation. Request: ${clean}`}]}],generationConfig:{temperature:0.4,maxOutputTokens:200}})});
   clearTimeout(t); if(!res.ok)return clean;
   const data=await res.json();
   const out=(data?.candidates?.[0]?.content?.parts||[]).filter((x:any)=>!x.thought).map((x:any)=>x.text||"").join("").trim();
   return out.length>20?sanitizeReply(out).slice(0,700):clean;
  }catch{return clean;}
+}
+
+async function verifyImage(data:string,mime:string,base:string,key:string){
+ if(!key)return true;
+ try{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),20000);
+  const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",{method:"POST",signal:ctrl.signal,headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:`Does this image clearly show: ${base}? The subject, its action and the object it interacts with must all be visible. Answer only YES or NO.`},{inlineData:{mimeType:mime,data}}]}],generationConfig:{temperature:0,maxOutputTokens:10}})});
+  clearTimeout(t); if(!res.ok)return true;
+  const d=await res.json();
+  const out=(d?.candidates?.[0]?.content?.parts||[]).map((x:any)=>x.text||"").join("").trim().toUpperCase();
+  return out.startsWith("YES");
+ }catch{return true;}
 }
 async function generateImage(imgPrompt:string,key:string){
  const base=sanitizeReply(imgPrompt).slice(0,900)||"a beautiful scene in India";
@@ -72,17 +83,23 @@ async function generateImage(imgPrompt:string,key:string){
    }catch{}
   }
  }
- for(const seed of [Math.floor(Math.random()*99999),7,42]){
+ let fallbackImg:any=null;
+ for(const seed of [Math.floor(Math.random()*99999),Math.floor(Math.random()*99999),7]){
   try{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),50000);
-   const enhanced=`${clean}, detailed scene showing exactly this happening: the main subject performing this exact action, the object it interacts with big and clearly visible beside its face in the centre of the frame, nothing cropped out, photorealistic photo, ultra detailed, sharp focus, no text, no watermark, no logo`;
+   const enhanced=`wide shot, ${clean}, detailed scene showing exactly this happening: the main subject performing this exact action, the object it interacts with big and clearly visible in the centre of the frame, not a close-up portrait, nothing cropped out, photorealistic photo, ultra detailed, sharp focus, no text, no watermark, no logo`;
    const res=await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(enhanced)}?width=1024&height=1180&nologo=true&model=turbo&seed=${seed}`,{signal:ctrl.signal});
    clearTimeout(t);
    if(res.ok&&(res.headers.get("content-type")||"").startsWith("image/")){
     const buf=Buffer.from(await res.arrayBuffer());
-    if(buf.length>5000)return{mime:res.headers.get("content-type")||"image/jpeg",data:buf.toString("base64"),crop:true};
+    if(buf.length>5000){
+     const img={mime:res.headers.get("content-type")||"image/jpeg",data:buf.toString("base64"),crop:true};
+     if(!fallbackImg)fallbackImg=img;
+     if(await verifyImage(img.data,img.mime,base,key))return img;
+    }
    }
   }catch{}
  }
+ if(fallbackImg)return fallbackImg;
  return null;
 }
 export async function POST(req:NextRequest){
