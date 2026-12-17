@@ -2,6 +2,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { fetchDbPosts, insertDbPost, supabase, supabaseConfigured, toAuthUserInfo } from "@/lib/supabase";
 import { rankFeed } from "@/lib/reach";
+import { PROFILE_EVENT, loadLocalProfile, fetchOwnProfile, type BharatProfile } from "@/lib/profile";
 
 type Post = { id: string; name: string; handle: string; text: string; likes: number; authorPlan?: string; liked?: boolean; reposted?: boolean; bookmarked?: boolean; demo?: boolean; pinned?: boolean; createdAt: string };
 
@@ -60,7 +61,7 @@ const PostRow = memo(function PostRow({ p, act }: { p: Post; act: (id: string, k
 export default function Timeline({ followingOnly = false }: { followingOnly?: boolean }) {
   const [posts, setPosts] = useState<Post[]>(seed);
   const [text, setText] = useState("");
-  const [me, setMe] = useState<{ name: string; avatar: string | null }>({ name: "Aarex", avatar: null });
+  const [me, setMe] = useState<{ name: string; avatar: string | null; handle: string }>({ name: "Aarex", avatar: null, handle: "@wtfaarex" });
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -77,9 +78,18 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
     }).catch(() => {});
     supabase?.auth.getSession().then(({ data }) => {
       const info = toAuthUserInfo(data.session?.user ?? null);
-      if (info) setMe({ name: info.name, avatar: info.avatar });
+      if (info) setMe((m) => ({ ...m, name: info.name, avatar: info.avatar }));
     }).catch(() => {});
+    // Edited profile wins over Google metadata; updates instantly on save.
+    const applyProfile = (prof: BharatProfile | null) => {
+      if (prof) setMe({ name: prof.name, avatar: prof.avatarUrl, handle: "@" + prof.username });
+    };
+    applyProfile(loadLocalProfile());
+    fetchOwnProfile().then(applyProfile).catch(() => {});
+    const onProfile = (e: Event) => applyProfile((e as CustomEvent<BharatProfile>).detail);
+    window.addEventListener(PROFILE_EVENT, onProfile);
     if (window.location.hash === "#composer") inputRef.current?.focus();
+    return () => window.removeEventListener(PROFILE_EVENT, onProfile);
   }, []);
   useEffect(() => { try { localStorage.setItem("bharatx-posts", JSON.stringify(posts)); } catch {} }, [posts]);
 
@@ -88,7 +98,7 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
     const body = text.trim();
     // Logged-in + Supabase configured: save to DB (RLS own-row). Guest/demo: local only.
     const dbId = supabaseConfigured ? await insertDbPost(body).catch(() => null) : null;
-    setPosts([{ id: dbId || Date.now().toString(), name: me.name, handle: "@wtfaarex", authorPlan: "free", text: body, likes: 0, createdAt: "now" }, ...posts]);
+    setPosts([{ id: dbId || Date.now().toString(), name: me.name, handle: me.handle, authorPlan: "free", text: body, likes: 0, createdAt: "now" }, ...posts]);
     setText("");
   }
   const act = useCallback((id: string, kind: "like" | "bookmark" | "repost") => {

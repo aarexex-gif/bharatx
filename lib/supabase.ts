@@ -70,10 +70,15 @@ export async function upsertOwnProfile(): Promise<boolean> {
   const name = meta.full_name || meta.name || (user.email || "BharatX user").split("@")[0];
   const avatar = meta.avatar_url || meta.picture || null;
   const { data: existing } = await supabase
-    .from("profiles").select("id").eq("id", user.id).maybeSingle();
+    .from("profiles").select("id,name,avatar_url").eq("id", user.id).maybeSingle();
   if (existing) {
-    const { error } = await supabase.from("profiles")
-      .update({ name, avatar_url: avatar }).eq("id", user.id);
+    // Never overwrite user-edited name/avatar with Google metadata on login;
+    // only fill blanks. Edit Profile (lib/profile.ts) owns these fields.
+    const patch: Record<string, string> = {};
+    if (!existing.name && name) patch.name = name;
+    if (!existing.avatar_url && avatar) patch.avatar_url = avatar;
+    if (Object.keys(patch).length === 0) return true;
+    const { error } = await supabase.from("profiles").update(patch).eq("id", user.id);
     return !error;
   }
   const base = ((user.email || name || "user").split("@")[0])

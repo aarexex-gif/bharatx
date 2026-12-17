@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/Logo";
 import { useEffect, useState } from "react";
 import { supabase, toAuthUserInfo, upsertOwnProfile, markSignedIn, clearSignedIn, type AuthUserInfo } from "@/lib/supabase";
+import { PROFILE_EVENT, loadLocalProfile, fetchOwnProfile, type BharatProfile } from "@/lib/profile";
 
 // Session-aware chrome: avatar/name/Sign out when signed in via Supabase
 // Auth (Google), Join Free otherwise. Chrome is hidden entirely on the
@@ -35,6 +36,31 @@ function useAuthUser(): AuthUserInfo | null {
     return () => { authListeners.delete(setUser); };
   }, []);
   return user;
+}
+
+// Edited profile (name/username/avatar) overrides Google metadata everywhere,
+// instantly on save via PROFILE_EVENT; DB row wins on load.
+let cachedProfile: BharatProfile | null = null;
+let profileStarted = false;
+const profileListeners = new Set<(p: BharatProfile | null) => void>();
+function emitProfile(p: BharatProfile | null) { cachedProfile = p; profileListeners.forEach((f) => f(p)); }
+function startProfile() {
+  if (profileStarted) return;
+  profileStarted = true;
+  const local = loadLocalProfile();
+  if (local) emitProfile(local);
+  fetchOwnProfile().then((db) => { if (db) emitProfile(db); }).catch(() => {});
+  window.addEventListener(PROFILE_EVENT, (e) => emitProfile((e as CustomEvent<BharatProfile>).detail));
+}
+function useEditedProfile(): BharatProfile | null {
+  const [prof, setProf] = useState<BharatProfile | null>(cachedProfile);
+  useEffect(() => {
+    profileListeners.add(setProf);
+    startProfile();
+    setProf(cachedProfile);
+    return () => { profileListeners.delete(setProf); };
+  }, []);
+  return prof;
 }
 
 async function signOut() {
@@ -133,7 +159,9 @@ const TITLES: Record<string, string> = Object.fromEntries(ALL.map(([h, l]) => [h
 const isAuthScreen = (path: string) => path === "/login" || path.startsWith("/auth/");
 
 export function TopBar() {
-  const user = useAuthUser();
+  const authUser = useAuthUser();
+  const edited = useEditedProfile();
+  const user = authUser && edited ? { ...authUser, name: edited.name, avatar: edited.avatarUrl ?? authUser.avatar } : authUser;
   const path = usePathname() || "/";
   const [drawerOpen, setDrawerOpen] = useState(false);
   useEffect(() => { setDrawerOpen(false); }, [path]);
@@ -155,7 +183,7 @@ export function TopBar() {
     const base = h.split("#")[0];
     return base === "/" ? path === "/" : path.startsWith(base) && !h.includes("#");
   };
-  const handle = user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex";
+  const handle = edited?.username ? "@" + edited.username : user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex";
   return (
     <>
       <header className="topbar">
@@ -208,7 +236,9 @@ export function TopBar() {
 }
 
 export function SideBar() {
-  const user = useAuthUser();
+  const authUser = useAuthUser();
+  const edited = useEditedProfile();
+  const user = authUser && edited ? { ...authUser, name: edited.name, avatar: edited.avatarUrl ?? authUser.avatar } : authUser;
   const path = usePathname() || "/";
   const [moreOpen, setMoreOpen] = useState(false);
   if (isAuthScreen(path)) return null;
@@ -216,7 +246,7 @@ export function SideBar() {
     const base = h.split("#")[0];
     return base === "/" ? path === "/" : path.startsWith(base) && !h.includes("#");
   };
-  const handle = user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex";
+  const handle = edited?.username ? "@" + edited.username : user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex";
   return (
     <aside className="sidebar">
       <Link className="side-logo" href="/" aria-label="BharatX home">

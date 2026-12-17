@@ -1,4 +1,4 @@
-export const profile={name:"Aarex",handle:"@wtfaarex",following:674,followers:717,bio:"Building BharatX 🇮🇳 India ka apna X. Premium sabke liye FREE. Creators earn from 1M views.",location:"Bengaluru, India",joined:"Joined BharatX 2026"};
+export const profile={name:"Aarex",handle:"@wtfaarex",following:674,followers:717,bio:"Building BharatX 🇮🇳 India ka apna X. Post in your language, grow your audience, earn as a creator.",location:"Bengaluru, India",joined:"Joined BharatX 2026"};
 export const demoUsers=[
 {name:"Priya Sharma",handle:"@priyabuilds",bio:"Bengaluru founder · building in public"},
 {name:"Cricket Bharat",handle:"@cricketbharat",bio:"Cricket, Spaces, match-day polls"},
