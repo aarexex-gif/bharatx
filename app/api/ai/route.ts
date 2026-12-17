@@ -39,8 +39,20 @@ function sanitizeReply(raw:string){
  return t.replace(/\n{3,}/g,"\n\n").trim();
 }
 function isInternalLeak(raw:string){return /"action"\s*:|action_input|"thought"\s*:|dalle|text2im|tool_call|function_call/i.test(raw||"");}
+
+async function rewriteImagePrompt(clean:string,key:string){
+ if(!key)return clean;
+ try{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),15000);
+  const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",{method:"POST",signal:ctrl.signal,headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:`Rewrite this image request into ONE detailed photorealistic scene prompt (max 60 words). Keep the exact subject and exact action. Describe the subject, what it is doing, the object it interacts with held/placed big and clearly visible beside its face, setting, lighting. Output only the prompt, no quotes, no explanation. Request: ${clean}`}]}],generationConfig:{temperature:0.4,maxOutputTokens:200}})});
+  clearTimeout(t); if(!res.ok)return clean;
+  const data=await res.json();
+  const out=(data?.candidates?.[0]?.content?.parts||[]).filter((x:any)=>!x.thought).map((x:any)=>x.text||"").join("").trim();
+  return out.length>20?sanitizeReply(out).slice(0,700):clean;
+ }catch{return clean;}
+}
 async function generateImage(imgPrompt:string,key:string){
- const clean=sanitizeReply(imgPrompt).slice(0,900)||"a beautiful scene in India";
+ const base=sanitizeReply(imgPrompt).slice(0,900)||"a beautiful scene in India";
+ const clean=await rewriteImagePrompt(base,key);
  if(key){
   for(const model of ["gemini-2.5-flash-image","gemini-3-pro-image-preview","gemini-2.0-flash-preview-image-generation"]){
    try{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),50000);
