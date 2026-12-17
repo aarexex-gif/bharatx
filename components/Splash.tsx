@@ -1,28 +1,55 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Wordmark } from "@/components/Logo";
 
 /**
- * Premium splash intro (owner request): full-screen BharatX logo first,
- * ultra-smooth 4K animation, then the logo expands and the login page
- * appears through it. Once per session, skippable, reduced-motion safe.
- * GPU-only motion: transform / opacity / filter.
+ * Splash intro v2 (owner feedback): transition must be buttery smooth and
+ * the login page must NOT be visible behind the logo.
+ * - Opaque black stage from the very first frame (no fade-in).
+ * - Page content hidden pre-paint (html.splash-pending) until reveal.
+ * - Exit = FLIP shared element: splash wordmark glides/scales to the exact
+ *   login/header wordmark position while stage crossfades and page fades
+ *   in from opacity 0. Long ease, GPU transform/opacity only.
+ * Once per session, click/key to skip, reduced-motion safe.
  */
+const EXIT_MS = 1150;
+const HOLD_MS = 1700;
+
 export default function Splash() {
   const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
+  const exiting = useRef(false);
 
   const finish = useCallback(() => {
-    document.documentElement.classList.remove("splash-lock");
+    const el = document.documentElement;
+    el.classList.remove("splash-lock", "splash-pending", "splash-reveal");
     setPhase("gone");
   }, []);
 
   const exit = useCallback(() => {
-    setPhase((p) => {
-      if (p !== "in") return p;
-      document.documentElement.classList.add("splash-reveal");
-      timers.current.push(window.setTimeout(finish, 620));
-      return "out";
-    });
+    if (exiting.current) return;
+    exiting.current = true;
+    const root = rootRef.current, logo = logoRef.current;
+    // FLIP: measure splash wordmark vs the page wordmark it lands on.
+    const target = [...document.querySelectorAll<HTMLElement>("[data-splash-target]")].find((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+    if (root && logo && target) {
+      const a = logo.getBoundingClientRect();
+      const b = target.getBoundingClientRect();
+      if (a.width > 0 && b.width > 0 && b.height > 0) {
+        const scale = b.width / a.width;
+        const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+        const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+        root.style.setProperty("--flip-x", `${dx.toFixed(1)}px`);
+        root.style.setProperty("--flip-y", `${dy.toFixed(1)}px`);
+        root.style.setProperty("--flip-s", scale.toFixed(4));
+      }
+    }
+    // Reveal page (fades from opacity 0) as stage crossfades out.
+    document.documentElement.classList.add("splash-reveal");
+    requestAnimationFrame(() => requestAnimationFrame(() => setPhase("out")));
+    timers.current.push(window.setTimeout(finish, EXIT_MS + 60));
   }, [finish]);
 
   useEffect(() => {
@@ -34,8 +61,18 @@ export default function Splash() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (seen || reduced) { finish(); return; }
 
-    document.documentElement.classList.add("splash-lock");
-    timers.current.push(window.setTimeout(exit, 1750));
+    document.documentElement.classList.add("splash-lock", "splash-pending");
+    // Hold until fonts are ready (no font-swap jump mid-animation),
+    // but never block the reveal for long.
+    const fontsReady = Promise.race([
+      document.fonts?.ready ?? Promise.resolve(),
+      new Promise((r) => setTimeout(r, 900)),
+    ]);
+    const started = performance.now();
+    fontsReady.then(() => {
+      const wait = Math.max(0, HOLD_MS - (performance.now() - started));
+      timers.current.push(window.setTimeout(exit, wait));
+    });
     const onKey = () => exit();
     window.addEventListener("keydown", onKey);
     const t = timers.current;
@@ -50,54 +87,23 @@ export default function Splash() {
 
   return (
     <div
+      ref={rootRef}
       className={`splash${phase === "out" ? " splash-out" : ""}`}
       onClick={exit}
       aria-hidden="true"
       data-testid="bharatx-splash"
     >
+      <div className="splash-bg" />
       <div className="splash-glow" />
       <div className="splash-streaks">
         <span className="splash-streak streak-saffron" />
-        <span className="splash-streak streak-white" />
-        <span className="splash-streak streak-green" />
+        <span className="splash-streak streak-amber" />
+        <span className="splash-streak streak-gold" />
       </div>
-      <div className="splash-logo">
-        <svg viewBox="0 0 680 240" role="img" aria-label="BharatX" focusable="false">
-          <defs>
-            <linearGradient id="splashText" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="55%" stopColor="#f2f4f7" />
-              <stop offset="100%" stopColor="#aeb8c4" />
-            </linearGradient>
-            <linearGradient id="splashX" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#ffc46b" />
-              <stop offset="45%" stopColor="#ff9933" />
-              <stop offset="100%" stopColor="#f97316" />
-            </linearGradient>
-            <linearGradient id="splashRing" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#ff9933" />
-              <stop offset="50%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#22c55e" />
-            </linearGradient>
-            <linearGradient id="splashShine" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#fff" stopOpacity="0" />
-              <stop offset="50%" stopColor="#fff" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#fff" stopOpacity="0" />
-            </linearGradient>
-            <clipPath id="splashClip">
-              <text x="340" y="138" textAnchor="middle" className="splash-svg-text">
-                Bharat<tspan>X</tspan>
-              </text>
-            </clipPath>
-          </defs>
-          <ellipse className="splash-ring" cx="340" cy="112" rx="308" ry="92" fill="none" stroke="url(#splashRing)" strokeWidth="2.5" strokeLinecap="round" />
-          <text x="340" y="138" textAnchor="middle" className="splash-svg-text" fill="url(#splashText)">
-            Bharat<tspan fill="url(#splashX)">X</tspan>
-          </text>
-          <g clipPath="url(#splashClip)">
-            <rect className="splash-shine" x="-220" y="30" width="190" height="170" fill="url(#splashShine)" transform="skewX(-18)" />
-          </g>
-        </svg>
+      <div className="splash-stage">
+        <div ref={logoRef} className="splash-logo">
+          <Wordmark className="splash-wordmark" />
+        </div>
         <p className="splash-tag">INDIA KA APNA X</p>
       </div>
       <div className="splash-progress"><span /></div>

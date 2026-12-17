@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeSelect } from "@/components/ThemePicker";
+import { Wordmark } from "@/components/Logo";
 import { useEffect, useState } from "react";
 import { supabase, toAuthUserInfo, upsertOwnProfile, markSignedIn, clearSignedIn, type AuthUserInfo } from "@/lib/supabase";
 
@@ -94,7 +95,7 @@ export function TopBar() {
   const title = TITLES[path] || "BharatX";
   return (
     <header className="topbar">
-      <Link className="logo" href="/">Bharat<span>X</span></Link>
+      <Link className="logo" href="/" aria-label="BharatX home"><Wordmark target /></Link>
       <div className="crumb" aria-label="breadcrumb">
         <Link href="/">Home</Link>
         {path !== "/" && <><span className="sep">/</span><span className="crumb-now">{title}</span></>}

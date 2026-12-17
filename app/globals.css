@@ -344,43 +344,54 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);
 }
 
 /* ============================================================
-   Splash intro — logo first, login appears through the logo.
-   4K smoothness: GPU transform/opacity/filter only, ~2.3s total,
-   once per session, click/key to skip, reduced-motion skipped.
+   BharatX unique X mark + wordmark (splash / header / login)
    ============================================================ */
-html.splash-lock{overflow:hidden}
+.bx-wordmark{display:inline-flex;align-items:center;gap:.05em;font-weight:900;letter-spacing:-.045em;line-height:1;white-space:nowrap}
+.bx-mark{height:.86em;width:.86em;flex:none;display:block;filter:drop-shadow(0 .06em .22em rgba(255,153,51,.45))}
+.logo{display:inline-flex;align-items:center}
+.login-wordmark{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--text);filter:none}
+.login-wordmark .bx-word{background:linear-gradient(180deg,var(--text) 30%,color-mix(in srgb,var(--text) 62%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-logo-mobile .bx-mark{filter:drop-shadow(0 6px 18px rgba(255,153,51,.4))}
+
+/* ============================================================
+   Splash intro v2 — opaque stage, login NEVER visible behind
+   logo, buttery FLIP shared-element reveal. GPU only.
+   ============================================================ */
+html.splash-lock{overflow:hidden;background:#000}
 html.splash-skip .splash{display:none!important}
-.splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;background:radial-gradient(1000px 640px at 50% 42%,#1a1206 0%,#050505 55%,#000 100%);animation:splashIn .45s var(--ease) both;-webkit-tap-highlight-color:transparent}
-@keyframes splashIn{from{opacity:0}to{opacity:1}}
-.splash-glow{position:absolute;width:min(88vw,760px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,153,51,.34) 0%,rgba(255,153,51,.10) 42%,transparent 68%);filter:blur(28px);animation:splashGlow 1.9s var(--ease) both;will-change:transform,opacity}
+/* Page fully hidden pre-paint until the reveal moment */
+html.splash-pending body>*:not(.splash){opacity:0!important;visibility:hidden!important}
+html.splash-pending.splash-reveal body>*:not(.splash){visibility:visible!important;animation:pageReveal 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageReveal{0%{opacity:0;transform:translateY(10px) scale(.992)}55%{opacity:1}100%{opacity:1;transform:none}}
+
+.splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;background:transparent;-webkit-tap-highlight-color:transparent;--flip-x:0px;--flip-y:0px;--flip-s:.32}
+/* Opaque black stage from first frame — no fade-in, nothing behind shows */
+.splash-bg{position:absolute;inset:0;background:radial-gradient(1000px 640px at 50% 42%,#1a1206 0%,#050505 55%,#000 100%);opacity:1;will-change:opacity}
+.splash-out{pointer-events:none}
+.splash-out .splash-bg{opacity:0;transition:opacity 1.15s cubic-bezier(.22,1,.36,1)}
+.splash-glow{position:absolute;width:min(88vw,760px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,153,51,.34) 0%,rgba(255,153,51,.10) 42%,transparent 68%);filter:blur(28px);animation:splashGlow 1.9s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
 @keyframes splashGlow{0%{opacity:0;transform:scale(.55)}45%{opacity:1}100%{opacity:.85;transform:scale(1.08)}}
+.splash-out .splash-glow{opacity:0;transform:scale(1.5);transition:opacity .9s ease,transform 1.15s cubic-bezier(.22,1,.36,1)}
 .splash-streaks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .splash-streak{position:absolute;left:-30%;width:55%;height:2px;border-radius:999px;opacity:0;filter:blur(.4px);will-change:transform,opacity}
-.streak-saffron{top:36%;background:linear-gradient(90deg,transparent,#ff9933,transparent);animation:splashStreak 1.15s var(--ease) .35s both}
-.streak-white{top:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);animation:splashStreak 1.15s var(--ease) .48s both}
-.streak-green{top:64%;background:linear-gradient(90deg,transparent,#22c55e,transparent);animation:splashStreak 1.15s var(--ease) .61s both}
+.streak-saffron{top:36%;background:linear-gradient(90deg,transparent,#ff9933,transparent);animation:splashStreak 1.3s cubic-bezier(.22,1,.36,1) .35s both}
+.streak-amber{top:50%;background:linear-gradient(90deg,transparent,rgba(251,191,36,.95),transparent);animation:splashStreak 1.3s cubic-bezier(.22,1,.36,1) .5s both}
+.streak-gold{top:64%;background:linear-gradient(90deg,transparent,#f59e0b,transparent);animation:splashStreak 1.3s cubic-bezier(.22,1,.36,1) .65s both}
 @keyframes splashStreak{0%{opacity:0;transform:translate3d(-70%,0,0) scaleX(.6)}30%{opacity:.95}100%{opacity:0;transform:translate3d(240%,0,0) scaleX(1.25)}}
-.splash-logo{position:relative;text-align:center;padding:0 24px;animation:splashLogoIn 1.05s cubic-bezier(.16,1,.3,1) both;will-change:transform,opacity,filter}
-.splash-logo svg{width:min(78vw,580px);height:auto;display:block;overflow:visible;filter:drop-shadow(0 24px 60px rgba(255,153,51,.22))}
-.splash-svg-text{font-family:var(--font-inter),Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:104px;font-weight:900;letter-spacing:-6px}
-.splash-ring{stroke-dasharray:1320;stroke-dashoffset:1320;opacity:.9;animation:splashRing 1.35s cubic-bezier(.65,0,.25,1) .15s both}
-@keyframes splashRing{to{stroke-dashoffset:0}}
-.splash-shine{animation:splashShine 1.05s var(--ease) .72s both;will-change:transform}
-@keyframes splashShine{from{transform:translateX(0) skewX(-18deg)}to{transform:translateX(1120px) skewX(-18deg)}}
-@keyframes splashLogoIn{0%{opacity:0;transform:scale(.78) translateY(14px);filter:blur(18px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
-.splash-tag{margin:6px 0 0;font-size:13px;font-weight:800;letter-spacing:.42em;text-indent:.42em;color:rgba(255,255,255,.78);animation:splashTag .8s var(--ease) .85s both}
+.splash-out .splash-streaks{opacity:0;transition:opacity .35s ease}
+.splash-stage{position:relative;text-align:center;padding:0 24px;animation:splashStageIn 1.15s cubic-bezier(.16,1,.3,1) both;will-change:transform,opacity,filter}
+@keyframes splashStageIn{0%{opacity:0;transform:scale(.82) translateY(16px);filter:blur(16px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
+/* FLIP element: glides to login/header wordmark position on exit */
+.splash-logo{will-change:transform,opacity;transition:transform 1.15s cubic-bezier(.22,1,.36,1),opacity .55s ease .6s}
+.splash-out .splash-logo{transform:translate3d(var(--flip-x),var(--flip-y),0) scale(var(--flip-s));opacity:0}
+.splash-wordmark{font-size:clamp(62px,11vw,134px);color:#fff}
+.splash-wordmark .bx-word{background:linear-gradient(180deg,#fff 30%,#aeb8c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash-wordmark .bx-mark{filter:drop-shadow(0 18px 44px rgba(255,153,51,.5))}
+.splash-tag{margin:14px 0 0;font-size:13px;font-weight:800;letter-spacing:.42em;text-indent:.42em;color:rgba(255,255,255,.78);animation:splashTag .9s cubic-bezier(.22,1,.36,1) .8s both;transition:opacity .4s ease}
 @keyframes splashTag{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.splash-progress{position:absolute;left:50%;bottom:44px;width:min(240px,52vw);height:3px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;transform:translateX(-50%)}
-.splash-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff9933,#fff,#22c55e);transform-origin:left;animation:splashBar 1.75s cubic-bezier(.65,0,.25,1) both;will-change:transform}
+.splash-out .splash-tag{opacity:0}
+.splash-progress{position:absolute;left:50%;bottom:44px;width:min(240px,52vw);height:3px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;transform:translateX(-50%);transition:opacity .4s ease}
+.splash-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f97316,#ff9933,#fbbf24,#fde68a);transform-origin:left;animation:splashBar 1.7s cubic-bezier(.65,0,.25,1) both;will-change:transform}
 @keyframes splashBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-/* Exit: logo expands toward viewer, login page appears through it */
-.splash-out{animation:splashOut .62s cubic-bezier(.55,0,.85,.36) both;pointer-events:none}
-.splash-out .splash-logo{animation:splashLogoOut .62s cubic-bezier(.55,0,.85,.36) both}
-.splash-out .splash-glow{animation:splashGlowOut .62s ease-in both}
-.splash-out .splash-progress{opacity:0;transition:opacity .2s ease}
-@keyframes splashOut{to{opacity:0}}
-@keyframes splashLogoOut{to{opacity:0;transform:scale(3.4);filter:blur(10px)}}
-@keyframes splashGlowOut{to{opacity:0;transform:scale(2.2)}}
-html.splash-reveal .login-page,html.splash-reveal .home-wrap{animation:splashReveal .75s cubic-bezier(.16,1,.3,1) both}
-@keyframes splashReveal{from{opacity:.35;transform:scale(.972)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.splash{display:none!important}}
+.splash-out .splash-progress{opacity:0}
+@media(prefers-reduced-motion:reduce){.splash{display:none!important}html.splash-pending body>*:not(.splash){opacity:1!important;visibility:visible!important}}

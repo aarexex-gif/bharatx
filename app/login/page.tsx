@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase, supabaseConfigured, markSignedIn } from "@/lib/supabase";
+import { Wordmark } from "@/components/Logo";
 
 function GoogleMark() {
   return (
@@ -62,7 +63,7 @@ export default function Login() {
       <section className="login-brand">
         <div className="login-brand-inner">
           <p className="login-eyebrow"><span className="login-live-dot" /> India ka apna social platform</p>
-          <div className="login-wordmark" aria-label="BharatX">Bharat<span>X</span></div>
+          <div className="login-wordmark"><Wordmark target /></div>
           <p className="login-tagline">India ka apna X.<br />Premium features, <em>free for everyone.</em></p>
           <ul className="login-points">
             <li><CheckIcon /> Long posts, Articles &amp; BharatAI</li>
@@ -74,7 +75,7 @@ export default function Login() {
 
       <section className="login-panel">
         <div className="login-card">
-          <div className="login-logo-mobile">Bharat<span>X</span></div>
+          <div className="login-logo-mobile"><Wordmark target /></div>
           <h1 className="login-happening">Happening now</h1>
           <h2 className="login-join">Join today.</h2>
 
