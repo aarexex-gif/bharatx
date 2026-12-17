@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase, upsertOwnProfile } from "@/lib/supabase";
+import { supabase, upsertOwnProfile, markSignedIn } from "@/lib/supabase";
 
 // Supabase Auth OAuth return point. Google -> Supabase -> here with ?code=
 // (PKCE). Exchange the code for a session, ensure the profiles row exists
@@ -23,6 +23,7 @@ export default function AuthCallback() {
         }
         const { data } = await supabase.auth.getSession();
         if (!data.session) throw new Error("No session returned. Please try signing in again.");
+        markSignedIn();
         await upsertOwnProfile().catch(() => false);
         router.replace(dest);
       } catch (e) {

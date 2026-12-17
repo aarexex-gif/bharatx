@@ -1,7 +1,6 @@
 import "./globals.css";
-import Link from "next/link";
 import type { Metadata } from "next";
-import { TopBar, SideBar, BottomNav } from "@/components/Nav";
+import { TopBar, BottomNav, AppShell, SiteFooter } from "@/components/Nav";
 import { Inter } from "next/font/google";
 
 // X uses its proprietary TwitterChirp. Inter is the closest legal free
@@ -12,6 +11,7 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#000000" };
 const base = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatx.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(base),
@@ -30,14 +30,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
         <TopBar />
-        <div className="shell">
-          <SideBar />
-          <div className="content">{children}</div>
-        </div>
-        <footer>
-          <p><b>BharatX</b> — India ka apna X. Independent platform, not affiliated with X Corp. 18+ for creator payouts. Earning estimates are not guarantees.</p>
-          <p><Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/help">Help</Link></p>
-        </footer>
+        <AppShell>{children}</AppShell>
+        <SiteFooter />
         <BottomNav />
       </body>
     </html>

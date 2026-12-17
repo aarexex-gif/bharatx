@@ -3,21 +3,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeSelect } from "@/components/ThemePicker";
 import { useEffect, useState } from "react";
-import { supabase, toAuthUserInfo, upsertOwnProfile, type AuthUserInfo } from "@/lib/supabase";
+import { supabase, toAuthUserInfo, upsertOwnProfile, markSignedIn, clearSignedIn, type AuthUserInfo } from "@/lib/supabase";
 
 // Session-aware chrome: avatar/name/Sign out when signed in via Supabase
-// Auth (Google), Join Free otherwise. Demo mode (no Supabase env) = guest.
+// Auth (Google), Join Free otherwise. Chrome is hidden entirely on the
+// login / auth-callback screens — first impression is the login page only.
 function useAuthUser(): AuthUserInfo | null {
   const [user, setUser] = useState<AuthUserInfo | null>(null);
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
       setUser(toAuthUserInfo(data.session?.user ?? null));
-      if (data.session) upsertOwnProfile().catch(() => false);
+      if (data.session) { markSignedIn(); upsertOwnProfile().catch(() => false); }
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(toAuthUserInfo(session?.user ?? null));
-      if (session) upsertOwnProfile().catch(() => false);
+      if (session) { markSignedIn(); upsertOwnProfile().catch(() => false); }
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -26,7 +27,8 @@ function useAuthUser(): AuthUserInfo | null {
 
 async function signOut() {
   await supabase?.auth.signOut();
-  window.location.href = "/";
+  clearSignedIn();
+  window.location.href = "/login";
 }
 
 function Avatar({ user, size = 34 }: { user: AuthUserInfo; size?: number }) {
@@ -35,20 +37,41 @@ function Avatar({ user, size = 34 }: { user: AuthUserInfo; size?: number }) {
     : <span className="user-avatar user-initial" style={{ width: size, height: size }} aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>;
 }
 
-// One clean navigation system: top bar (logo + page title + Join),
-// left sidebar on desktop, bottom nav on mobile. No duplicate link lists.
+// Crisp inline SVG icons (stroke, 24 viewBox) — sharp at any DPI / 4K.
+const ICONS: Record<string, React.ReactNode> = {
+  home: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M9.5 21v-6h5v6" /></>,
+  explore: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></>,
+  news: <><rect x="3" y="4" width="15" height="16" rx="2" /><path d="M18 8h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2" /><path d="M7 8h7M7 12h7M7 16h5" /></>,
+  ai: <><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></>,
+  messages: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
+  bookmarks: <path d="M6 3h12v18l-6-4.5L6 21z" />,
+  communities: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5" /><circle cx="17.5" cy="9" r="2.8" /><path d="M17 15.2c2.4.3 4 1.9 4.6 4.3" /></>,
+  studio: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9.5 5 2.5-5 2.5z" /></>,
+  pricing: <><path d="M12 3v18" /><path d="M16.5 6.5c-.8-1-2.4-1.5-4.5-1.5-2.8 0-4.5 1.3-4.5 3.2 0 4.4 9.4 2.4 9.4 6.6 0 1.9-2 3.2-4.9 3.2-2.3 0-4-.8-4.9-2" /></>,
+  profile: <><circle cx="12" cy="8" r="4" /><path d="M4.5 21c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5" /></>,
+  settings: <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" /></>,
+};
+function Icon({ name }: { name: string }) {
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" width="23" height="23" fill="none"
+      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
+  );
+}
+
 const MAIN: [string, string, string][] = [
-  ["/", "Home", "🏠"],
-  ["/explore", "Explore", "🔍"],
-  ["/news", "News", "📰"],
-  ["/ai", "BharatAI", "🤖"],
-  ["/messages", "Messages", "✉️"],
-  ["/bookmarks", "Bookmarks", "🔖"],
-  ["/communities", "Communities", "👥"],
-  ["/studio", "Creator Studio", "🎬"],
-  ["/pricing", "Pricing", "💰"],
-  ["/profile", "Profile", "👤"],
-  ["/settings", "Settings", "⚙️"],
+  ["/", "Home", "home"],
+  ["/explore", "Explore", "explore"],
+  ["/news", "News", "news"],
+  ["/ai", "BharatAI", "ai"],
+  ["/messages", "Messages", "messages"],
+  ["/bookmarks", "Bookmarks", "bookmarks"],
+  ["/communities", "Communities", "communities"],
+  ["/studio", "Creator Studio", "studio"],
+  ["/pricing", "Pricing", "pricing"],
+  ["/profile", "Profile", "profile"],
+  ["/settings", "Settings", "settings"],
 ];
 const MORE: [string, string][] = [
   ["/articles", "Articles"],
@@ -62,19 +85,21 @@ const MORE: [string, string][] = [
 const TITLES: Record<string, string> = Object.fromEntries(
   [...MAIN, ...MORE.map(([h, l]) => [h, l, ""] as [string, string, string])].map(([h, l]) => [h, l])
 );
+const isAuthScreen = (path: string) => path === "/login" || path.startsWith("/auth/");
 
 export function TopBar() {
   const user = useAuthUser();
   const path = usePathname() || "/";
+  if (isAuthScreen(path)) return null;
   const title = TITLES[path] || "BharatX";
   return (
     <header className="topbar">
-      <Link className="logo" href="/">Bharat<span>X</span> <span className="flag">🇮🇳</span></Link>
+      <Link className="logo" href="/">Bharat<span>X</span></Link>
       <div className="crumb" aria-label="breadcrumb">
         <Link href="/">Home</Link>
         {path !== "/" && <><span className="sep">/</span><span className="crumb-now">{title}</span></>}
       </div>
-      <span className="top-actions"><ThemeSelect/>{user ? (
+      <span className="top-actions"><ThemeSelect />{user ? (
         <span className="user-chip">
           <Link href="/profile" className="user-chip-main" aria-label={"Profile of " + user.name}>
             <Avatar user={user} /><span className="user-name">{user.name}</span>
@@ -89,13 +114,14 @@ export function TopBar() {
 export function SideBar() {
   const user = useAuthUser();
   const path = usePathname() || "/";
+  if (isAuthScreen(path)) return null;
   const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
   return (
     <aside className="sidebar">
       <nav aria-label="Main">
         {MAIN.map(([h, l, icon]) => (
           <Link key={h} href={h} className={"side-link" + (active(h) ? " active" : "")} aria-current={active(h) ? "page" : undefined}>
-            <span className="side-icon">{icon}</span><span className="side-label">{l}</span>
+            <Icon name={icon} /><span className="side-label">{l}</span>
           </Link>
         ))}
       </nav>
@@ -120,14 +146,39 @@ export function SideBar() {
 
 export function BottomNav() {
   const path = usePathname() || "/";
+  if (isAuthScreen(path)) return null;
   const items = MAIN.filter(([h]) => ["/", "/explore", "/ai", "/messages", "/profile"].includes(h));
   return (
     <nav className="bottomnav" aria-label="Mobile">
       {items.map(([h, l, icon]) => (
         <Link key={h} href={h} className={path === h ? "active" : ""} aria-label={l}>
-          <span>{icon}</span><small>{l}</small>
+          <Icon name={icon} /><small>{l}</small>
         </Link>
       ))}
     </nav>
+  );
+}
+
+/** Layout shell: auth screens render bare (login page only, no chrome);
+ *  app screens get sidebar + smooth page-enter transition per route. */
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const path = usePathname() || "/";
+  if (isAuthScreen(path)) return <div className="auth-shell">{children}</div>;
+  return (
+    <div className="shell">
+      <SideBar />
+      <div className="content page-enter" key={path}>{children}</div>
+    </div>
+  );
+}
+
+export function SiteFooter() {
+  const path = usePathname() || "/";
+  if (isAuthScreen(path)) return null;
+  return (
+    <footer>
+      <p><b>BharatX</b> — India ka apna X. Independent platform, not affiliated with X Corp. 18+ for creator payouts. Earning estimates are not guarantees.</p>
+      <p><Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/help">Help</Link></p>
+    </footer>
   );
 }

@@ -20,6 +20,19 @@ export const supabase: SupabaseClient | null = supabaseConfigured
     })
   : null;
 
+// Session-hint cookie so middleware can redirect guests from "/" to
+// /login server-side (the real Supabase session lives in localStorage).
+// It carries no token — just "this browser signed in recently".
+export function markSignedIn() {
+  try {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `bharatx_session_hint=1; Path=/; Max-Age=${30 * 24 * 3600}; SameSite=Lax${secure}`;
+  } catch {}
+}
+export function clearSignedIn() {
+  try { document.cookie = "bharatx_session_hint=; Path=/; Max-Age=0; SameSite=Lax"; } catch {}
+}
+
 export type DbPost = {
   id: string;
   body: string;

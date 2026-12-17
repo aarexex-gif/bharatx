@@ -50,7 +50,7 @@ npm run build
 Landing, timeline (localStorage), live trending/news RSS APIs, pricing + earning calculator, BharatAI API (Gemini server-side, demo fallback), Google login UI placeholder, security headers.
 
 ## Full product routes
-`/` timeline · `/explore` trending live · `/news` · `/articles` · `/profile` @wtfaarex 674/717 ·
+`/` timeline (login-first: guests redirect to `/login`) · `/explore` trending live · `/news` · `/articles` · `/profile` @wtfaarex 674/717 ·
 `/bookmarks` folders · `/lists` · `/communities` · `/spaces` · `/calls` · `/studio` ·
 `/analytics` charts+CSV · `/pricing` earning calculator + Razorpay order API · `/ai` BharatAI ·
 `/messages` E2EE UI · `/notifications` · `/settings` privacy/security centre · `/help` `/terms` `/privacy` ·
