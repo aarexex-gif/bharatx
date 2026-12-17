@@ -1,0 +1,3 @@
+export const metadata={title:"Terms of Service"};
+export default function Terms(){return(<main className="wrap"><h1>Terms of Service</h1>
+<div className="card"><p className="muted">BharatX is an independent platform, not affiliated with X Corp. You own your content; you grant BharatX a licence to display it. No spam, bots, impersonation, illegal content, or fake engagement. Creator payouts require original content, valid views, 1M views/30 days + 500 followers; rates are estimates and may change; fraud = payout withheld. Subscriptions via Razorpay; refunds per policy at launch. 18+ for payouts. Indian law applies. Final legal terms to be reviewed before public launch.</p></div></main>);}
