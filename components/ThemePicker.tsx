@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 
 export const THEMES = [
+  { id: "clean-light", name: "Clean Light", bg: "#ffffff", accent: "#f97316" },
   { id: "bharat-black", name: "Bharat Black", bg: "#000000", accent: "#ff9933" },
-  { id: "clean-light", name: "Clean Light", bg: "#ffffff", accent: "#e8590c" },
   { id: "dim-blue", name: "Dim Blue", bg: "#15202b", accent: "#1d9bf0" },
   { id: "saffron", name: "Saffron", bg: "#1a1207", accent: "#ff9933" },
   { id: "emerald", name: "Emerald", bg: "#071a12", accent: "#10b981" },
@@ -14,16 +14,16 @@ export const THEMES = [
 
 export function applyTheme(id: string) {
   document.documentElement.dataset.theme = id;
-  try { localStorage.setItem("bharatx-theme", id); } catch {}
+  try { localStorage.setItem("bharatx-theme-v2", id); } catch {}
 }
 
 /** Compact picker for the header — custom popover, no native select. */
 export function ThemeSelect() {
-  const [theme, setTheme] = useState("bharat-black");
+  const [theme, setTheme] = useState("clean-light");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const saved = (() => { try { return localStorage.getItem("bharatx-theme"); } catch { return null; } })();
+    const saved = (() => { try { return localStorage.getItem("bharatx-theme-v2"); } catch { return null; } })();
     if (saved && THEMES.some((t) => t.id === saved)) { setTheme(saved); applyTheme(saved); }
   }, []);
   useEffect(() => {
@@ -64,9 +64,9 @@ export function ThemeSelect() {
 
 /** Full picker for Settings. */
 export default function ThemePicker() {
-  const [theme, setTheme] = useState("bharat-black");
+  const [theme, setTheme] = useState("clean-light");
   useEffect(() => {
-    const saved = (() => { try { return localStorage.getItem("bharatx-theme"); } catch { return null; } })();
+    const saved = (() => { try { return localStorage.getItem("bharatx-theme-v2"); } catch { return null; } })();
     if (saved) setTheme(saved);
   }, []);
   return (

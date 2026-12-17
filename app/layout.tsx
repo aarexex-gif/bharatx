@@ -13,7 +13,7 @@ const inter = Inter({
   display: "swap",
   preload: true,
 });
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#000000" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
 const base = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatx.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(base),
@@ -26,12 +26,12 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" },
 };
 // Apply saved theme before first paint (no flash).
-const themeInit = `try{var t=localStorage.getItem('bharatx-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}`;
+const themeInit = `try{var t=localStorage.getItem('bharatx-theme-v2');if(t)document.documentElement.dataset.theme=t;}catch(e){}`;
 // Splash once per session: hide before first paint if already seen / reduced motion.
 const splashInit = `try{if(sessionStorage.getItem('bharatx-splash-seen')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('splash-skip');else document.documentElement.classList.add('splash-pending','splash-lock');}catch(e){document.documentElement.classList.add('splash-pending');}`;
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="bharat-black" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" data-theme="clean-light" className={inter.variable} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeInit + splashInit }} />
         <noscript><style>{`.splash{display:none!important}html.splash-pending body>*{opacity:1!important;visibility:visible!important}`}</style></noscript>

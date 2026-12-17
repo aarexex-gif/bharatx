@@ -4,7 +4,7 @@ type Topic = { rank: number; topic: string; mentions: number; sources: string[] 
 type Headline = { title: string; link: string; source: string; publishedAt: string };
 const CATS = ["india", "world", "business", "tech", "cricket", "entertainment"];
 
-export default function Trending() {
+export default function Trending({ variant = "full" }: { variant?: "full" | "rail" }) {
   const [cat, setCat] = useState("india");
   const [topics, setTopics] = useState<Topic[]>([]);
   const [news, setNews] = useState<Headline[]>([]);
@@ -24,9 +24,10 @@ export default function Trending() {
   }
   useEffect(() => { load(cat); const t = setInterval(() => load(cat), 300000); return () => clearInterval(t); }, [cat]);
 
+  const rail = variant === "rail";
   return (
-    <aside className="card trending-card" id="trending">
-      <h2><span className="live-dot" aria-hidden="true" />Trending Live</h2>
+    <aside className={(rail ? "rail-card" : "card") + " trending-card"} id="trending">
+      <h2><span className="live-dot" aria-hidden="true" />Trending live</h2>
       <div className="chip-row" role="tablist" aria-label="Trending category">
         {CATS.map((c) => (
           <button key={c} role="tab" aria-selected={cat === c}
@@ -51,22 +52,24 @@ export default function Trending() {
         </div>
       ) : (
         <div className="trend-list" key={cat}>
-          {topics.slice(0, 10).map((t) => (
+          {topics.slice(0, rail ? 5 : 10).map((t) => (
             <div className="trend-item" key={t.rank}>
-              <span className="muted">#{t.rank} Trending</span>
-              <b>{t.topic}</b>
-              <span className="muted">{t.mentions} headline mentions · {t.sources.join(", ")}</span>
+              <span className="trend-rank" aria-hidden="true">{t.rank}.</span>
+              <span className="trend-body">
+                <b>{t.topic}</b>
+                <span className="muted">{t.mentions} mentions · {t.sources.length} sources</span>
+              </span>
             </div>
           ))}
         </div>
       )}
-      <h3>Top Headlines</h3>
+      {rail ? <a className="trend-showall" href="/explore">Show all trending</a> : <><h3>Top Headlines</h3>
       {news.slice(0, 8).map((h, i) => (
         <p className="headline" key={i}>
           <a href={h.link} target="_blank" rel="noreferrer">{h.title}</a>
           <br /><span className="muted">{h.source}</span>
         </p>
-      ))}
+      ))}</>}
     </aside>
   );
 }

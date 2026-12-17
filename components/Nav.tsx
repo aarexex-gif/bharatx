@@ -50,6 +50,9 @@ const ICONS: Record<string, React.ReactNode> = {
   studio: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9.5 5 2.5-5 2.5z" /></>,
   pricing: <><path d="M12 3v18" /><path d="M16.5 6.5c-.8-1-2.4-1.5-4.5-1.5-2.8 0-4.5 1.3-4.5 3.2 0 4.4 9.4 2.4 9.4 6.6 0 1.9-2 3.2-4.9 3.2-2.3 0-4-.8-4.9-2" /></>,
   profile: <><circle cx="12" cy="8" r="4" /><path d="M4.5 21c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5" /></>,
+  trending: <><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></>,
+  bell: <><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9" /><path d="M10 20a2.2 2.2 0 0 0 4 0" /></>,
+  more: <><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></>,
   settings: <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" /></>,
 };
 function Icon({ name }: { name: string }) {
@@ -64,23 +67,24 @@ function Icon({ name }: { name: string }) {
 const MAIN: [string, string, string][] = [
   ["/", "Home", "home"],
   ["/explore", "Explore", "explore"],
-  ["/news", "News", "news"],
-  ["/ai", "BharatAI", "ai"],
+  ["/explore#trending", "Trending Live", "trending"],
+  ["/news", "Live News 24/7", "news"],
+  ["/notifications", "Notifications", "bell"],
   ["/messages", "Messages", "messages"],
-  ["/bookmarks", "Bookmarks", "bookmarks"],
-  ["/communities", "Communities", "communities"],
-  ["/studio", "Creator Studio", "studio"],
-  ["/pricing", "Pricing", "pricing"],
+  ["/pricing", "Pricing & Earning", "pricing"],
   ["/profile", "Profile", "profile"],
-  ["/settings", "Settings", "settings"],
 ];
 const MORE: [string, string][] = [
+  ["/ai", "BharatAI"],
+  ["/bookmarks", "Bookmarks"],
+  ["/communities", "Communities"],
+  ["/studio", "Creator Studio"],
   ["/articles", "Articles"],
   ["/spaces", "Spaces"],
-  ["/notifications", "Notifications"],
   ["/analytics", "Analytics"],
   ["/lists", "Lists"],
   ["/calls", "Calls"],
+  ["/settings", "Settings"],
   ["/help", "Help"],
 ];
 const TITLES: Record<string, string> = Object.fromEntries(
@@ -115,32 +119,49 @@ export function TopBar() {
 export function SideBar() {
   const user = useAuthUser();
   const path = usePathname() || "/";
+  const [moreOpen, setMoreOpen] = useState(false);
   if (isAuthScreen(path)) return null;
-  const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
+  const active = (h: string) => {
+    const base = h.split("#")[0];
+    return base === "/" ? path === "/" : path.startsWith(base) && !h.includes("#");
+  };
+  const handle = user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex";
   return (
     <aside className="sidebar">
-      <nav aria-label="Main">
+      <Link className="side-logo" href="/" aria-label="BharatX home">
+        <Wordmark target />
+        <span className="side-tagline">Premium features, free for Bharat.</span>
+      </Link>
+      <nav aria-label="Main" className="side-nav">
         {MAIN.map(([h, l, icon]) => (
-          <Link key={h} href={h} className={"side-link" + (active(h) ? " active" : "")} aria-current={active(h) ? "page" : undefined}>
+          <Link key={h + l} href={h} className={"side-link" + (active(h) ? " active" : "")} aria-current={active(h) ? "page" : undefined}>
             <Icon name={icon} /><span className="side-label">{l}</span>
           </Link>
         ))}
+        <button className="side-link side-more-btn" aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)}>
+          <Icon name="more" /><span className="side-label">More</span>
+        </button>
+        {moreOpen && (
+          <div className="side-more">
+            {MORE.map(([h, l]) => (
+              <Link key={h} href={h} className={"side-link small" + (active(h) ? " active" : "")}>{l}</Link>
+            ))}
+          </div>
+        )}
       </nav>
-      {user ? (
-        <div className="side-user">
-          <Link href="/profile" className="user-chip-main">
-            <Avatar user={user} size={40} />
-            <span className="side-user-meta"><b>{user.name}</b>{user.email && <small>{user.email}</small>}</span>
-          </Link>
-          <button className="btn2 btn-sm" onClick={signOut}>Sign out</button>
-        </div>
-      ) : <Link href="/login" className="btn side-join">Join Free</Link>}
-      <p className="side-head">More</p>
-      <nav aria-label="More">
-        {MORE.map(([h, l]) => (
-          <Link key={h} href={h} className={"side-link small" + (active(h) ? " active" : "")}>{l}</Link>
-        ))}
-      </nav>
+      <Link href="/#composer" className="btn side-post">Post</Link>
+      <div className="side-bottom">
+        <ThemeSelect />
+        {user ? (
+          <div className="side-profile">
+            <Link href="/profile" className="side-profile-main">
+              <Avatar user={user} size={40} />
+              <span className="side-user-meta"><b>{user.name}</b><small>{handle}</small></span>
+            </Link>
+            <button className="side-signout" onClick={signOut} aria-label="Sign out" title="Sign out">···</button>
+          </div>
+        ) : <Link href="/login" className="btn side-join">Join Free</Link>}
+      </div>
     </aside>
   );
 }
@@ -148,7 +169,7 @@ export function SideBar() {
 export function BottomNav() {
   const path = usePathname() || "/";
   if (isAuthScreen(path)) return null;
-  const items = MAIN.filter(([h]) => ["/", "/explore", "/ai", "/messages", "/profile"].includes(h));
+  const items = MAIN.filter(([h]) => ["/", "/explore", "/notifications", "/messages", "/profile"].includes(h));
   return (
     <nav className="bottomnav" aria-label="Mobile">
       {items.map(([h, l, icon]) => (
@@ -175,7 +196,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 export function SiteFooter() {
   const path = usePathname() || "/";
-  if (isAuthScreen(path)) return null;
+  if (isAuthScreen(path) || path === "/") return null;
   return (
     <footer>
       <p><b>BharatX</b> — India ka apna X. Independent platform, not affiliated with X Corp. 18+ for creator payouts. Earning estimates are not guarantees.</p>
