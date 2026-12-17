@@ -9,7 +9,7 @@ const seed:Post[]=[
 {id:"4",name:"Money Samjho",handle:"@moneysamjho",text:"Demo: ₹500/day leak = ₹15,000/month. See every rupee. Stop leaks. Build buffer.",likes:589,demo:true,createdAt:"6h"}];
 export default function Timeline(){
  const [posts,setPosts]=useState<Post[]>(seed);const [text,setText]=useState("");
- useEffect(()=>{try{const saved=localStorage.getItem("bharatx-posts");if(saved)setPosts(JSON.parse(saved));}catch{}
+ useEffect(()=>{try{const saved=localStorage.getItem("bharatx-posts");if(saved)setPosts(JSON.parse(saved).map((p:Post)=>({...p,text:p.text.replace(" — Premium sabke liye FREE.",".")})));}catch{}
   // Real DB timeline when Supabase env is configured; demo seed otherwise.
   fetchDbPosts().then(rows=>{if(rows&&rows.length)setPosts(rows.map(r=>({id:r.id,name:r.profiles?.name||"BharatX user",handle:r.profiles?.handle||"@user",text:r.body,likes:r.likes||0,createdAt:new Date(r.created_at).toLocaleDateString("en-IN")}))) }).catch(()=>{});},[]);
  useEffect(()=>{try{localStorage.setItem("bharatx-posts",JSON.stringify(posts));}catch{}},[posts]);
