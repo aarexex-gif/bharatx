@@ -1516,80 +1516,18 @@ html[data-theme="jatayu"]{scrollbar-color:#2c2c5c #050510}
 @media(max-width:1024px){.bx-jatayu.bx-mark-side{width:62px;height:62px}}
 @media(prefers-reduced-motion:reduce){.bx-jatayu img{animation:none!important}}
 
-/* ===== BharatX entry — code animation, transparent Jatayu layers =====
-   No video, no box/tile/border. Bird, lightning and X are clipped
-   layers of the transparent logo over the Jatayu Luxury theme.
-   Assemble -> charge -> separate -> bird flies forward -> app. */
-body.entry-active{overflow:hidden}
+/* ===== BharatX entry — one simple transition =====
+   Single transparent logo, gentle fade + scale, then into the app.
+   No layers, no box, no Skip. Total 1.2s. */
 .bx-entry{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
-  background:radial-gradient(90% 70% at 50% 44%,#1a0f38 0%,#0a0618 48%,#050510 78%,#030309 100%);
-  opacity:1;transition:opacity .56s cubic-bezier(.4,0,.2,1);cursor:pointer;overflow:hidden}
-.bx-entry-out{opacity:0;pointer-events:none}
-.bx-entry-aura{position:absolute;width:min(88vmin,640px);height:min(88vmin,640px);border-radius:50%;
-  background:radial-gradient(circle,rgba(245,185,66,.28) 0%,rgba(255,122,0,.12) 38%,rgba(34,211,238,.08) 58%,transparent 72%);
-  filter:blur(6px);animation:bxAura 2.75s cubic-bezier(.22,1,.36,1) both}
-@keyframes bxAura{0%{opacity:0;transform:scale(.55)}28%{opacity:1;transform:scale(1)}
-  62%{opacity:1;transform:scale(1.18)}100%{opacity:0;transform:scale(2.1)}}
-.bx-entry-ring{position:absolute;border-radius:50%;pointer-events:none;
-  border:1px solid rgba(245,185,66,.32);animation:bxRing 2.75s cubic-bezier(.22,1,.36,1) both}
-.bx-entry-ring-1{width:min(62vmin,460px);height:min(62vmin,460px)}
-.bx-entry-ring-2{width:min(82vmin,600px);height:min(82vmin,600px);
-  border-color:rgba(34,211,238,.24);animation-delay:.18s}
-@keyframes bxRing{0%,12%{opacity:0;transform:scale(.62) rotate(-8deg)}
-  38%{opacity:1}100%{opacity:0;transform:scale(1.42) rotate(10deg)}}
-.bx-entry-particle{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
-  background:radial-gradient(circle,#ffe2a0,rgba(255,140,0,0) 70%);
-  animation:bxParticle 2.4s ease-out both}
-@keyframes bxParticle{0%{opacity:0;transform:translate3d(0,18px,0) scale(.6)}
-  30%{opacity:.95}100%{opacity:0;transform:translate3d(var(--drift,0px),-120px,0) scale(1.7)}}
-.bx-entry-stage{position:relative;width:min(78vmin,520px);height:min(78vmin,520px);
-  perspective:900px;transform-style:preserve-3d}
-.bx-entry-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
-  background:transparent;border:0;box-shadow:none;pointer-events:none;will-change:transform,opacity,filter}
-/* X + constellation (right/bottom structure) — settles, then recedes */
-.bx-entry-x{clip-path:polygon(38% 4%,100% 0,100% 100%,30% 100%,44% 62%,52% 46%);
-  animation:bxEntryX 2.75s cubic-bezier(.22,1,.36,1) both}
-@keyframes bxEntryX{
-  0%{opacity:0;transform:translate3d(4%,3%,-160px) scale(.72);filter:brightness(.7)}
-  26%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:brightness(1.08)}
-  52%{opacity:1;transform:translate3d(0,0,-30px) scale(1.02);filter:brightness(1.25)}
-  78%{opacity:.55;transform:translate3d(2%,2%,-220px) scale(.9);filter:brightness(.9) blur(1px)}
-  100%{opacity:0;transform:translate3d(3%,3%,-340px) scale(.82);filter:blur(3px)}}
-/* Lightning diagonal — charges, then streaks past fastest */
-.bx-entry-bolt{clip-path:polygon(16% 92%,58% 38%,88% 8%,96% 16%,60% 56%,28% 98%);
-  animation:bxEntryBolt 2.75s cubic-bezier(.22,1,.36,1) both}
-@keyframes bxEntryBolt{
-  0%{opacity:0;transform:translate3d(-3%,3%,-120px) scale(.78);filter:brightness(.8)}
-  28%{opacity:1;transform:translate3d(0,0,10px) scale(1);filter:brightness(1.35)}
-  54%{opacity:1;transform:translate3d(1%,-1%,70px) scale(1.1);filter:brightness(1.8)}
-  80%{opacity:1;transform:translate3d(7%,-7%,300px) scale(1.9);filter:brightness(2.2)}
-  100%{opacity:0;transform:translate3d(13%,-13%,520px) scale(2.9);filter:brightness(2.6)}}
-/* Bird (wing + head + tail) — separates and flies forward through */
-.bx-entry-bird{clip-path:polygon(0 0,58% 0,60% 34%,56% 52%,40% 78%,18% 100%,0 100%);
-  transform-origin:34% 42%;
-  filter:drop-shadow(0 0 18px rgba(255,140,0,.55)) drop-shadow(0 0 42px rgba(34,211,238,.28));
-  animation:bxEntryBird 2.75s cubic-bezier(.3,.7,.3,1) both}
-@keyframes bxEntryBird{
-  0%{opacity:0;transform:translate3d(-5%,4%,-180px) scale(.7) rotate(-3deg)}
-  26%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}
-  46%{transform:translate3d(-1%,-1.5%,60px) scale(1.07) rotate(-1.6deg)}
-  58%{transform:translate3d(0,-3%,150px) scale(1.24) rotate(1.2deg)}
-  72%{opacity:1;transform:translate3d(2%,-6%,300px) scale(1.72) rotate(2.4deg)}
-  88%{opacity:1;transform:translate3d(4%,-10%,480px) scale(2.55) rotate(3.4deg);filter:brightness(1.45) drop-shadow(0 0 34px rgba(255,150,20,.8))}
-  100%{opacity:0;transform:translate3d(6%,-14%,680px) scale(3.6) rotate(4deg);filter:brightness(2)}}
-.bx-entry-flash{position:absolute;inset:-20%;border-radius:50%;pointer-events:none;opacity:0;
-  background:radial-gradient(circle,rgba(255,236,190,.95) 0%,rgba(245,185,66,.35) 34%,transparent 66%);
-  animation:bxFlash 2.75s ease-out both}
-@keyframes bxFlash{0%,74%{opacity:0;transform:scale(.5)}90%{opacity:.9}100%{opacity:0;transform:scale(1.7)}}
-.bx-entry-word{position:absolute;left:0;right:0;bottom:max(11vh,72px);text-align:center;
-  font-size:clamp(15px,2.6vmin,21px);font-weight:800;letter-spacing:.62em;text-indent:.62em;
-  background:linear-gradient(90deg,#f5b942,#ffe9b8 55%,#22d3ee);-webkit-background-clip:text;
-  background-clip:text;color:transparent;animation:bxWord 2.75s cubic-bezier(.22,1,.36,1) both}
-@keyframes bxWord{0%,22%{opacity:0;transform:translateY(14px)}42%,72%{opacity:1;transform:translateY(0)}
-  100%{opacity:0;transform:translateY(-10px)}}
-.bx-entry-skip{position:absolute;bottom:24px;right:24px;padding:8px 18px;border-radius:999px;
-  background:rgba(255,255,255,.08);color:rgba(255,255,255,.82);
-  border:1px solid rgba(245,185,66,.35);font-size:13px;font-weight:600;cursor:pointer;
-  backdrop-filter:blur(8px);transition:background .2s ease,color .2s ease}
-.bx-entry-skip:hover{background:rgba(245,185,66,.18);color:#fff}
-@media(prefers-reduced-motion:reduce){.bx-entry *{animation:none!important}}
+  background:#050510;pointer-events:none;
+  animation:bxEntryFade 1.2s cubic-bezier(.4,0,.2,1) both}
+.bx-entry-logo{width:min(62vmin,420px);height:auto;background:transparent;border:0;
+  box-shadow:none;pointer-events:none;will-change:transform,opacity;
+  filter:drop-shadow(0 0 28px rgba(255,140,0,.35));
+  animation:bxEntryLogo 1.2s cubic-bezier(.22,1,.36,1) both}
+@keyframes bxEntryLogo{0%{opacity:0;transform:scale(.92)}
+  45%{opacity:1;transform:scale(1)}
+  100%{opacity:1;transform:scale(1.04)}}
+@keyframes bxEntryFade{0%,70%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.bx-entry{display:none}}
