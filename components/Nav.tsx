@@ -54,10 +54,11 @@ export function SideBar() {
       <nav aria-label="Main">
         {MAIN.map(([h, l, icon]) => (
           <Link key={h} href={h} className={"side-link" + (active(h) ? " active" : "")} aria-current={active(h) ? "page" : undefined}>
-            <span className="side-icon">{icon}</span>{l}
+            <span className="side-icon">{icon}</span><span className="side-label">{l}</span>
           </Link>
         ))}
       </nav>
+      <Link href="/login" className="btn side-join">Join Free</Link>
       <p className="side-head">More</p>
       <nav aria-label="More">
         {MORE.map(([h, l]) => (

@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import {fetchDbPosts,insertDbPost,supabaseConfigured} from "@/lib/supabase";
 type Post={id:string;name:string;handle:string;text:string;likes:number;liked?:boolean;bookmarked?:boolean;demo?:boolean;createdAt:string};
 const seed:Post[]=[
-{id:"1",name:"Aarex",handle:"@wtfaarex",text:"Welcome to BharatX 🇮🇳 India ka apna X — Premium sabke liye FREE. Long posts, Articles, analytics, BharatAI. Creators earn from 1M views.",likes:717,demo:false,createdAt:"Pinned"},
+{id:"1",name:"Aarex",handle:"@wtfaarex",text:"Welcome to BharatX 🇮🇳 India ka apna X. Long posts, Articles, analytics and BharatAI — creators earn from 1M views.",likes:717,demo:false,createdAt:"Pinned"},
 {id:"2",name:"Priya Sharma",handle:"@priyabuilds",text:"Demo: Bengaluru startup scene is on fire. Building in public, day 1. #StartupIndia",likes:342,demo:true,createdAt:"2h"},
 {id:"3",name:"Cricket Bharat",handle:"@cricketbharat",text:"Demo: Match day energy! Kaun jeetega aaj? Polls, Spaces aur live trending — sab free.",likes:1204,demo:true,createdAt:"4h"},
 {id:"4",name:"Money Samjho",handle:"@moneysamjho",text:"Demo: ₹500/day leak = ₹15,000/month. See every rupee. Stop leaks. Build buffer.",likes:589,demo:true,createdAt:"6h"}];
@@ -18,7 +18,7 @@ export default function Timeline(){
   const dbId=supabaseConfigured?await insertDbPost(body).catch(()=>null):null;
   setPosts([{id:dbId||Date.now().toString(),name:"Aarex",handle:"@wtfaarex",text:body,likes:0,createdAt:"now"},...posts]);setText("");}
  function act(id:string,kind:"like"|"bookmark"){setPosts(posts.map(p=>p.id!==id?p:kind==="like"?{...p,liked:!p.liked,likes:p.likes+(p.liked?-1:1)}:{...p,bookmarked:!p.bookmarked}));}
- return(<section className="card"><h2>Home Timeline</h2>
+ return(<section className="card timeline-card">
  <textarea rows={4} maxLength={25000} placeholder="What is happening in Bharat? Long posts free (25,000 chars)…" value={text} onChange={e=>setText(e.target.value)}/>
  <div style={{display:"flex",justifyContent:"space-between",marginTop:8}}><span className="muted">{text.length}/25000</span><button className="btn" onClick={publish}>Post</button></div>
  {posts.map(p=>(<article className="post" key={p.id}><b>{p.name}</b> <span className="badge">✓</span> <span className="muted">{p.handle} · {p.createdAt}{p.demo?" · DEMO":""}</span>
