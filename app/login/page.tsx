@@ -21,6 +21,8 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("error"))
+      setMsg("Sign-in didn't complete. Please tap Continue with Google and try again.");
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) { markSignedIn(); router.replace("/"); }
@@ -37,7 +39,7 @@ export default function Login() {
       provider: "google",
       options: { redirectTo: window.location.origin + "/auth/callback" },
     });
-    if (error) { setBusy(false); setMsg(error.message); }
+    if (error) { setBusy(false); setMsg("Sign-in didn't complete. Please try again."); }
   }
 
   return (

@@ -1,4 +1,5 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Browser-safe Supabase client. Only the public URL + anon key are used here;
 // RLS policies (supabase/rls-policies.sql) decide what anon/authenticated
@@ -9,15 +10,11 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 export const supabaseConfigured = Boolean(url && anonKey);
 
+// @supabase/ssr browser client: session + PKCE code verifier live in
+// cookies (not localStorage), so the server /auth/callback route handler
+// can exchange the OAuth code. This fixes "PKCE code verifier not found".
 export const supabase: SupabaseClient | null = supabaseConfigured
-  ? createClient(url as string, anonKey as string, {
-      auth: {
-        flowType: "pkce",
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-      },
-    })
+  ? (createBrowserClient(url as string, anonKey as string) as unknown as SupabaseClient)
   : null;
 
 // Session-hint cookie so middleware can redirect guests from "/" to
