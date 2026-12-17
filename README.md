@@ -21,7 +21,8 @@ BharatX is an India-first microblogging platform where every Premium-style featu
 ## Creator earning
 - Eligible from **1M views / 30 days** + 500 followers
 - ₹4,000 per 1M views (Free), ₹6,000 (Premium), ₹8,000 (Premium+)
-- Funded by 50% of subscription + ad revenue pool
+- Fair user math: at 1M views, Free ₹4,000 gross − ₹0 = ₹4,000 net; Premium ₹6,000 − ₹199 = ₹5,801 net; Premium+ ₹8,000 − ₹599 = ₹7,401 net (before payment fees/taxes at payout)
+- Eligibility 1M views/30 days + 500 followers; below 1M view-earning is ₹0
 - UPI tips, creator subscriptions, paid Spaces, brand deals
 - Payout from ₹500 via UPI/bank. Estimates, not guarantees.
 

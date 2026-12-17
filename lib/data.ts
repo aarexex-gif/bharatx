@@ -20,6 +20,6 @@ export const notifications=[
 {icon:"❤️",text:"Priya Sharma liked your pinned post",time:"12m"},
 {icon:"👥",text:"128 new followers this week",time:"1h"},
 {icon:"🔴",text:"Cricket Bharat is live in a Space",time:"2h"},
-{icon:"💰",text:"Creator pool update: payout estimate refreshed",time:"5h"},
+{icon:"💰",text:"Your earning update: payout estimate refreshed",time:"5h"},
 {icon:"📰",text:"Trending in India: check Explore for live topics",time:"8h"}];
 export const analytics={views:[420,610,540,890,760,1120,980],likes:[38,52,47,81,69,104,92],labels:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],totalViews:"5.32M",engagement:"6.8%",newFollowers:"+1,248",estEarning:"₹31,920"};

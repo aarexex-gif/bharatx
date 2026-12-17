@@ -108,7 +108,7 @@ export function StudioWidget(){
   <section className="card" style={{marginTop:12}}><h3>Drafts & scheduled posts</h3>
   <textarea rows={3} placeholder="Draft post…" value={draft} onChange={e=>setDraft(e.target.value)}/>
   <p><button className="btn" onClick={()=>{localStorage.setItem("bharatx-draft",draft);alert("Draft saved");}}>Save Draft</button>{" "}<button className="btn2">Schedule</button></p>
-  <p className="muted">Revenue: ads pool 50% · subscriptions · UPI tips · paid Spaces · brand deals. Payout from ₹500 UPI/bank.</p></section></div>);
+  <p className="muted">Your earning only: views, subscribers, UPI tips, paid Spaces and brand deals. Payout from ₹500 UPI/bank; fees/taxes shown in your payout statement.</p></section></div>);
 }
 export function CheckoutBtn({plan}:{plan:string}){
   const [msg,setMsg]=useState("");
