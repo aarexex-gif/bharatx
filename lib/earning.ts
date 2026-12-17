@@ -1,9 +1,18 @@
 export type EarningPlanId = "free" | "premium" | "premium_plus";
 
+export const GST_RATE = 0.18;
+export const gstFor = (base: number) => Math.round(base * GST_RATE * 100) / 100;
+export const totalWithGst = (base: number) => Math.round((base + gstFor(base)) * 100) / 100;
+export const inrExact = (n: number) =>
+  "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 export type EarningPlan = {
   id: EarningPlanId;
   name: string;
+  /** Monthly base price before GST. GST (18%) is added on top at checkout. */
   spend: number;
+  /** Yearly base price before GST (0 for Free). */
+  yearlySpend: number;
   rate: number;
   badge: string;
   tagline: string;
@@ -25,6 +34,7 @@ export const EARNING_PLANS: EarningPlan[] = [
     id: "free",
     name: "Free",
     spend: 0,
+    yearlySpend: 0,
     rate: 2000,
     badge: "Start free",
     tagline: "Build your audience first. Earning unlocks when your page reaches real scale.",
@@ -45,6 +55,7 @@ export const EARNING_PLANS: EarningPlan[] = [
     id: "premium",
     name: "Bharat Premium",
     spend: 299,
+    yearlySpend: 2999,
     rate: 4000,
     badge: "Most popular",
     tagline: "Unlock earning much faster, grow with pro tools, and keep the experience ad-free.",
@@ -59,13 +70,14 @@ export const EARNING_PLANS: EarningPlan[] = [
       "Gold verified badge & priority replies",
       "BharatAI Pro + advanced analytics",
       "UPI tips & creator subscriptions",
-      "₹2,999/year option · still cheaper than X Premium",
+      "₹2,999/year + 18% GST = ₹3,538.82/year · still cheaper than X Premium",
     ],
   },
   {
     id: "premium_plus",
     name: "Bharat Premium+",
     spend: 899,
+    yearlySpend: 8999,
     rate: 6000,
     badge: "Fastest unlock",
     tagline: "The highest earning rate and the lowest unlock bar for serious creators and teams.",
@@ -82,7 +94,7 @@ export const EARNING_PLANS: EarningPlan[] = [
       "Trending alerts & early features",
       "Team accounts & API access",
       "Priority creator support",
-      "₹8,999/year option · far below X Premium+",
+      "₹8,999/year + 18% GST = ₹10,618.82/year · far below X Premium+",
     ],
   },
 ];

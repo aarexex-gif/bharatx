@@ -10,6 +10,9 @@ import {
   requirementRows,
   viewEarningFor,
   PAYOUT_PROTECTION_RULES,
+  gstFor,
+  totalWithGst,
+  inrExact,
 } from "@/lib/earning";
 
 const numberInput = (value: string) => Math.max(0, Number(value) || 0);
@@ -79,11 +82,12 @@ export default function Pricing() {
   const viewEarning = viewEarningFor(plan, views, eligible);
   const subscriberEarning = subscribers * subPrice * 0.9;
   const gross = viewEarning + subscriberEarning + tips;
-  const net = gross - plan.spend;
+  const spendTotal = totalWithGst(plan.spend); // base + 18% GST on top = what you actually pay
+  const net = gross - spendTotal;
   const breakEvenViews =
     plan.spend === 0
       ? plan.requirements.views
-      : Math.max(plan.requirements.views, Math.ceil((plan.spend / plan.rate) * 1_000_000));
+      : Math.max(plan.requirements.views, Math.ceil((spendTotal / plan.rate) * 1_000_000));
 
   const exampleViews = Array.from(
     new Set([plan.requirements.views, 1_000_000, 5_000_000, 10_000_000].filter((v) => v >= plan.requirements.views)),
@@ -118,8 +122,15 @@ export default function Pricing() {
             <h2>{p.name}</h2>
             <div className="price">
               {inr(p.spend)}
-              {p.spend > 0 && <span className="muted" style={{ fontSize: 16 }}>/month</span>}
+              {p.spend > 0 && <span className="muted" style={{ fontSize: 16 }}>/month + GST</span>}
             </div>
+            {p.spend > 0 && (
+              <p className="muted" style={{ marginTop: 2 }}>
+                {inr(p.spend)} + 18% GST ({inrExact(gstFor(p.spend))}) = <b>{inrExact(totalWithGst(p.spend))}/month total</b>
+                <br />
+                Yearly: {inr(p.yearlySpend)} + GST = <b>{inrExact(totalWithGst(p.yearlySpend))}/year total</b>
+              </p>
+            )}
             <p className="muted">{p.tagline}</p>
 
             <div
@@ -159,7 +170,7 @@ export default function Pricing() {
             <p className="muted">
               Net at eligibility threshold: view earning is{" "}
               <b>{inr((p.requirements.views / 1_000_000) * p.rate)} gross</b>
-              {p.spend > 0 ? ` − ${inr(p.spend)} plan = ${inr((p.requirements.views / 1_000_000) * p.rate - p.spend)} net` : " with no plan spend"}
+              {p.spend > 0 ? ` − ${inrExact(totalWithGst(p.spend))} plan incl. GST = ${inrExact((p.requirements.views / 1_000_000) * p.rate - totalWithGst(p.spend))} net` : " with no plan spend"}
               , before fees/taxes.
             </p>
             <div style={{ marginTop: "auto" }}>
@@ -195,7 +206,7 @@ export default function Pricing() {
                 <td>Growing creators</td>
               </tr>
               <tr>
-                <td><b>Premium</b><br />₹299/month</td>
+                <td><b>Premium</b><br />₹299/month + 18% GST = ₹352.82 total</td>
                 <td>2M views + 2,500 verified followers + 75 subscribers</td>
                 <td><b>2× boost</b> + priority replies</td>
                 <td>₹4,000 / 1M</td>
@@ -204,7 +215,7 @@ export default function Pricing() {
                 <td>Most creators</td>
               </tr>
               <tr>
-                <td><b>Premium+</b><br />₹899/month</td>
+                <td><b>Premium+</b><br />₹899/month + 18% GST = ₹1,060.82 total</td>
                 <td>1M views + 1,000 verified followers + 25 subscribers</td>
                 <td><b>4× boost</b> + trending priority + spotlight</td>
                 <td>₹6,000 / 1M</td>
@@ -237,7 +248,7 @@ export default function Pricing() {
             <select value={planId} onChange={(e) => setPlanId(e.target.value)}>
               {EARNING_PLANS.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} — {inr(p.spend)}/month · {inr(p.rate)}/1M views
+                  {p.name} — {p.spend > 0 ? `${inr(p.spend)} + GST = ${inrExact(totalWithGst(p.spend))}/month` : "₹0/month"} · {inr(p.rate)}/1M views
                 </option>
               ))}
             </select>
@@ -290,8 +301,10 @@ export default function Pricing() {
         <div className="statgrid" style={{ marginTop: 16 }}>
           <div className="card">
             <span className="muted">You spend</span>
-            <div className="price">{inr(plan.spend)}</div>
-            <span className="muted">per month</span>
+            <div className="price">{inrExact(spendTotal)}</div>
+            <span className="muted">
+              per month{plan.spend > 0 ? ` (${inr(plan.spend)} + 18% GST ${inrExact(gstFor(plan.spend))})` : ""}
+            </span>
           </div>
           <div className="card">
             <span className="muted">View earning</span>
@@ -315,7 +328,7 @@ export default function Pricing() {
           <div className="card">
             <span className="muted">Your net</span>
             <div className="price">{inr(net)}</div>
-            <span className="muted">gross {inr(gross)} − spend {inr(plan.spend)}</span>
+            <span className="muted">gross {inr(gross)} − spend {inrExact(spendTotal)} incl. GST</span>
           </div>
         </div>
 
@@ -323,7 +336,7 @@ export default function Pricing() {
           <b>Break-even:</b>{" "}
           {plan.spend === 0
             ? "Free has no plan spend to recover; earning unlocks at 5M valid views + 5,000 verified followers + 150 page subscribers."
-            : `${compact(breakEvenViews)} valid views covers your ${inr(plan.spend)} plan at ${inr(plan.rate)}/1M, after verified-follower and subscriber requirements are also complete.`}
+            : `${compact(breakEvenViews)} valid views covers your ${inrExact(spendTotal)} plan (incl. GST) at ${inr(plan.rate)}/1M, after verified-follower and subscriber requirements are also complete.`}
         </p>
 
         <h3>Worked view-earning examples — {plan.name}</h3>
@@ -336,7 +349,7 @@ export default function Pricing() {
               <tr>
                 <th>Your valid views</th>
                 <th>Gross view earning</th>
-                <th>Minus plan</th>
+                <th>Minus plan incl. GST</th>
                 <th>Your net</th>
               </tr>
             </thead>
@@ -347,8 +360,8 @@ export default function Pricing() {
                   <tr key={v}>
                     <td>{compact(v)}</td>
                     <td>{inr(exampleGross)}</td>
-                    <td>−{inr(plan.spend)}</td>
-                    <td><b>{inr(exampleGross - plan.spend)}</b></td>
+                    <td>−{inrExact(spendTotal)}</td>
+                    <td><b>{inrExact(exampleGross - spendTotal)}</b></td>
                   </tr>
                 );
               })}

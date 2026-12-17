@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {analytics,communities,demoUsers,notifications,spaces} from "@/lib/data";
-import {EARNING_PLANS,compact,inr,isEligible,requirementRows,viewEarningFor,PAYOUT_PROTECTION_RULES} from "@/lib/earning";
+import {EARNING_PLANS,compact,inr,inrExact,gstFor,totalWithGst,isEligible,requirementRows,viewEarningFor,PAYOUT_PROTECTION_RULES} from "@/lib/earning";
 
 export function Bars({data,labels,color="#ff9933"}:{data:number[];labels:string[];color?:string}){
   const max=Math.max(...data);
@@ -116,7 +116,7 @@ export function StudioWidget(){
     <h2>{eligible?"🎉 Earning unlocked":"🔓 Unlock your earning"}</h2>
     <p className="muted">Free unlocks earning at 5M valid views + 5,000 verified followers + 150 page subscribers. Premium adds a 2× reach boost, priority replies and trending eligibility, unlocking at 2M views + 2,500 verified followers + 75 subscribers; Premium+ adds a 4× reach boost, trending priority and profile spotlight, unlocking at 1M views + 1,000 verified followers + 25 subscribers. Boost helps distribution, never guarantees views or followers.</p>
     <label>Your plan<select value={planId} onChange={e=>setPlanId(e.target.value)}>
-      {EARNING_PLANS.map(p=><option key={p.id} value={p.id}>{p.name} — {inr(p.spend)}/month · {inr(p.rate)}/1M views</option>)}
+      {EARNING_PLANS.map(p=><option key={p.id} value={p.id}>{p.name} — {p.spend>0?`${inr(p.spend)} + GST = ${inrExact(totalWithGst(p.spend))}/month`:"₹0/month"} · {inr(p.rate)}/1M views</option>)}
     </select></label>
     <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",marginTop:12}}>
       <label>Valid views / 30 days<input type="number" min={0} value={views} onChange={e=>setViews(Math.max(0,+e.target.value||0))}/></label>
@@ -149,7 +149,8 @@ export function StudioWidget(){
 }
 export function CheckoutBtn({plan}:{plan:string}){
   const [msg,setMsg]=useState("");
+  const p=EARNING_PLANS.find(x=>x.id===plan);
   async function buy(){setMsg("Creating order…");try{const r=await fetch("/api/razorpay/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plan})});const d=await r.json();
   setMsg(d.demo?`Demo order ${d.order.id} · ₹${d.order.amount/100}. Add Razorpay test keys for real checkout.`:`Order ${d.order.id} created. Open Razorpay checkout with key.`);}catch{setMsg("Payment unavailable");}}
-  return(<span><button className="btn" onClick={buy}>Subscribe</button>{msg&&<span className="muted"> {msg}</span>}</span>);
+  return(<span>{p&&p.spend>0&&<span className="muted" style={{display:"block",marginBottom:8}}>{inr(p.spend)} + 18% GST ({inrExact(gstFor(p.spend))}) = <b>{inrExact(totalWithGst(p.spend))} total</b> — breakup shown before payment.</span>}<button className="btn" onClick={buy}>Subscribe · {p?inrExact(totalWithGst(p.spend)):""}</button>{msg&&<span className="muted"> {msg}</span>}</span>);
 }

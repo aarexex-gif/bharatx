@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 // Razorpay checkout order (test mode). Needs RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET env.
 // Without keys: returns a clearly-labelled demo order so UI flow can be tested.
-const PLANS: Record<string,number> = { premium:29900, premium_plus:89900 }; // paise
+// Base price + 18% GST on top, in paise: Premium ₹299+₹53.82=₹352.82, Premium+ ₹899+₹161.82=₹1,060.82,
+// yearly ₹2,999+GST=₹3,538.82 / ₹8,999+GST=₹10,618.82. Razorpay order amount is the GST-inclusive total.
+const PLANS: Record<string,number> = { premium:35282, premium_plus:106082, premium_yearly:353882, premium_plus_yearly:1061882 }; // paise incl. GST
 export async function POST(req:NextRequest){
   const { plan } = await req.json().catch(()=>({plan:"premium"}));
   const amount = PLANS[plan] || PLANS.premium;
