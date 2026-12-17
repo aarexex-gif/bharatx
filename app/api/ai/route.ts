@@ -42,7 +42,14 @@ export async function POST(req:NextRequest){
     lastImgErr="no image returned";
    }catch(e:any){lastImgErr=e?.name==="AbortError"?"timeout":"network";}
   }
-  return NextResponse.json({ok:false,error:`Image generation failed (${lastImgErr}). The Gemini key may not have image-model access yet. Please try again shortly.`},{status:502});
+  try{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),55000);
+   const res=await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(imgPrompt)}?width=1024&height=1024&nologo=true&model=flux`,{signal:ctrl.signal});
+   clearTimeout(t);
+   if(res.ok){const buf=Buffer.from(await res.arrayBuffer());
+    if(buf.length>5000)return NextResponse.json({ok:true,demo:false,reply:"Here is your image.",model:"BharatAI Imagine",image:{mime:res.headers.get("content-type")||"image/jpeg",data:buf.toString("base64")}});}
+   lastImgErr=`fallback ${res.status}`;
+  }catch(e:any){lastImgErr=e?.name==="AbortError"?"timeout":"network";}
+  return NextResponse.json({ok:false,error:`Image generation failed (${lastImgErr}). Please try again shortly.`},{status:502});
  }
  if(!key)return NextResponse.json({ok:true,demo:true,reply:"BharatAI is in demo mode. The owner needs to set GEMINI_API_KEY on the server."});
  const contents:any[]=[];
