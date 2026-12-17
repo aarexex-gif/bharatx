@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 // Razorpay checkout order (test mode). Needs RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET env.
 // Without keys: returns a clearly-labelled demo order so UI flow can be tested.
-const PLANS: Record<string,number> = { premium:19900, premium_plus:59900 }; // paise
+const PLANS: Record<string,number> = { premium:29900, premium_plus:89900 }; // paise
 export async function POST(req:NextRequest){
   const { plan } = await req.json().catch(()=>({plan:"premium"}));
   const amount = PLANS[plan] || PLANS.premium;

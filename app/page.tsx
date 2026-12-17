@@ -71,7 +71,7 @@ export default function Home() {
         </form>
         <section className="rail-card premium-card">
           <h2>Premium, India price</h2>
-          <p className="muted">Free forever with ads, or Premium at ₹199/month — and creators earn from 1M views.</p>
+          <p className="muted">Free forever with ads, or Premium at ₹299/month — and creators unlock earning at creator scale.</p>
           <ul className="premium-points">
             <li>Verified badge &amp; long posts</li>
             <li>Articles, analytics &amp; Lists</li>

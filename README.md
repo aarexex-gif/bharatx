@@ -1,7 +1,7 @@
 # BharatX 🇮🇳
 **India ka apna X — Premium sabke liye FREE.**
 
-BharatX is an India-first microblogging platform where every Premium-style feature is free or cheaper than X, and creators earn from 1M views.
+BharatX is an India-first microblogging platform where every Premium-style feature is free or cheaper than X, and creators unlock earning at plan-based creator scale.
 
 ## Features
 - Long posts (25,000 chars), Articles, edit anytime, pin, polls, quote posts
@@ -15,16 +15,19 @@ BharatX is an India-first microblogging platform where every Premium-style featu
 | Plan | BharatX | X (India, approx) |
 |---|---|---|
 | Free | ₹0 | ₹0 |
-| Premium | ₹199/month | ₹427–650/month |
-| Premium+ | ₹599/month | ₹2,570–3,470/month |
+| Premium | ₹299/month | ₹427–650/month |
+| Premium+ | ₹899/month | ₹2,570–3,470/month |
 
 ## Creator earning
-- Eligible from **1M views / 30 days** + 500 followers
-- ₹4,000 per 1M views (Free), ₹6,000 (Premium), ₹8,000 (Premium+)
-- Fair user math: at 1M views, Free ₹4,000 gross − ₹0 = ₹4,000 net; Premium ₹6,000 − ₹199 = ₹5,801 net; Premium+ ₹8,000 − ₹599 = ₹7,401 net (before payment fees/taxes at payout)
-- Eligibility 1M views/30 days + 500 followers; below 1M view-earning is ₹0
-- UPI tips, creator subscriptions, paid Spaces, brand deals
-- Payout from ₹500 via UPI/bank. Estimates, not guarantees.
+- **Free:** unlock at **5M valid views / 30 days + 5,000 verified followers + 150 page subscribers**, then ₹2,000 per 1M valid views
+- **Premium ₹299/month:** unlock at **2M valid views + 2,500 verified followers + 75 page subscribers**, then ₹4,000 per 1M
+- **Premium+ ₹899/month:** unlock at **1M valid views + 1,000 verified followers + 25 page subscribers**, then ₹6,000 per 1M
+- Reach: Free standard reach; **Premium 2× reach boost** in For You/Explore + priority replies; **Premium+ 4× reach boost** + trending-eligibility priority + profile spotlight (boost never guarantees views/followers)
+- Creator subscriptions: **90% to creator**; UPI tips: **100% to creator in year one**
+- Fair user math at unlock: Free 5M views = ₹10,000 gross − ₹0 = ₹10,000 net; Premium 2M = ₹8,000 − ₹299 = ₹7,701 net; Premium+ 1M = ₹6,000 − ₹899 = ₹5,101 net (before payment fees/taxes at payout)
+- View earning is ₹0 until every plan requirement is complete; calculator and Creator Studio show progress + missing requirements
+- Original content and valid views only; fake/bot views, copied content and fraud = no payout
+- Payout from ₹500 via UPI/bank. Estimates, not guarantees. Users see only their own spend/earning; owner/platform earnings are not shown.
 
 ## Tech / Launch
 Next.js + Postgres (Supabase) + Google OAuth + Gemini API + Razorpay + Vercel/Cloudflare.

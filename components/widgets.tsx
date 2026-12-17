@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {analytics,communities,demoUsers,notifications,spaces} from "@/lib/data";
+import {EARNING_PLANS,compact,inr,isEligible,requirementRows} from "@/lib/earning";
 
 export function Bars({data,labels,color="#ff9933"}:{data:number[];labels:string[];color?:string}){
   const max=Math.max(...data);
@@ -77,7 +78,7 @@ export function CallsWidget(){
   <h3>Call log</h3><p className="muted">Priya Sharma · yesterday · 12 min · Priya called you</p></section></div>);
 }
 export function MessagesWidget(){
-  const [msgs,setMsgs]=useState<{from:string;text:string}[]>([{from:"Priya",text:"BharatX launch kab hai? 🔥"},{from:"me",text:"Bahut jald. Premium free, earning 1M views se."}]);
+  const [msgs,setMsgs]=useState<{from:string;text:string}[]>([{from:"Priya",text:"BharatX launch kab hai? 🔥"},{from:"me",text:"Bahut jald. Premium free, earning unlock creator scale par."}]);
   const [text,setText]=useState("");const [disappear,setDisappear]=useState(false);
   function send(){if(!text.trim())return;setMsgs([...msgs,{from:"me",text}]);setText("");}
   return(<div><section className="card"><h2>🔐 Messages · End-to-end encrypted</h2>
@@ -100,15 +101,50 @@ export function SettingsWidget(){
 }
 export function StudioWidget(){
   const [draft,setDraft]=useState("");
-  return(<div><div className="statgrid">
-  <div className="card"><span className="muted">Views 28d</span><div className="price">5.32M</div></div>
-  <div className="card"><span className="muted">Est. payout</span><div className="price">₹31,920</div></div>
-  <div className="card"><span className="muted">Subscribers</span><div className="price">1,248</div></div>
-  <div className="card"><span className="muted">Next payout</span><div className="price">1st</div></div></div>
+  const [planId,setPlanId]=useState("premium");
+  const [views,setViews]=useState(5320000);
+  const [followers,setFollowers]=useState(717);
+  const [subscribers,setSubscribers]=useState(1248);
+  const plan=EARNING_PLANS.find(p=>p.id===planId)||EARNING_PLANS[1];
+  const stats={views,followers,subscribers};
+  const rows=requirementRows(plan,stats);
+  const eligible=isEligible(plan,stats);
+  const viewEarning=eligible?(views/1000000)*plan.rate:0;
+  return(<div>
+  <section className="card">
+    <p className="pill">Creator earning progress · demo numbers</p>
+    <h2>{eligible?"🎉 Earning unlocked":"🔓 Unlock your earning"}</h2>
+    <p className="muted">Free has standard reach and unlocks at 5M valid views + 5,000 verified followers + 150 page subscribers. Premium adds 2× reach boost and unlocks at 2M views + 2,500 verified followers + 75 subscribers; Premium+ adds 4× reach boost, trending priority and profile spotlight, unlocking at 1M views + 1,000 verified followers + 25 subscribers. Boost helps distribution, never guarantees views or followers.</p>
+    <label>Your plan<select value={planId} onChange={e=>setPlanId(e.target.value)}>
+      {EARNING_PLANS.map(p=><option key={p.id} value={p.id}>{p.name} — {inr(p.spend)}/month · {inr(p.rate)}/1M views</option>)}
+    </select></label>
+    <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",marginTop:12}}>
+      <label>Valid views / 30 days<input type="number" min={0} value={views} onChange={e=>setViews(Math.max(0,+e.target.value||0))}/></label>
+      <label>Verified followers<input type="number" min={0} value={followers} onChange={e=>setFollowers(Math.max(0,+e.target.value||0))}/></label>
+      <label>Page subscribers<input type="number" min={0} value={subscribers} onChange={e=>setSubscribers(Math.max(0,+e.target.value||0))}/></label>
+    </div>
+    {rows.map(row=>{const percent=Math.min(100,Math.round(row.current/row.target*100));return(
+      <div key={row.key} style={{marginTop:16}}>
+        <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+          <span>{row.missing===0?"✅":"◯"} <b>{row.label}</b></span>
+          <span className="muted">{compact(row.current)} / {compact(row.target)} · {percent}%{row.missing>0?` · ${compact(row.missing)} more`:" · complete"}</span>
+        </div>
+        <div aria-label={`${row.label}: ${percent}% complete`} style={{height:10,marginTop:7,overflow:"hidden",borderRadius:999,background:"var(--surface2)",border:"1px solid var(--border)"}}>
+          <div style={{width:`${percent}%`,height:"100%",borderRadius:999,background:"linear-gradient(90deg,#f97316,#fbbf24)",transition:"width .35s cubic-bezier(.22,.61,.36,1)"}}/>
+        </div>
+      </div>);})}
+    <p className="muted">🚀 <b>{plan.reachBoost}:</b> {plan.reachDetail}</p>
+    <p className="muted">{eligible?`Estimated view earning: ${inr(viewEarning)} before fees/taxes.`:"View earning stays ₹0 until every checklist item is complete. Subscriber earning is 90% to you; UPI tips are 100% to you in year one."}</p>
+  </section>
+  <div className="statgrid">
+  <div className="card"><span className="muted">Valid views 30d</span><div className="price">{compact(views)}</div></div>
+  <div className="card"><span className="muted">Est. view earning</span><div className="price">{inr(viewEarning)}</div></div>
+  <div className="card"><span className="muted">Subscribers</span><div className="price">{subscribers.toLocaleString("en-IN")}</div></div>
+  <div className="card"><span className="muted">Payout minimum</span><div className="price">₹500</div></div></div>
   <section className="card" style={{marginTop:12}}><h3>Drafts & scheduled posts</h3>
   <textarea rows={3} placeholder="Draft post…" value={draft} onChange={e=>setDraft(e.target.value)}/>
   <p><button className="btn" onClick={()=>{localStorage.setItem("bharatx-draft",draft);alert("Draft saved");}}>Save Draft</button>{" "}<button className="btn2">Schedule</button></p>
-  <p className="muted">Your earning only: views, subscribers, UPI tips, paid Spaces and brand deals. Payout from ₹500 UPI/bank; fees/taxes shown in your payout statement.</p></section></div>);
+  <p className="muted">Your earning only: valid views, subscribers, UPI tips, paid Spaces and brand deals. Original content only; fake/bot views and fraud = no payout. Payout from ₹500 UPI/bank; fees/taxes shown in your payout statement. Estimate, not guarantee.</p></section></div>);
 }
 export function CheckoutBtn({plan}:{plan:string}){
   const [msg,setMsg]=useState("");

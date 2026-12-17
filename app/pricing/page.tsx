@@ -1,59 +1,369 @@
 "use client";
-import {useState} from "react";
-import {CheckoutBtn} from "@/components/widgets";
 
-const PLANS=[
- {id:"free",name:"Free",spend:0,rate:4000,blurb:"Long posts, Articles, edit, bookmarks, basic analytics, BharatAI limited, ads."},
- {id:"premium",name:"Bharat Premium ⭐",spend:199,rate:6000,blurb:"₹1,999/year · vs X ₹427–650/month. No ads, gold badge, BharatAI Pro, priority replies, UPI tips."},
- {id:"premium_plus",name:"Bharat Premium+",spend:599,rate:8000,blurb:"₹5,999/year · vs X ₹2,570–3,470/month. Trending alerts, API, team accounts, highest earning rate."},
-];
-const inr=(n:number)=>"₹"+Math.round(n).toLocaleString("en-IN");
+import { useState } from "react";
+import { CheckoutBtn } from "@/components/widgets";
+import {
+  EARNING_PLANS,
+  compact,
+  inr,
+  isEligible,
+  requirementRows,
+} from "@/lib/earning";
 
-export default function Pricing(){
- const [views,setViews]=useState(1000000);
- const [planId,setPlanId]=useState("premium");
- const [subs,setSubs]=useState(0);
- const [subPrice,setSubPrice]=useState(99);
- const plan=PLANS.find(p=>p.id===planId)||PLANS[1];
- const eligible=views>=1000000;
- const viewEarning=eligible?(views/1000000)*plan.rate:0;
- const subEarning=Math.max(0,subs)*Math.max(0,subPrice);
- const gross=viewEarning+subEarning;
- const net=gross-plan.spend;
- const breakEvenViews=plan.spend===0?1000000:Math.max(1000000,Math.ceil((plan.spend/plan.rate)*1000000));
- const examples=[1000000,5000000,10000000].map(v=>({v,gross:(v/1000000)*plan.rate,net:(v/1000000)*plan.rate-plan.spend}));
- return(<main className="wrap"><h1>Pricing &amp; Your Earning</h1>
- <p className="muted">Cheaper than X. Same Premium level, extra India benefits. See exactly what <b>you</b> spend and what <b>you</b> can earn. Payments demo until Razorpay launch.</p>
- <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))"}}>
- {PLANS.map(p=>(<div className="card" key={p.id} style={p.id==="premium"?{borderColor:"#ff9933"}:undefined}>
-   <h2>{p.name}</h2><div className="price">{inr(p.spend)}{p.spend>0&&<span className="muted">/month</span>}</div>
-   <p>{p.blurb}</p><p><b>You earn {inr(p.rate)} / 1M views</b></p>
-   <p className="muted">At 1M views: {inr(p.rate)} gross − {inr(p.spend)} plan = <b>{inr(p.rate-p.spend)} net</b> (before fees/taxes).</p>
-   {p.spend>0&&<CheckoutBtn plan={p.id}/>}</div>))}
- </div>
+const numberInput = (value: string) => Math.max(0, Number(value) || 0);
 
- <section className="card" style={{marginTop:16}}><h2>Your Earning Calculator — fair &amp; transparent</h2>
- <p className="muted">Eligibility: <b>1M views in 30 days + 500 followers</b>, original content, valid views. Below 1M views, view-earning is ₹0 in this calculator. Estimate only, not a guarantee. Rates may change with notice.</p>
- <label>Your monthly views<input type="number" min={0} value={views} onChange={e=>setViews(Math.max(0,+e.target.value||0))}/></label>
- <label>Your plan<select value={planId} onChange={e=>setPlanId(e.target.value)}>
-   {PLANS.map(p=><option key={p.id} value={p.id}>{p.name} — spend {inr(p.spend)}/month, earn {inr(p.rate)}/1M views</option>)}
- </select></label>
- <label>Your paying subscribers (optional)<input type="number" min={0} value={subs} onChange={e=>setSubs(Math.max(0,+e.target.value||0))}/></label>
- <label>Your subscriber price ₹/month<input type="number" min={0} value={subPrice} onChange={e=>setSubPrice(Math.max(0,+e.target.value||0))}/></label>
+function Progress({
+  label,
+  current,
+  target,
+  missing,
+}: {
+  label: string;
+  current: number;
+  target: number;
+  missing: number;
+}) {
+  const percent = Math.min(100, Math.round((current / target) * 100));
+  return (
+    <div style={{ marginTop: 14 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <span>
+          {missing === 0 ? "✅" : "◯"} <b>{label}</b>
+        </span>
+        <span className="muted">
+          {compact(current)} / {compact(target)} · {percent}%
+          {missing > 0 ? ` · ${compact(missing)} more needed` : " · complete"}
+        </span>
+      </div>
+      <div
+        aria-label={`${label}: ${percent}% complete`}
+        style={{
+          height: 10,
+          marginTop: 7,
+          overflow: "hidden",
+          borderRadius: 999,
+          background: "var(--surface2)",
+          border: "1px solid var(--border)",
+        }}
+      >
+        <div
+          style={{
+            width: `${percent}%`,
+            height: "100%",
+            borderRadius: 999,
+            background: "linear-gradient(90deg,#f97316,#fbbf24)",
+            transition: "width .35s cubic-bezier(.22,.61,.36,1)",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
 
- <div className="statgrid" style={{marginTop:12}}>
-   <div className="card"><span className="muted">You spend</span><div className="price">{inr(plan.spend)}</div><span className="muted">per month</span></div>
-   <div className="card"><span className="muted">View earning</span><div className="price">{inr(viewEarning)}</div><span className="muted">{eligible?`${(views/1000000).toFixed(2)}M × ${inr(plan.rate)}`:"Below 1M eligibility"}</span></div>
-   <div className="card"><span className="muted">Subscriber earning</span><div className="price">{inr(subEarning)}</div><span className="muted">{subs} × {inr(subPrice)}</span></div>
-   <div className="card"><span className="muted">Your net</span><div className="price">{inr(net)}</div><span className="muted">gross {inr(gross)} − spend {inr(plan.spend)}</span></div>
- </div>
- <p><b>Break-even:</b> {plan.spend===0?"Free plan — no spend to recover; earning starts at 1M views eligibility.":`about ${breakEvenViews.toLocaleString("en-IN")} views covers your ${inr(plan.spend)} plan at ${inr(plan.rate)}/1M (eligibility minimum 1M views still applies).`}</p>
- {!eligible&&<p className="muted">⚠️ You are below 1M views, so view-earning shows ₹0. Subscriber earning, if any, is shown separately.</p>}
+export default function Pricing() {
+  const [views, setViews] = useState(2_000_000);
+  const [followers, setFollowers] = useState(2_500);
+  const [subscribers, setSubscribers] = useState(75);
+  const [planId, setPlanId] = useState("premium");
+  const [subPrice, setSubPrice] = useState(99);
+  const [tips, setTips] = useState(0);
 
- <h3>Worked examples — {plan.name} (spend {inr(plan.spend)}/month, rate {inr(plan.rate)}/1M)</h3>
- <table style={{width:"100%",borderCollapse:"collapse"}}>
-  <thead><tr><th align="left">Your views</th><th align="right">Gross earning</th><th align="right">Minus plan</th><th align="right">Your net</th></tr></thead>
-  <tbody>{examples.map(e=>(<tr key={e.v}><td>{(e.v/1000000)}M</td><td align="right">{inr(e.gross)}</td><td align="right">−{inr(plan.spend)}</td><td align="right"><b>{inr(e.net)}</b></td></tr>))}</tbody>
- </table>
- <p className="muted">Fair rules: payout from ₹500 via UPI/bank, monthly. Payment-gateway fees and applicable taxes/TDS, if any, are deducted at payout and shown in your payout statement — this calculator shows amounts before those deductions. Fake/bot views, copied content and fraud = no payout. Your Creator Studio shows only your own views, earning and payout status.</p>
- </section></main>);}
+  const plan = EARNING_PLANS.find((p) => p.id === planId) || EARNING_PLANS[1];
+  const stats = { views, followers, subscribers };
+  const rows = requirementRows(plan, stats);
+  const eligible = isEligible(plan, stats);
+  const missing = rows.filter((row) => row.missing > 0);
+
+  const viewEarning = eligible ? (views / 1_000_000) * plan.rate : 0;
+  const subscriberEarning = subscribers * subPrice * 0.9;
+  const gross = viewEarning + subscriberEarning + tips;
+  const net = gross - plan.spend;
+  const breakEvenViews =
+    plan.spend === 0
+      ? plan.requirements.views
+      : Math.max(plan.requirements.views, Math.ceil((plan.spend / plan.rate) * 1_000_000));
+
+  const exampleViews = Array.from(
+    new Set([plan.requirements.views, 1_000_000, 5_000_000, 10_000_000].filter((v) => v >= plan.requirements.views)),
+  ).sort((a, b) => a - b);
+
+  return (
+    <main className="wrap">
+      <p className="pill">🇮🇳 India-first creator earning</p>
+      <h1>Pricing &amp; Your Earning</h1>
+      <p className="muted">
+        Start free with standard reach and unlock earning at real creator scale — or choose Premium
+        for a reach boost, faster unlock and higher rate. You only see <b>your spend, your eligibility and your earning</b>. Payments are
+        demo until Razorpay launch.
+      </p>
+
+      <div
+        className="grid"
+        style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,250px),1fr))", alignItems: "stretch" }}
+      >
+        {EARNING_PLANS.map((p) => (
+          <section
+            className="card"
+            key={p.id}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              borderColor: p.id === "premium" ? "#f97316" : undefined,
+              boxShadow: p.id === "premium" ? "0 18px 45px rgba(249,115,22,.16)" : undefined,
+            }}
+          >
+            <p className="pill" style={{ alignSelf: "flex-start" }}>{p.badge}</p>
+            <h2>{p.name}</h2>
+            <div className="price">
+              {inr(p.spend)}
+              {p.spend > 0 && <span className="muted" style={{ fontSize: 16 }}>/month</span>}
+            </div>
+            <p className="muted">{p.tagline}</p>
+
+            <div
+              style={{
+                padding: 16,
+                borderRadius: 16,
+                background: "var(--surface2)",
+                border: "1px solid var(--border)",
+              }}
+            >
+              <b>{p.unlockLabel}</b>
+              <p style={{ margin: "8px 0 0" }}>
+                <b>{compact(p.requirements.views)} valid views</b> in 30 days
+                <br />
+                <b>{p.requirements.followers.toLocaleString("en-IN")}</b>{" "}
+                verified followers
+                <br />
+                <b>{p.requirements.subscribers}</b> page subscribers
+              </p>
+              <p style={{ marginBottom: 0 }}>
+                Then earn <b>{inr(p.rate)} per 1M valid views</b>
+              </p>
+            </div>
+
+            <div style={{marginTop:14,padding:14,borderRadius:16,border:"1px solid var(--border)",background:p.id==="free"?"transparent":"linear-gradient(135deg,rgba(249,115,22,.14),rgba(251,191,36,.08))"}}>
+              <b>🚀 {p.reachBoost}</b>
+              <p className="muted" style={{margin:"6px 0 0"}}>{p.reachDetail}</p>
+            </div>
+            <ul style={{ paddingLeft: 20, lineHeight: 1.75 }}>
+              {p.features.map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+              <li>Creator subscriptions: <b>90% to you</b></li>
+              <li>UPI tips: <b>100% to you in year one</b></li>
+            </ul>
+
+            <p className="muted">
+              Net at eligibility threshold: view earning is{" "}
+              <b>{inr((p.requirements.views / 1_000_000) * p.rate)} gross</b>
+              {p.spend > 0 ? ` − ${inr(p.spend)} plan = ${inr((p.requirements.views / 1_000_000) * p.rate - p.spend)} net` : " with no plan spend"}
+              , before fees/taxes.
+            </p>
+            <div style={{ marginTop: "auto" }}>
+              {p.spend > 0 ? <CheckoutBtn plan={p.id} /> : <span className="pill">No card needed to start</span>}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <section className="card" style={{ marginTop: 20 }}>
+        <h2>Compare your unlock path</h2>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ minWidth: 680 }}>
+            <thead>
+              <tr>
+                <th>Plan</th>
+                <th>Unlock requirement</th>
+                <th>Reach</th>
+                <th>View rate</th>
+                <th>Subscriptions</th>
+                <th>Tips</th>
+                <th>Best for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Free</b><br />₹0/month</td>
+                <td>5M views + 5,000 verified followers + 150 subscribers</td>
+                <td>Standard reach</td>
+                <td>₹2,000 / 1M</td>
+                <td>90% to creator</td>
+                <td>100% year one</td>
+                <td>Growing creators</td>
+              </tr>
+              <tr>
+                <td><b>Premium</b><br />₹299/month</td>
+                <td>2M views + 2,500 verified followers + 75 subscribers</td>
+                <td><b>2× boost</b> + priority replies</td>
+                <td>₹4,000 / 1M</td>
+                <td>90% to creator</td>
+                <td>100% year one</td>
+                <td>Most creators</td>
+              </tr>
+              <tr>
+                <td><b>Premium+</b><br />₹899/month</td>
+                <td>1M views + 1,000 verified followers + 25 subscribers</td>
+                <td><b>4× boost</b> + trending priority + spotlight</td>
+                <td>₹6,000 / 1M</td>
+                <td>90% to creator</td>
+                <td>100% year one</td>
+                <td>Serious creators &amp; teams</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="muted">
+          Fair design: Free stays free with standard reach while you grow; paid plans buy stronger
+          distribution, a lower unlock bar, higher rate and pro features. Reach boost improves
+          distribution opportunity — it does not guarantee views, followers or earnings. No hidden
+          deductions in the calculator.
+        </p>
+      </section>
+
+      <section className="card" style={{ marginTop: 20 }}>
+        <h2>Your Earning Calculator — fair &amp; transparent</h2>
+        <p className="muted">
+          Enter your real numbers. Premium reach boost can help good content reach eligibility faster,
+          but views and followers are never guaranteed. View earning stays ₹0 until every unlock
+          requirement for the selected plan is complete. This is an estimate, not a guarantee.
+        </p>
+
+        <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))" }}>
+          <label>
+            Your plan
+            <select value={planId} onChange={(e) => setPlanId(e.target.value)}>
+              {EARNING_PLANS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} — {inr(p.spend)}/month · {inr(p.rate)}/1M views
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Valid views in 30 days
+            <input type="number" min={0} value={views} onChange={(e) => setViews(numberInput(e.target.value))} />
+          </label>
+          <label>
+            Verified followers
+            <input type="number" min={0} value={followers} onChange={(e) => setFollowers(numberInput(e.target.value))} />
+          </label>
+          <label>
+            Page subscribers
+            <input type="number" min={0} value={subscribers} onChange={(e) => setSubscribers(numberInput(e.target.value))} />
+          </label>
+          <label>
+            Subscriber price ₹/month
+            <input type="number" min={0} value={subPrice} onChange={(e) => setSubPrice(numberInput(e.target.value))} />
+          </label>
+          <label>
+            UPI tips this month ₹ (optional)
+            <input type="number" min={0} value={tips} onChange={(e) => setTips(numberInput(e.target.value))} />
+          </label>
+        </div>
+
+        <div
+          style={{
+            marginTop: 20,
+            padding: 18,
+            borderRadius: 18,
+            border: `1px solid ${eligible ? "#22c55e" : "var(--border)"}`,
+            background: "var(--surface2)",
+          }}
+        >
+          <h3 style={{ marginTop: 0 }}>
+            {eligible ? "🎉 Earning unlocked for this plan" : "🔓 Your unlock checklist"}
+          </h3>
+          {rows.map((row) => (
+            <Progress key={row.key} label={row.label} current={row.current} target={row.target} missing={row.missing} />
+          ))}
+          <p className="muted">
+            {eligible
+              ? "All requirements are complete in this estimate. Original content and valid-view checks still apply before payout."
+              : `Still needed: ${missing.map((row) => `${compact(row.missing)} ${row.label.toLowerCase()}`).join(" · ")}. View earning is ₹0 until the checklist is complete.`}
+          </p>
+        </div>
+
+        <p className="muted">🚀 <b>{plan.reachBoost}:</b> {plan.reachDetail} Boost helps distribution; it does not guarantee views, followers, subscribers or payout.</p>
+        <div className="statgrid" style={{ marginTop: 16 }}>
+          <div className="card">
+            <span className="muted">You spend</span>
+            <div className="price">{inr(plan.spend)}</div>
+            <span className="muted">per month</span>
+          </div>
+          <div className="card">
+            <span className="muted">View earning</span>
+            <div className="price">{inr(viewEarning)}</div>
+            <span className="muted">
+              {eligible ? `${compact(views)} views × ${inr(plan.rate)}/1M` : "Locked until checklist completes"}
+            </span>
+          </div>
+          <div className="card">
+            <span className="muted">Subscriber earning</span>
+            <div className="price">{inr(subscriberEarning)}</div>
+            <span className="muted">
+              {subscribers} × {inr(subPrice)} × 90% to you
+            </span>
+          </div>
+          <div className="card">
+            <span className="muted">Tips</span>
+            <div className="price">{inr(tips)}</div>
+            <span className="muted">100% to you in year one</span>
+          </div>
+          <div className="card">
+            <span className="muted">Your net</span>
+            <div className="price">{inr(net)}</div>
+            <span className="muted">gross {inr(gross)} − spend {inr(plan.spend)}</span>
+          </div>
+        </div>
+
+        <p>
+          <b>Break-even:</b>{" "}
+          {plan.spend === 0
+            ? "Free has no plan spend to recover; earning unlocks at 5M valid views + 5,000 verified followers + 150 page subscribers."
+            : `${compact(breakEvenViews)} valid views covers your ${inr(plan.spend)} plan at ${inr(plan.rate)}/1M, after verified-follower and subscriber requirements are also complete.`}
+        </p>
+
+        <h3>Worked view-earning examples — {plan.name}</h3>
+        <p className="muted">
+          Examples assume verified-follower and subscriber requirements are complete and count view earning only.
+        </p>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ minWidth: 560 }}>
+            <thead>
+              <tr>
+                <th>Your valid views</th>
+                <th>Gross view earning</th>
+                <th>Minus plan</th>
+                <th>Your net</th>
+              </tr>
+            </thead>
+            <tbody>
+              {exampleViews.map((v) => {
+                const exampleGross = (v / 1_000_000) * plan.rate;
+                return (
+                  <tr key={v}>
+                    <td>{compact(v)}</td>
+                    <td>{inr(exampleGross)}</td>
+                    <td>−{inr(plan.spend)}</td>
+                    <td><b>{inr(exampleGross - plan.spend)}</b></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="muted">
+          Fair rules: payout from ₹500 via UPI/bank, monthly. Payment-gateway fees and applicable
+          taxes/TDS, if any, are deducted at payout and shown in your payout statement; this
+          calculator is before those deductions. Only original content and valid views count.
+          Fake/bot views, copied content, self-viewing rings and fraud = no payout. Rates and
+          eligibility may change with notice; changes are not applied backwards to an already
+          completed payout period. Creator Studio shows only your own progress, earning and payout
+          status.
+        </p>
+      </section>
+    </main>
+  );
+}
