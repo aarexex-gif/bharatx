@@ -342,3 +342,45 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);
 @media(prefers-reduced-motion:reduce){
   .aurora-blob,.login-live-dot{animation:none!important}
 }
+
+/* ============================================================
+   Splash intro — logo first, login appears through the logo.
+   4K smoothness: GPU transform/opacity/filter only, ~2.3s total,
+   once per session, click/key to skip, reduced-motion skipped.
+   ============================================================ */
+html.splash-lock{overflow:hidden}
+html.splash-skip .splash{display:none!important}
+.splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;background:radial-gradient(1000px 640px at 50% 42%,#1a1206 0%,#050505 55%,#000 100%);animation:splashIn .45s var(--ease) both;-webkit-tap-highlight-color:transparent}
+@keyframes splashIn{from{opacity:0}to{opacity:1}}
+.splash-glow{position:absolute;width:min(88vw,760px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,153,51,.34) 0%,rgba(255,153,51,.10) 42%,transparent 68%);filter:blur(28px);animation:splashGlow 1.9s var(--ease) both;will-change:transform,opacity}
+@keyframes splashGlow{0%{opacity:0;transform:scale(.55)}45%{opacity:1}100%{opacity:.85;transform:scale(1.08)}}
+.splash-streaks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.splash-streak{position:absolute;left:-30%;width:55%;height:2px;border-radius:999px;opacity:0;filter:blur(.4px);will-change:transform,opacity}
+.streak-saffron{top:36%;background:linear-gradient(90deg,transparent,#ff9933,transparent);animation:splashStreak 1.15s var(--ease) .35s both}
+.streak-white{top:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);animation:splashStreak 1.15s var(--ease) .48s both}
+.streak-green{top:64%;background:linear-gradient(90deg,transparent,#22c55e,transparent);animation:splashStreak 1.15s var(--ease) .61s both}
+@keyframes splashStreak{0%{opacity:0;transform:translate3d(-70%,0,0) scaleX(.6)}30%{opacity:.95}100%{opacity:0;transform:translate3d(240%,0,0) scaleX(1.25)}}
+.splash-logo{position:relative;text-align:center;padding:0 24px;animation:splashLogoIn 1.05s cubic-bezier(.16,1,.3,1) both;will-change:transform,opacity,filter}
+.splash-logo svg{width:min(78vw,580px);height:auto;display:block;overflow:visible;filter:drop-shadow(0 24px 60px rgba(255,153,51,.22))}
+.splash-svg-text{font-family:var(--font-inter),Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:104px;font-weight:900;letter-spacing:-6px}
+.splash-ring{stroke-dasharray:1320;stroke-dashoffset:1320;opacity:.9;animation:splashRing 1.35s cubic-bezier(.65,0,.25,1) .15s both}
+@keyframes splashRing{to{stroke-dashoffset:0}}
+.splash-shine{animation:splashShine 1.05s var(--ease) .72s both;will-change:transform}
+@keyframes splashShine{from{transform:translateX(0) skewX(-18deg)}to{transform:translateX(1120px) skewX(-18deg)}}
+@keyframes splashLogoIn{0%{opacity:0;transform:scale(.78) translateY(14px);filter:blur(18px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
+.splash-tag{margin:6px 0 0;font-size:13px;font-weight:800;letter-spacing:.42em;text-indent:.42em;color:rgba(255,255,255,.78);animation:splashTag .8s var(--ease) .85s both}
+@keyframes splashTag{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.splash-progress{position:absolute;left:50%;bottom:44px;width:min(240px,52vw);height:3px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;transform:translateX(-50%)}
+.splash-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff9933,#fff,#22c55e);transform-origin:left;animation:splashBar 1.75s cubic-bezier(.65,0,.25,1) both;will-change:transform}
+@keyframes splashBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Exit: logo expands toward viewer, login page appears through it */
+.splash-out{animation:splashOut .62s cubic-bezier(.55,0,.85,.36) both;pointer-events:none}
+.splash-out .splash-logo{animation:splashLogoOut .62s cubic-bezier(.55,0,.85,.36) both}
+.splash-out .splash-glow{animation:splashGlowOut .62s ease-in both}
+.splash-out .splash-progress{opacity:0;transition:opacity .2s ease}
+@keyframes splashOut{to{opacity:0}}
+@keyframes splashLogoOut{to{opacity:0;transform:scale(3.4);filter:blur(10px)}}
+@keyframes splashGlowOut{to{opacity:0;transform:scale(2.2)}}
+html.splash-reveal .login-page,html.splash-reveal .home-wrap{animation:splashReveal .75s cubic-bezier(.16,1,.3,1) both}
+@keyframes splashReveal{from{opacity:.35;transform:scale(.972)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.splash{display:none!important}}

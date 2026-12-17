@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { TopBar, BottomNav, AppShell, SiteFooter } from "@/components/Nav";
+import Splash from "@/components/Splash";
 import { Inter } from "next/font/google";
 
 // X uses its proprietary TwitterChirp. Inter is the closest legal free
@@ -24,11 +25,15 @@ export const metadata: Metadata = {
 };
 // Apply saved theme before first paint (no flash).
 const themeInit = `try{var t=localStorage.getItem('bharatx-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}`;
+// Splash once per session: hide before first paint if already seen / reduced motion.
+const splashInit = `try{if(sessionStorage.getItem('bharatx-splash-seen')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('splash-skip');}catch(e){}`;
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="bharat-black" className={inter.variable} suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInit + splashInit }} />
+        <noscript><style>{`.splash{display:none!important}`}</style></noscript>
+        <Splash />
         <TopBar />
         <AppShell>{children}</AppShell>
         <SiteFooter />
