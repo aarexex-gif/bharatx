@@ -137,7 +137,7 @@ export default function Pricing() {
  <p className="muted" style={{fontSize:13}}>All prices include 18% GST. Subscriptions auto-renew until cancelled; cancel anytime before renewal. Reach improves distribution opportunity — views and earnings are not guaranteed.</p>
  <section className="card" style={{marginTop:18}}><h3>Compare features across plans</h3>
  <div style={{overflowX:"auto"}}><table style={{minWidth:720}}><thead><tr><th>Feature</th>{TIERS.map(t=><th key={t.id}>{t.name}</th>)}</tr></thead>
- <tbody>{[["Long posts & Articles","✓","✓","✓","✓","✓"],["Verified badge","—","✓","Gold","Gold","Gold"],["Ad-free","—","—","✓","✓","✓"],["Reach boost","Starter","Starter","2×","4×","4× + priority"],["Priority replies","—","—","✓","✓","First"],["View earning rate","₹2,000/1M","₹2,000/1M","₹4,000/1M","₹6,000/1M","₹6,000/1M"]].map(row=>(<tr key={row[0]}>{row.map((c,i)=><td key={i}>{i===0?<b>{c}</b>:c}</td>)}</tr>))}</tbody></table></div>
+ <tbody>{[["Long posts & Articles","✓","✓","✓","✓","✓"],["Verified badge","—","✓","Gold","Gold","Gold"],["Ad-free","—","—","✓","✓","✓"],["Reach boost","Starter","Starter","2×","4×","4× + priority"],["Priority replies","—","—","✓","✓","First"],["View earning rate","₹1,000/1M","₹1,500/1M","₹2,000/1M","₹3,000/1M","₹4,000/1M"]].map(row=>(<tr key={row[0]}>{row.map((c,i)=><td key={i}>{i===0?<b>{c}</b>:c}</td>)}</tr>))}</tbody></table></div>
  </section></>}
  {tab==="teams"&&<div className="grok-teams">
  <section className="card grok-team-card">

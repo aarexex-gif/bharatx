@@ -124,7 +124,7 @@ export function StudioWidget(){
  <section className="card">
  <p className="pill">Creator earning progress</p>
  <h2>{eligible?" Earning unlocked":" Unlock your earning"}</h2>
- <p className="muted">Free unlocks earning at 5M valid views + 5,000 verified followers + 150 page subscribers. Premium adds a 2× reach boost, priority replies and trending eligibility, unlocking at 2M views + 2,500 verified followers + 75 subscribers; Premium+ adds a 4× reach boost, trending priority and profile spotlight, unlocking at 1M views + 1,000 verified followers + 25 subscribers. Boost helps distribution, never guarantees views or followers.</p>
+ <p className="muted">Free unlocks earning at 5M valid views + 5,000 verified followers + 150 page subscribers at ₹1,000/1M; Plus uses the same unlock at ₹1,500/1M. Premium adds a 2× reach boost, priority replies and trending eligibility, unlocking at 2M views + 2,500 verified followers + 75 subscribers at ₹2,000/1M; Premium+ adds a 4× reach boost, trending priority and profile spotlight, unlocking at 1M views + 1,000 verified followers + 25 subscribers at ₹3,000/1M; Ultra uses the same unlock at ₹4,000/1M. Boost helps distribution, never guarantees views or followers.</p>
  <label>Your plan<select value={planId} onChange={e=>setPlanId(e.target.value)}>
  {EARNING_PLANS.map(p=><option key={p.id} value={p.id}>{p.name} — {p.spend>0?`${inr(p.spend)} + GST = ${inrExact(totalWithGst(p.spend))}/month`:"₹0/month"} · {inr(p.rate)}/1M views</option>)}
  </select></label>

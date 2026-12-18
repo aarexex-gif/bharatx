@@ -3,7 +3,7 @@ import {useState} from "react";
 import Link from "next/link";
 const CATS:[string,[string,string][]][]=[
 [" Earning & Monetization",[
-["How do I earn?","Free: unlock at 5M valid views/30 days + 5,000 verified followers + 150 page subscribers, then ₹2,000/1M valid views (Free program limit ₹10,000/month). Premium ₹299+GST=₹352.82: 2M + 2,500 + 75, then ₹4,000/1M. Premium+ ₹899+GST=₹1,060.82: 1M + 1,000 + 25, then ₹6,000/1M. Creator subscriptions 90% to you, UPI tips 100% year one. Payout from ₹500. Estimate, not guarantee."],
+["How do I earn?","Free: unlock at 5M valid views/30 days + 5,000 verified followers + 150 page subscribers, then ₹1,000/1M valid views (Free program limit ₹10,000/month). Plus ₹149+GST=₹175.82: 5M + 5,000 + 150, then ₹1,500/1M. Premium ₹299+GST=₹352.82: 2M + 2,500 + 75, then ₹2,000/1M. Premium+ ₹899+GST=₹1,060.82: 1M + 1,000 + 25, then ₹3,000/1M. Ultra ₹2,499+GST=₹2,948.82: 1M + 1,000 + 25, then ₹4,000/1M. Creator subscriptions 90% to you, UPI tips 100% year one. Payout from ₹500. Estimate, not guarantee."],
 ["What views count?","Only ad-validated views: logged-in, real, unique viewers on original content, rolling 30 days. Logged-out, bot, repeat/self, bought traffic and copied content excluded."],
 ["How are payouts reviewed?","First payout manually reviewed. Total creator view payouts capped at 40% of previous month's real platform revenue; if claims exceed pool, pro-rata shared. Statement shows calculation."],
 ["Do paid plans get more reach?","Premium 2× reach + priority replies. Premium+/Ultra 4× + trending priority + spotlight. Boost improves distribution opportunity, never guarantees views/followers/earnings."]]],

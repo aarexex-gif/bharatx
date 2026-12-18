@@ -34,7 +34,8 @@ export default function Studio() {
  const [age, setAge] = useState(false); const [months, setMonths] = useState(6);
  const [followers, setFollowers] = useState(717); const [views, setViews] = useState(5320000);
  const [subs, setSubs] = useState(75); const [plan, setPlan] = useState("premium");
- const req = plan === "free" ? { v: 5000000, f: 5000, s: 150 } : plan === "premium" ? { v: 2000000, f: 2500, s: 75 } : { v: 1000000, f: 1000, s: 25 };
+ const req = plan === "free" || plan === "plus" ? { v: 5000000, f: 5000, s: 150 } : plan === "premium" ? { v: 2000000, f: 2500, s: 75 } : { v: 1000000, f: 1000, s: 25 };
+ const rate = plan === "free" ? "₹1,000/1M" : plan === "plus" ? "₹1,500/1M" : plan === "premium" ? "₹2,000/1M" : plan === "premium_plus" ? "₹3,000/1M" : "₹4,000/1M";
  const checks: [string, boolean, string][] = [
  ["18+ years old", age, age ? "Done" : "Please confirm"],
  ["Account 3+ months old, complete profile (name, bio, photo, header)", months >= 3, months + " months"],
@@ -68,7 +69,7 @@ export default function Studio() {
  <p className="muted">On X, Original Content Rewards require Premium + 500 verified followers + 500K verified impressions (90 days). On BharatX, earning unlocks by your plan — even on Free, with no card. Meeting the checklist does not guarantee approval; original-content review applies.</p>
  <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,190px),1fr))" }}>
  <label>Your plan<select value={plan} onChange={e => setPlan(e.target.value)}>
- <option value="free">Free — ₹0</option><option value="premium">Premium — ₹352.82/mo incl. GST</option><option value="premium_plus">Premium+ — ₹1,060.82/mo incl. GST</option>
+ <option value="free">Free — ₹0 · ₹1,000/1M</option><option value="plus">Plus — ₹175.82/mo incl. GST · ₹1,500/1M</option><option value="premium">Premium — ₹352.82/mo incl. GST · ₹2,000/1M</option><option value="premium_plus">Premium+ — ₹1,060.82/mo incl. GST · ₹3,000/1M</option><option value="ultra">Ultra — ₹2,948.82/mo incl. GST · ₹4,000/1M</option>
  </select></label>
  <label>Account age (months)<input type="number" min={0} value={months} onChange={e => setMonths(Math.max(0, +e.target.value || 0))} /></label>
  <label>Valid views / 30 days<input type="number" min={0} value={views} onChange={e => setViews(Math.max(0, +e.target.value || 0))} /></label>
@@ -79,7 +80,7 @@ export default function Studio() {
  <ul className="elig-list">
  {checks.map(([label, ok, val]) => <li key={label}><span className={ok ? "elig-ok" : "elig-no"}>{ok ? "✓" : "○"}</span><span>{label}</span><small>{val}</small></li>)}
  </ul>
- <p className="muted">Qualified views = real, unique views on original posts. Bot/fake/copied views and self-viewing rings = no payout. Payouts from ₹500, monthly via UPI/bank. Estimates are not guarantees.</p>
+ <p className="muted">View earning rate for the selected plan: {rate} valid views after unlock. Qualified views = real, unique views on original posts. Bot/fake/copied views and self-viewing rings = no payout. Payouts from ₹500, monthly via UPI/bank. Estimates are not guarantees.</p>
  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
  <Link className="btn" href="/pricing">{plan === "free" ? "See earning plans" : "Become a Premium Creator"}</Link>
  <Link className="btn2" href="/pricing">Earning calculator</Link>

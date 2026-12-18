@@ -45,6 +45,17 @@ export const DISTRIBUTION: Record<EarningPlanId, DistributionPolicy> = {
  detail:
  "Organic follower and Explore discovery."
  },
+ plus: {
+ plan: "plus",
+ rankingWeight: 0.35,
+ exploreShare: "limited",
+ trendingEligible: false,
+ priorityReplies: false,
+ dailyNonFollowerBudget: 25_000,
+ label: "Starter reach",
+ detail:
+ "Organic follower and Explore discovery."
+ },
  premium: {
  plan: "premium",
  rankingWeight: 2,
@@ -67,10 +78,21 @@ export const DISTRIBUTION: Record<EarningPlanId, DistributionPolicy> = {
  detail:
  "4x ranking weight, maximum Explore distribution, trending-eligibility priority, profile spotlight and the largest daily non-follower distribution budget.",
  },
+ ultra: {
+ plan: "ultra",
+ rankingWeight: 4,
+ exploreShare: "maximum",
+ trendingEligible: true,
+ priorityReplies: true,
+ dailyNonFollowerBudget: 1_000_000,
+ label: "4x reach + priority",
+ detail:
+ "4x ranking weight, maximum Explore distribution, top trending priority, profile spotlight and the largest daily non-follower distribution budget.",
+ },
 };
 
 export function normalizePlan(plan: string | null | undefined): EarningPlanId {
- return plan === "premium" || plan === "premium_plus" ? plan : "free";
+ return plan === "plus" || plan === "premium" || plan === "premium_plus" || plan === "ultra" ? plan : "free";
 }
 
 export function distributionPolicy(plan: string | null | undefined): DistributionPolicy {
@@ -90,8 +112,8 @@ export function reachSlowdownFactor(
  const used = Math.max(0, nonFollowerImpressionsToday) / policy.dailyNonFollowerBudget;
  if (used <= 0.4) return 1;
  if (used <= 1) return policy.plan === "free" ? 0.55 : 0.8;
- if (used <= 2) return policy.plan === "free" ? 0.25 : 0.5;
- return policy.plan === "free" ? 0.1 : 0.3;
+ if (used <= 2) return policy.plan === "free" || policy.plan === "plus" ? 0.25 : 0.5;
+ return policy.plan === "free" || policy.plan === "plus" ? 0.1 : 0.3;
 }
 
 export type RankablePost = {
