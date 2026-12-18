@@ -1640,3 +1640,39 @@ html,body{max-width:100%;overflow-x:clip}
 .login-logo-mobile .bx-jatayu.bx-lockup{width:min(260px,70vw)!important;height:auto!important;margin:0 auto}
 .bx-entry-logo{width:min(80vw,460px)!important;max-height:80dvh;object-fit:contain;
   background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important}
+
+/* ===== Logo shine — continuous glow + shimmer, NO box (18 Dec) =====
+   Glow is drop-shadow: it follows the artwork's alpha silhouette only,
+   never a rectangle. Shimmer is masked by the logo PNG itself, so light
+   sweeps across the bird/X only. Overflow stays visible everywhere so
+   nothing clips the glow into a square edge. */
+.bx-jatayu{position:relative!important;overflow:visible!important;contain:none!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.bx-jatayu img{animation:bxLogoGlow 2.8s ease-in-out infinite!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+@keyframes bxLogoGlow{
+  0%,100%{filter:brightness(1) saturate(1.05)
+    drop-shadow(0 0 5px rgba(249,115,22,.45)) drop-shadow(0 0 10px rgba(34,197,94,.22))}
+  50%{filter:brightness(1.14) saturate(1.22)
+    drop-shadow(0 0 11px rgba(245,185,66,.75)) drop-shadow(0 0 20px rgba(59,130,246,.38))}}
+.bx-jatayu::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.55) 47%,
+    rgba(255,214,120,.40) 52%,transparent 68%);
+  background-size:260% 100%;background-repeat:no-repeat;
+  -webkit-mask-size:contain;mask-size:contain;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+  animation:bxLogoShimmer 2.8s ease-in-out infinite}
+.bx-jatayu.bx-emblem::after{-webkit-mask-image:url("/icons/bharathx-mark.png?v=1");
+  mask-image:url("/icons/bharathx-mark.png?v=1")}
+.bx-jatayu.bx-lockup::after{-webkit-mask-image:url("/icons/bharathx-lockup.png?v=1");
+  mask-image:url("/icons/bharathx-lockup.png?v=1")}
+@keyframes bxLogoShimmer{
+  0%{background-position:130% 0;opacity:0}
+  18%{opacity:1}
+  55%{background-position:-130% 0;opacity:1}
+  72%,100%{background-position:-130% 0;opacity:0}}
+.bx-entry-logo{animation:bxLogoGlow 2.8s ease-in-out infinite!important;
+  background:transparent!important;border:0!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){
+  .bx-jatayu img,.bx-jatayu::after,.bx-entry-logo{animation:none!important}}
