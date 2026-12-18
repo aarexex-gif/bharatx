@@ -1620,3 +1620,23 @@ html,body{max-width:100%;overflow-x:clip}
 .bx-entry-logo{filter:none!important;background:transparent!important;box-shadow:none!important}
 .topbar .logo,.topbar .bx-wordmark,.drawer-logo,.drawer-head,.bx-sidebar-brand,.side-logo{
   overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
+
+/* ===== BharathX logo trial (18 Dec) — transparent, NO box =====
+   Emblem is wide (560x395), lockup 880x762: height auto, never a
+   square tile, no border/background/shadow/mask/clip anywhere. */
+.bx-jatayu{background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow:visible!important;contain:none!important;line-height:0}
+.bx-jatayu img{width:100%!important;height:auto!important;object-fit:contain!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  filter:none!important;animation:none!important;transform:none!important;
+  -webkit-mask-image:none!important;mask-image:none!important}
+.topbar .logo{max-width:none!important;overflow:visible!important;background:transparent!important}
+.topbar .bx-jatayu{width:60px!important;height:auto!important}
+.drawer-logo{max-width:none!important;overflow:visible!important;background:transparent!important}
+.drawer-logo .bx-jatayu{width:72px!important;height:auto!important}
+.bx-jatayu.bx-mark-side{width:124px!important;height:auto!important}
+@media(max-width:1024px){.bx-jatayu.bx-mark-side{width:64px!important;height:auto!important}}
+.login-wordmark .bx-jatayu.bx-lockup{width:min(320px,74vw)!important;height:auto!important;margin:0 auto}
+.login-logo-mobile .bx-jatayu.bx-lockup{width:min(260px,70vw)!important;height:auto!important;margin:0 auto}
+.bx-entry-logo{width:min(80vw,460px)!important;max-height:80dvh;object-fit:contain;
+  background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important}
