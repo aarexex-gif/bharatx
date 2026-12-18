@@ -23,7 +23,7 @@ export const metadata: Metadata = {
  openGraph: { title: "BharatX — India's own X", description: "India's own social platform. Long posts, Articles, live trending. Creators earn from 1M views.", type: "website", locale: "en_IN", siteName: "BharatX" },
  twitter: { card: "summary_large_image", title: "BharatX", description: "India's own X — creators earn from 1M views" },
  robots: { index: true, follow: true },
- icons: { icon: "/icons/icon-192.png", shortcut: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+ icons: { icon: "/icons/favicon.png?v=1", shortcut: "/icons/favicon.png?v=1", apple: "/icons/apple-touch-icon.png?v=2" },
 };
 // Apply saved theme before first paint (no flash).
 const themeInit = `try{var v=['clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v4');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
