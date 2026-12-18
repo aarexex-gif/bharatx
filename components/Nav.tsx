@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/Logo";
 import { useEffect, useRef, useState } from "react";
 import { supabase, toAuthUserInfo, upsertOwnProfile, markSignedIn, clearSignedIn, type AuthUserInfo } from "@/lib/supabase";
+import { clearDemoCookies, isDemoUser, loadDemoUser } from "@/lib/demo";
 import { PROFILE_EVENT, loadLocalProfile, fetchOwnProfile, type BharatProfile } from "@/lib/profile";
 
 // Session-aware chrome: avatar/name/Sign out when signed in via Supabase
@@ -15,15 +16,20 @@ let cachedUser: AuthUserInfo | null = null;
 let authStarted = false;
 const authListeners = new Set<(u: AuthUserInfo | null) => void>();
 function startAuth() {
- if (authStarted || !supabase) return;
+ if (authStarted) return;
  authStarted = true;
  const emit = (u: AuthUserInfo | null) => { cachedUser = u; authListeners.forEach((f) => f(u)); };
+ // Reviewer demo session (no Supabase user) shows immediately; a real
+ // Supabase session, when present, takes precedence over it.
+ const demo = loadDemoUser();
+ if (demo) emit(demo);
+ if (!supabase) return;
  supabase.auth.getSession().then(({ data }) => {
- emit(toAuthUserInfo(data.session?.user ?? null));
+ emit(toAuthUserInfo(data.session?.user ?? null) ?? loadDemoUser());
  if (data.session) { markSignedIn(); upsertOwnProfile().catch(() => false); }
  }).catch(() => {});
  supabase.auth.onAuthStateChange((_e, session) => {
- emit(toAuthUserInfo(session?.user ?? null));
+ emit(toAuthUserInfo(session?.user ?? null) ?? loadDemoUser());
  if (session) markSignedIn();
  });
 }
@@ -47,6 +53,7 @@ function emitProfile(p: BharatProfile | null) { cachedProfile = p; profileListen
 function startProfile() {
  if (profileStarted) return;
  profileStarted = true;
+ if (loadDemoUser()) return; // demo identity is fixed; never show owner's local profile
  const local = loadLocalProfile();
  if (local) emitProfile(local);
  fetchOwnProfile().then((db) => { if (db) emitProfile(db); }).catch(() => {});
@@ -64,7 +71,9 @@ function useEditedProfile(): BharatProfile | null {
 }
 
 async function signOut() {
- await supabase?.auth.signOut();
+ await supabase?.auth.signOut().catch(() => {});
+ await fetch("/api/demo-login", { method: "DELETE" }).catch(() => {});
+ clearDemoCookies();
  clearSignedIn();
  window.location.href = "/login";
 }
@@ -154,7 +163,7 @@ const isAuthScreen = (path: string) => path === "/login" || path.startsWith("/au
 export function TopBar() {
  const authUser = useAuthUser();
  const edited = useEditedProfile();
- const user = authUser && edited ? { ...authUser, name: edited.name, avatar: edited.avatarUrl ?? authUser.avatar } : authUser;
+ const user = authUser && edited && !isDemoUser(authUser) ? { ...authUser, name: edited.name, avatar: edited.avatarUrl ?? authUser.avatar } : authUser;
  const path = usePathname() || "/";
  const [drawerOpen, setDrawerOpen] = useState(false);
  useEffect(() => { setDrawerOpen(false); }, [path]);
@@ -176,7 +185,7 @@ export function TopBar() {
  const base = h.split("#")[0];
  return base === "/" ? path === "/" : path.startsWith(base) && !h.includes("#");
  };
- const handle = edited?.username ? "@" + edited.username : user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex";
+ const handle = user?.handle || (edited?.username ? "@" + edited.username : user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex");
  return (
  <>
  <header className="topbar">
@@ -231,7 +240,7 @@ export function TopBar() {
 export function SideBar() {
  const authUser = useAuthUser();
  const edited = useEditedProfile();
- const user = authUser && edited ? { ...authUser, name: edited.name, avatar: edited.avatarUrl ?? authUser.avatar } : authUser;
+ const user = authUser && edited && !isDemoUser(authUser) ? { ...authUser, name: edited.name, avatar: edited.avatarUrl ?? authUser.avatar } : authUser;
  const path = usePathname() || "/";
  const [moreOpen, setMoreOpen] = useState(false);
  useEffect(() => { setMoreOpen(false); }, [path]);
@@ -241,7 +250,7 @@ export function SideBar() {
  const base = h.split("#")[0];
  return base === "/" ? path === "/" : path.startsWith(base) && !h.includes("#");
  };
- const handle = edited?.username ? "@" + edited.username : user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex";
+ const handle = user?.handle || (edited?.username ? "@" + edited.username : user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex");
  return (
  <aside className="sidebar">
  <Link className="side-logo" href="/" aria-label="BharatX home">

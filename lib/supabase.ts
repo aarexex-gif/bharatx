@@ -91,7 +91,7 @@ export async function upsertOwnProfile(): Promise<boolean> {
  return false;
 }
 
-export type AuthUserInfo = { id: string; name: string; email: string | null; avatar: string | null };
+export type AuthUserInfo = { id: string; name: string; email: string | null; avatar: string | null; handle?: string };
 
 export function toAuthUserInfo(user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> } | null): AuthUserInfo | null {
  if (!user) return null;

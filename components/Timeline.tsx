@@ -3,6 +3,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { fetchDbPosts, insertDbPost, supabase, supabaseConfigured, toAuthUserInfo } from "@/lib/supabase";
 import { rankFeed } from "@/lib/reach";
 import { PROFILE_EVENT, loadLocalProfile, fetchOwnProfile, type BharatProfile } from "@/lib/profile";
+import { DEMO_USER, loadDemoUser } from "@/lib/demo";
 
 type Post = { id: string; name: string; handle: string; text: string; likes: number; authorPlan?: string; liked?: boolean; reposted?: boolean; bookmarked?: boolean; demo?: boolean; pinned?: boolean; createdAt: string };
 
@@ -77,9 +78,16 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  })));
  }).catch(() => {});
  supabase?.auth.getSession().then(({ data }) => {
+ if (loadDemoUser()) return;
  const info = toAuthUserInfo(data.session?.user ?? null);
  if (info) setMe((m) => ({ ...m, name: info.name, avatar: info.avatar }));
  }).catch(() => {});
+ // Reviewer demo identity is fixed — never the owner's local profile.
+ if (loadDemoUser()) {
+ setMe({ name: DEMO_USER.name, avatar: null, handle: DEMO_USER.handle || "@bharatx_reviewer" });
+ if (window.location.hash === "#composer") inputRef.current?.focus();
+ return;
+ }
  // Edited profile wins over Google metadata; updates instantly on save.
  const applyProfile = (prof: BharatProfile | null) => {
  if (prof) setMe({ name: prof.name, avatar: prof.avatarUrl, handle: "@" + prof.username });

@@ -5,6 +5,13 @@ import {
  type BharatProfile, PROFILE_EVENT, loadLocalProfile, fetchOwnProfile,
  saveProfile, checkUsernameAvailable, usernameError, normalizeUsername, imageToDataUrl,
 } from "@/lib/profile";
+import { loadDemoUser } from "@/lib/demo";
+
+const DEMO_PROFILE: BharatProfile = {
+ name: "BharatX Reviewer", username: "bharatx_reviewer",
+ bio: "Official BharatX reviewer account for platform verification.",
+ location: "India", avatarUrl: null, bannerUrl: null,
+};
 
 const FALLBACK: BharatProfile = {
  name: seed.name, username: normalizeUsername(seed.handle), bio: seed.bio,
@@ -19,10 +26,12 @@ export default function EditProfile() {
  const [error, setError] = useState("");
  const [note, setNote] = useState("");
  const [usernameState, setUsernameState] = useState<"" | "checking" | "free" | "taken">("");
+ const [isDemo, setIsDemo] = useState(false);
  const avatarInput = useRef<HTMLInputElement>(null);
  const bannerInput = useRef<HTMLInputElement>(null);
 
  useEffect(() => {
+ if (loadDemoUser()) { setIsDemo(true); setP(DEMO_PROFILE); setDraft(DEMO_PROFILE); return; }
  const local = loadLocalProfile();
  if (local) setP(local);
  fetchOwnProfile().then((db) => { if (db) setP(db); }).catch(() => {});
@@ -93,21 +102,21 @@ export default function EditProfile() {
  {p.avatarUrl
  ? <img className="avatar profile-avatar-img" src={p.avatarUrl} alt={p.name} referrerPolicy="no-referrer" />
  : <div className="avatar" aria-hidden="true">{initial}</div>}
- <button type="button" className="btn2 edit-profile-btn"
+ {!isDemo && <button type="button" className="btn2 edit-profile-btn"
  onClick={() => { setDraft(p); setError(""); setNote(""); setOpen(true); }}>
  Edit profile
- </button>
+ </button>}
  </div>
  <h1 className="profile-name">{p.name} <span className="badge">✓</span></h1>
  <p className="muted profile-handle">@{p.username}</p>
  {p.bio && <p className="profile-bio">{p.bio}</p>}
  <p className="muted profile-meta">{p.location ? ` ${p.location} · ` : ""}{seed.joined}</p>
  <p className="profile-counts">
- <span><b>{seed.following}</b> <span className="muted">Following</span></span>
- <span><b>{seed.followers}</b> <span className="muted">Followers</span></span>
+ <span><b>{isDemo ? 0 : seed.following}</b> <span className="muted">Following</span></span>
+ <span><b>{isDemo ? 0 : seed.followers}</b> <span className="muted">Followers</span></span>
  </p>
  <div className="profile-badges">
- <span className="pill"> Bharat Premium</span>
+ <span className="pill">{isDemo ? "Reviewer account" : " Bharat Premium"}</span>
  </div>
  <nav className="profile-tabs" aria-label="Profile sections">
  {["Posts", "Articles", "Highlights", "Bookmarks"].map((t, i) => (

@@ -3,7 +3,32 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase, markSignedIn, upsertOwnProfile } from "@/lib/supabase";
+import { isDemoEmail, loadDemoUser, tryDemoLogin } from "@/lib/demo";
 import { Wordmark } from "@/components/Logo";
+
+// Turn auth errors into a clear, user-facing reason (no provider/internal
+// wording). The old generic "Account could not be created" hid the real
+// cause — usually email confirmation, an existing account, or rate limits.
+function friendlyAuthError(message: string, mode: "signin" | "signup"): string {
+ const m = message.toLowerCase();
+ if (/already registered|already exists|user already/.test(m))
+ return "This email already has an account. Use Sign in with email instead.";
+ if (/email not confirmed|not confirmed|confirm your email/.test(m))
+ return "Please confirm your email first — check your inbox for the confirmation link, then sign in.";
+ if (/rate limit|too many|over_email_send_rate_limit/.test(m))
+ return "Too many attempts right now. Please wait a few minutes and try again.";
+ if (/signups not allowed|signup.*disabled|not allowed for this instance/.test(m))
+ return "Email sign-up is currently unavailable. Please continue with Google.";
+ if (/invalid.*email|email.*invalid|unable to validate email/.test(m))
+ return "Please enter a valid email address.";
+ if (/password/.test(m))
+ return "Password does not meet the requirements. Use at least 8 characters with letters and numbers.";
+ if (/invalid login credentials|invalid credentials/.test(m))
+ return "Email or password is incorrect. Please check and try again.";
+ return mode === "signup"
+ ? "Account could not be created. Please check your email and password and try again."
+ : "Sign-in didn't complete. Please check your email and password and try again.";
+}
 
 function GoogleMark() {
  return (
@@ -36,6 +61,7 @@ export default function Login() {
  useEffect(() => {
  if (new URLSearchParams(window.location.search).get("error"))
  setMsg("Sign-in didn't complete. Please tap Continue with Google and try again.");
+ if (loadDemoUser()) { markSignedIn(); router.replace("/"); return; }
  if (!supabase) return;
  supabase.auth.getSession().then(({ data }) => {
  if (data.session) { markSignedIn(); router.replace("/"); }
@@ -57,12 +83,23 @@ export default function Login() {
 
  async function emailSignIn(e: React.FormEvent) {
  e.preventDefault();
- if (!supabase) { setMsg("Sign-in is temporarily unavailable. Please try again shortly."); return; }
  setEmailBusy(true); setMsg("");
+ // Reviewer demo account: verified server-side, no email confirmation
+ // needed (the demo mailbox is not a real inbox). See lib/demo.ts.
+ if (isDemoEmail(email) && await tryDemoLogin(email, password)) {
+ markSignedIn();
+ router.replace("/");
+ return;
+ }
+ if (!supabase) {
+ setEmailBusy(false);
+ setMsg("Sign-in is temporarily unavailable. Please try again shortly.");
+ return;
+ }
  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
  if (error) {
  setEmailBusy(false);
- setMsg("Email or password is incorrect. Please check and try again.");
+ setMsg(friendlyAuthError(error.message, "signin"));
  return;
  }
  await upsertOwnProfile();
@@ -71,26 +108,49 @@ export default function Login() {
  }
 
  async function emailSignUp() {
- if (!supabase) { setMsg("Sign-up is temporarily unavailable. Please try again shortly."); return; }
  if (!email.trim() || password.length < 8) {
  setMsg("Enter your email and a password of at least 8 characters to create an account.");
  return;
  }
  setEmailBusy(true); setMsg("");
+ // The reviewer demo account already exists — "Create account" with the
+ // demo credentials simply signs in to it instead of failing in Supabase
+ // email confirmation.
+ if (isDemoEmail(email)) {
+ if (await tryDemoLogin(email, password)) {
+ markSignedIn();
+ router.replace("/");
+ return;
+ }
+ setEmailBusy(false);
+ setMsg("Email or password is incorrect. Please check and try again.");
+ return;
+ }
+ if (!supabase) {
+ setEmailBusy(false);
+ setMsg("Sign-up is temporarily unavailable. Please try again shortly.");
+ return;
+ }
  const { data, error } = await supabase.auth.signUp({
  email: email.trim(),
  password,
  options: { emailRedirectTo: window.location.origin + "/auth/callback" },
  });
  setEmailBusy(false);
- if (error) { setMsg("Account could not be created. Please try again."); return; }
+ if (error) { setMsg(friendlyAuthError(error.message, "signup")); return; }
  if (data.session) {
  await upsertOwnProfile();
  markSignedIn();
  router.replace("/");
  return;
  }
- setMsg("Account created. Please confirm your email, then sign in.");
+ // With email confirmation on, Supabase returns an obfuscated user with no
+ // identities when the email is already registered.
+ if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+ setMsg("This email already has an account. Use Sign in with email instead.");
+ return;
+ }
+ setMsg("Account created. Please confirm your email — check your inbox for the confirmation link — then sign in.");
  }
 
  return (

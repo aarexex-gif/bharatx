@@ -1,4 +1,8 @@
--- BharatX reviewer test account setup (run once in Supabase SQL editor)
+-- BharatX reviewer test account setup (OPTIONAL — no longer required)
+-- Demo login now works without a Supabase auth user: the password is
+-- verified server-side in app/api/demo-login because the demo mailbox is
+-- not a real inbox and can never complete Supabase "Confirm email".
+-- Run this only if you also want a real Supabase user + profile row.
 -- Step 1 (Dashboard): Authentication -> Users -> Add user
 --   Email: reviewer@bharatx.app
 --   Password: (the password shared privately with the reviewer)
