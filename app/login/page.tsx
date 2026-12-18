@@ -66,7 +66,7 @@ export default function Login() {
  <div className="login-wordmark"><Wordmark target="primary" /></div>
  <p className="login-tagline">India's own X.<br />Premium features, <em>free for everyone.</em></p>
  <ul className="login-points">
- <li><CheckIcon /> Long posts, Articles &amp; BharatAI</li>
+ <li><CheckIcon /> Long posts, Articles &amp; Communities</li>
  <li><CheckIcon /> Live trending from across India</li>
  <li><CheckIcon /> Creators earn from 1M views</li>
  </ul>

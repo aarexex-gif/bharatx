@@ -80,7 +80,6 @@ const ICONS: Record<string, React.ReactNode> = {
  home: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M9.5 21v-6h5v6" /></>,
  explore: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></>,
  news: <><rect x="3" y="4" width="15" height="16" rx="2" /><path d="M18 8h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2" /><path d="M7 8h7M7 12h7M7 16h5" /></>,
- ai: <><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></>,
  messages: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
  bookmarks: <path d="M6 3h12v18l-6-4.5L6 21z" />,
  communities: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5" /><circle cx="17.5" cy="9" r="2.8" /><path d="M17 15.2c2.4.3 4 1.9 4.6 4.3" /></>,
@@ -139,7 +138,6 @@ const MORE: [string, string, string][] = [
  ["/news", "Live News 24/7", "news"],
  ["/analytics", "Analytics", "analytics"],
  ["/settings", "Settings and privacy", "settings"],
- ["/developers", "Developer Docs", "studio"],
  ["/help", "Help", "help"],
 ];
 /** Every section, in drawer order — nothing is desktop-only. */

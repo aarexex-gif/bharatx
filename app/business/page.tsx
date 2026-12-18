@@ -36,7 +36,7 @@ export default function Page(){return(<main className="wrap business-page">
 <tbody>
 <tr><td><b>Who it is for</b></td><td>Individuals and creators</td><td>Companies, brands, nonprofits, organisations</td></tr>
 <tr><td><b>Badge</b></td><td>Premium checkmark on your personal profile</td><td>Gold verified organisation badge + square avatar</td></tr>
-<tr><td><b>Main benefit</b></td><td>Reach boost, BharatAI power, creator earning unlock</td><td>Trust, brand protection, team badges, advertising</td></tr>
+<tr><td><b>Main benefit</b></td><td>Reach boost and creator earning unlock</td><td>Trust, brand protection, team badges, advertising</td></tr>
 <tr><td><b>Earning</b></td><td>Earn from views, subscribers and tips</td><td>No creator payout — businesses earn customers, not view payouts</td></tr>
 <tr><td><b>Team</b></td><td>One personal account</td><td>Affiliate accounts, seats, roles and permissions</td></tr>
 <tr><td><b>Ads</b></td><td>Ad-free scrolling</td><td>Run promoted posts and campaigns</td></tr>

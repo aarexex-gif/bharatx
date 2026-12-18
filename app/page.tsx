@@ -83,7 +83,7 @@ export default function Home() {
  <ul className="premium-points">
  <li>Verified badge &amp; long posts</li>
  <li>Articles, analytics &amp; Lists</li>
- <li>BharatAI assistant</li>
+ <li>Creator earning unlock</li>
  </ul>
  <Link className="btn premium-btn" href="/pricing">See plans &amp; earning</Link>
  </section>

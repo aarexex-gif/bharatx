@@ -38,7 +38,7 @@ export function ArticlesWidget(){
  <button className="btn2" onClick={()=>setOpen(open===a.id?null:a.id)}>{open===a.id?"Close":"Read"}</button></article>))}</div>);
 }
 export function BookmarksWidget(){
- const [folders,setFolders]=useState<string[]>(["Saved","Money","Cricket","AI"]);
+ const [folders,setFolders]=useState<string[]>(["Saved","Money","Cricket","Tech"]);
  const [name,setName]=useState("");const [saved,setSaved]=useState<any[]>([]);
  useEffect(()=>{try{const p=JSON.parse(localStorage.getItem("bharatx-posts")||"[]");setSaved(p.filter((x:any)=>x.bookmarked));const f=localStorage.getItem("bharatx-folders");if(f)setFolders(JSON.parse(f));}catch{}},[]);
  function add(){if(!name.trim())return;const f=[...folders,name.trim()];setFolders(f);localStorage.setItem("bharatx-folders",JSON.stringify(f));setName("");}

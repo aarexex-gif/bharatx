@@ -6,16 +6,16 @@ import { StudioWidget } from "@/components/widgets";
 const TOOLS_GUIDES: [string, string][] = [
  ["The ultimate guide to Articles on BharatX", "Write long-form, build an audience"],
  ["Live Studio: A New Home for Livestreaming", "Spaces and live video, professionally"],
- ["The ultimate guide to BharatAI Imagine images", "AI images for your posts"],
- ["The ultimate guide to BharatAI videos", "Short video ideas and prompts"],
- ["The ultimate guide to BharatAI Bot for creators", "Reply, hook and thread help"],
+ ["The ultimate guide to Threads on BharatX", "Hooks, threads and replies that grow"],
+ ["The ultimate guide to short videos", "Short video ideas for creators"],
+ ["The ultimate guide to Communities", "Build a loyal audience"],
  ["The ultimate guide to clipping", "Cut viral clips from live video"],
 ];
 const MONEY_GUIDES: [string, string][] = [
  ["Original Content Rewards Program", "Earn from original posts"],
  ["The ultimate guide to Creator Subscriptions", "Monthly fan income, 90% is yours"],
  ["The ultimate guide to Exclusive Threads", "Exclusive content for subscribers"],
- ["BharatAI Imagine Contest", "Creator contests coming soon"],
+ ["Creator Contest", "Creator contests coming soon"],
 ];
 
 function Row({ icon, title, sub, badge, href }: { icon: string; title: string; sub?: string; badge?: string; href: string }) {
@@ -59,7 +59,6 @@ export default function Studio() {
  <Row icon="▣" title="Live Studio" sub="Go live professionally" href="/spaces" />
  <Row icon="▥" title="Analytics" sub="Views, engagement, earning" href="/analytics" />
  <Row icon="✎" title="Articles" sub="Long-form writing" href="/articles" />
- <Row icon="✦" title="BharatAI for creators" sub="Hooks, threads, images, fact-check" href="/ai" />
  <Row icon="▤" title="Creator Academy" sub="Tips and guides for creators" badge="New" href="#academy" />
  </div>
 
@@ -97,7 +96,7 @@ export default function Studio() {
  </div>
  <div className="academy-list" key={tab}>
  {(tab === "tools" ? TOOLS_GUIDES : MONEY_GUIDES).map(([t, s]) => (
- <Link key={t} href="/ai" className="academy-row">
+ <Link key={t} href="/help" className="academy-row">
  <span className="academy-thumb" aria-hidden="true">{t.replace("The ultimate guide to ", "").slice(0, 18)}</span>
  <span><b>{t}</b><small>{s}</small></span>
  </Link>

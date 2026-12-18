@@ -108,7 +108,6 @@ export default function EditProfile() {
  </p>
  <div className="profile-badges">
  <span className="pill"> Bharat Premium</span>
- <span className="pill"> BharatAI Pro</span>
  </div>
  <nav className="profile-tabs" aria-label="Profile sections">
  {["Posts", "Articles", "Highlights", "Bookmarks"].map((t, i) => (

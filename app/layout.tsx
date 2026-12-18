@@ -18,9 +18,9 @@ const base = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatx.vercel.app";
 export const metadata: Metadata = {
  metadataBase: new URL(base),
  title: { default: "BharatX — India's own X", template: "%s · BharatX" },
- description: "Premium features free or cheaper than X. Creators earn from 1M views. BharatAI, live trending, Articles, Spaces.",
+ description: "Premium features free or cheaper than X. Creators earn from 1M views. Live trending, Articles, Spaces.",
  keywords: ["BharatX", "India social media", "creator earning", "X alternative India"],
- openGraph: { title: "BharatX — India's own X", description: "India's own social platform. Long posts, Articles, BharatAI, live trending. Creators earn from 1M views.", type: "website", locale: "en_IN", siteName: "BharatX" },
+ openGraph: { title: "BharatX — India's own X", description: "India's own social platform. Long posts, Articles, live trending. Creators earn from 1M views.", type: "website", locale: "en_IN", siteName: "BharatX" },
  twitter: { card: "summary_large_image", title: "BharatX", description: "India's own X — creators earn from 1M views" },
  robots: { index: true, follow: true },
  icons: { icon: "/icons/icon-192.png", shortcut: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
