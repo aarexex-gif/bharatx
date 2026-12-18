@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 export const THEMES = [
+ { id: "glass", name: "Glass", bg: "#e9eff8", accent: "#f97316" },
  { id: "clean-light", name: "Clean Light", bg: "#ffffff", accent: "#f97316" },
  { id: "bharat-black", name: "Bharat Black", bg: "#000000", accent: "#ff9933" },
  { id: "dim-blue", name: "Dim Blue", bg: "#15202b", accent: "#1d9bf0" },
@@ -17,15 +18,15 @@ export function applyTheme(id: string) {
  const root = document.documentElement;
  root.classList.add("theme-switching");
  root.dataset.theme = t.id;
- root.style.colorScheme = t.id === "clean-light" ? "light" : "dark";
+ root.style.colorScheme = t.id === "clean-light" || t.id === "glass" ? "light" : "dark";
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
- try { localStorage.setItem("bharatx-theme-v4", t.id); } catch {}
+ try { localStorage.setItem("bharatx-theme-v5", t.id); } catch {}
  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
 }
 
 /** Theme picker — Settings > Appearance only (never in headers). */
 export default function ThemePicker() {
- const [theme, setTheme] = useState("clean-light");
+ const [theme, setTheme] = useState("glass");
  useEffect(() => {
  const current = document.documentElement.dataset.theme;
  if (current && THEMES.some((t) => t.id === current)) setTheme(current);

@@ -15,6 +15,12 @@ const seed: Post[] = [
  { id: "4", name: "Money Samjho", handle: "@moneysamjho", authorPlan: "free", text: "₹500/day leak = ₹15,000/month. See every rupee. Stop leaks. Build buffer.", likes: 589, demo: true, createdAt: "6h" },
 ];
 
+const PINNED_TEXT = seed[0].text;
+function normalizePosts(list: Post[]): Post[] {
+ return list.map((p) => (p.id === "1" || /jahan har Premium|sabke liye FREE hai/i.test(p.text))
+ ? { ...p, pinned: true, createdAt: "Pinned", text: PINNED_TEXT } : p);
+}
+
 const AVATAR_COLORS = ["#f97316", "#0ea5e9", "#22c55e", "#a855f7", "#ec4899", "#eab308"];
 function PostAvatar({ name }: { name: string }) {
  const color = AVATAR_COLORS[(name.charCodeAt(0) || 0) % AVATAR_COLORS.length];
@@ -68,14 +74,14 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  useEffect(() => {
  try {
  const saved = localStorage.getItem("bharatx-posts");
- if (saved) setPosts(JSON.parse(saved));
+ if (saved) setPosts(normalizePosts(JSON.parse(saved)));
  } catch {}
  // Real DB timeline when Supabase env is configured; demo seed otherwise.
  fetchDbPosts().then((rows) => {
- if (rows && rows.length) setPosts(rows.map((r) => ({
+ if (rows && rows.length) setPosts(normalizePosts(rows.map((r) => ({
  id: r.id, name: r.profiles?.name || "BharatX user", handle: r.profiles?.handle || "@user",
  text: r.body, likes: r.likes || 0, authorPlan: r.profiles?.plan || "free", createdAt: new Date(r.created_at).toLocaleDateString("en-IN"),
- })));
+ }))));
  }).catch(() => {});
  supabase?.auth.getSession().then(({ data }) => {
  if (loadDemoUser()) return;

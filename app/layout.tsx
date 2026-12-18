@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { TopBar, BottomNav, AppShell, SiteFooter } from "@/components/Nav";
 import Splash from "@/components/Splash";
+import CursorGlass from "@/components/CursorGlass";
 import { Inter } from "next/font/google";
 
 // X uses its proprietary TwitterChirp. Inter is the closest legal free
@@ -26,13 +27,14 @@ export const metadata: Metadata = {
  icons: { icon: "/icons/favicon.png?v=1", shortcut: "/icons/favicon.png?v=1", apple: "/icons/apple-touch-icon.png?v=2" },
 };
 // Apply saved theme before first paint (no flash).
-const themeInit = `try{var v=['clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v4');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
+const themeInit = `try{var v=['glass','clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v5');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
 // Code entry animation: transparent Jatayu layers, bird flies forward (components/Splash.tsx).
 export default function RootLayout({ children }: { children: React.ReactNode }) {
  return (
- <html lang="en" data-theme="clean-light" className={inter.variable} suppressHydrationWarning>
+ <html lang="en" data-theme="glass" className={inter.variable} suppressHydrationWarning>
  <body>
  <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+ <CursorGlass />
  <Splash />
  <TopBar />
  <AppShell>{children}</AppShell>
