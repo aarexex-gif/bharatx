@@ -2,7 +2,6 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { TopBar, BottomNav, AppShell, SiteFooter } from "@/components/Nav";
 import Splash from "@/components/Splash";
-import CursorGlass from "@/components/CursorGlass";
 import { Inter } from "next/font/google";
 
 // X uses its proprietary TwitterChirp. Inter is the closest legal free
@@ -34,7 +33,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
  <html lang="en" data-theme="glass" className={inter.variable} suppressHydrationWarning>
  <body>
  <script dangerouslySetInnerHTML={{ __html: themeInit }} />
- <CursorGlass />
  <Splash />
  <TopBar />
  <AppShell>{children}</AppShell>

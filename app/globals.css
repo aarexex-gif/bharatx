@@ -1775,3 +1775,80 @@ html[data-theme="glass"] .card:hover{transform:translateY(-2px);
   .cursor-glass{display:none}
   html[data-theme="glass"] .card:hover{transform:none}
 }
+
+/* ===== Neat & clean fix (18 Dec evening) =====
+   Owner: drawer/More overlapped the sidebar text, X logo too big,
+   bubble tags to change, smooth transitions — NOT a cursor bubble.
+   Glass stays, but surfaces are near-solid so nothing shows through. */
+.cursor-glass{display:none!important}
+html[data-theme="glass"] body::before{
+  background:
+    radial-gradient(640px 440px at 8% -8%,rgba(249,115,22,.10),transparent 62%),
+    radial-gradient(680px 480px at 96% 0%,rgba(59,130,246,.10),transparent 62%),
+    radial-gradient(600px 480px at 55% 110%,rgba(34,197,94,.08),transparent 62%),
+    linear-gradient(160deg,#f8fafc 0%,#eef3f9 52%,#e7eef7 100%)}
+html[data-theme="glass"] .topbar,
+html[data-theme="glass"] .bottomnav,
+html[data-theme="glass"] .home-tabs{background:rgba(255,255,255,.82)!important}
+html[data-theme="glass"] .sidebar{background:rgba(255,255,255,.66)}
+html[data-theme="glass"] .home-center{background:rgba(255,255,255,.48)}
+html[data-theme="glass"] .card,
+html[data-theme="glass"] .rail-card,
+html[data-theme="glass"] .login-card{background:rgba(255,255,255,.74)}
+/* Overlays: solid glass — underlying text can never show through */
+.drawer,.side-more,.theme-pop,.edit-card{
+  background:rgba(255,255,255,.96)!important;color:#0f172a;
+  backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid rgba(15,23,42,.10)!important;
+  box-shadow:0 24px 64px rgba(15,23,42,.20),inset 0 1px 0 rgba(255,255,255,.9)!important}
+.drawer-layer{z-index:120}
+.side-more{z-index:110;border-radius:16px;padding:8px}
+.theme-pop{z-index:110}
+.drawer-backdrop{background:rgba(15,23,42,.42)}
+.side-more-link,.drawer-link{border-radius:12px}
+.side-more-link:hover,.drawer-link:hover{background:rgba(249,115,22,.08)!important}
+/* Logo: small and convenient everywhere */
+.bx-jatayu.bx-mark-side{width:64px!important;height:auto!important}
+@media(max-width:1024px){.bx-jatayu.bx-mark-side{width:44px!important}}
+.bx-bharat{font-size:18px!important}
+.side-logo{padding:8px 12px 12px!important;gap:2px!important}
+.side-tagline{font-size:12px!important}
+.topbar .bx-jatayu{width:46px!important;height:auto!important}
+.drawer-logo .bx-jatayu{width:48px!important;height:auto!important}
+.login-wordmark .bx-jatayu.bx-lockup{width:min(240px,62vw)!important}
+.login-logo-mobile .bx-jatayu.bx-lockup{width:min(200px,58vw)!important}
+.bx-entry-logo{width:min(66vw,340px)!important}
+/* Tags: no more bubbles — flat squared labels with a clean edge */
+.pill,.chip,.studio-badge{
+  border-radius:8px!important;background:rgba(255,255,255,.65)!important;
+  border:1px solid rgba(15,23,42,.14)!important;color:#334155!important;
+  padding:6px 11px!important;font-size:12.5px!important;font-weight:650!important;
+  letter-spacing:.01em;box-shadow:none!important;text-transform:none}
+.chip:hover,.pill:hover{border-color:rgba(249,115,22,.55)!important;color:#0f172a!important;
+  background:rgba(255,247,237,.9)!important}
+.chip.active{background:#f97316!important;border-color:#f97316!important;color:#fff!important}
+/* 4K-smooth transitions: page, drawer, popover, tabs, links, cards */
+:root{--ease-smooth:cubic-bezier(.22,1,.36,1)}
+.page-enter{animation:pageInSmooth .48s var(--ease-smooth) both}
+@keyframes pageInSmooth{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+.drawer{animation:drawerInSmooth .42s var(--ease-smooth) both!important}
+@keyframes drawerInSmooth{from{transform:translate3d(-102%,0,0)}to{transform:none}}
+.drawer-backdrop{animation:fadeIn .32s ease both}
+.side-more,.theme-pop{animation:popInSmooth .34s var(--ease-smooth) both}
+@keyframes popInSmooth{from{opacity:0;transform:translate3d(0,10px,0) scale(.985)}to{opacity:1;transform:none}}
+a,button,.card,.side-link,.side-more-link,.drawer-link,.chip,.pill,.theme-card,.home-tab,.bottomnav a,.post{
+  transition:transform .38s var(--ease-smooth),background-color .38s var(--ease-smooth),
+    border-color .38s var(--ease-smooth),box-shadow .38s var(--ease-smooth),color .38s var(--ease-smooth),opacity .38s var(--ease-smooth)}
+.side-link:hover,.side-more-link:hover,.drawer-link:hover{transform:translate3d(2px,0,0)}
+.card:hover{transform:translate3d(0,-2px,0)}
+.home-tab{position:relative}
+.home-tab::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;border-radius:3px;
+  background:#f97316;transform:scaleX(0);transform-origin:center;
+  transition:transform .42s var(--ease-smooth)}
+.home-tab.active::after,.home-tab[aria-selected="true"]::after{transform:scaleX(1)}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .page-enter,.drawer,.side-more,.theme-pop{animation:none!important}
+  .side-link:hover,.side-more-link:hover,.drawer-link:hover,.card:hover{transform:none}
+}
