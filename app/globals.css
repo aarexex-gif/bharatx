@@ -1852,3 +1852,25 @@ html{scroll-behavior:smooth}
   .page-enter,.drawer,.side-more,.theme-pop{animation:none!important}
   .side-link:hover,.side-more-link:hover,.drawer-link:hover,.card:hover{transform:none}
 }
+
+/* Black theme: composer icons white only — never orange, never invisible */
+html[data-theme="bharat-black"] .composer-tool{color:#fff!important;opacity:.92}
+html[data-theme="bharat-black"] .composer-tool:hover{color:#fff!important;opacity:1;background:rgba(255,255,255,.12)!important}
+html[data-theme="bharat-black"] .composer-tool:active{background:rgba(255,255,255,.18)!important}
+/* Overlays stay solid in dark themes too (not white) */
+html[data-theme="bharat-black"] .drawer,html[data-theme="bharat-black"] .side-more,
+html[data-theme="bharat-black"] .theme-pop,html[data-theme="bharat-black"] .edit-card,
+html[data-theme="dim-blue"] .drawer,html[data-theme="dim-blue"] .side-more,
+html[data-theme="dim-blue"] .theme-pop,html[data-theme="dim-blue"] .edit-card,
+html[data-theme="saffron"] .drawer,html[data-theme="saffron"] .side-more,
+html[data-theme="saffron"] .theme-pop,html[data-theme="saffron"] .edit-card,
+html[data-theme="emerald"] .drawer,html[data-theme="emerald"] .side-more,
+html[data-theme="emerald"] .theme-pop,html[data-theme="emerald"] .edit-card,
+html[data-theme="royal-purple"] .drawer,html[data-theme="royal-purple"] .side-more,
+html[data-theme="royal-purple"] .theme-pop,html[data-theme="royal-purple"] .edit-card,
+html[data-theme="rose"] .drawer,html[data-theme="rose"] .side-more,
+html[data-theme="rose"] .theme-pop,html[data-theme="rose"] .edit-card,
+html[data-theme="high-contrast"] .drawer,html[data-theme="high-contrast"] .side-more,
+html[data-theme="high-contrast"] .theme-pop,html[data-theme="high-contrast"] .edit-card{
+  background:var(--surface)!important;color:var(--text)!important;
+  border-color:var(--border)!important;box-shadow:0 24px 64px rgba(0,0,0,.55)!important}
