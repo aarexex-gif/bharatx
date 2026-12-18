@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase, supabaseConfigured, markSignedIn } from "@/lib/supabase";
+import { supabase, markSignedIn, upsertOwnProfile } from "@/lib/supabase";
 import { Wordmark } from "@/components/Logo";
 
 function GoogleMark() {
@@ -29,6 +29,9 @@ export default function Login() {
  const router = useRouter();
  const [msg, setMsg] = useState("");
  const [busy, setBusy] = useState(false);
+ const [email, setEmail] = useState("");
+ const [password, setPassword] = useState("");
+ const [emailBusy, setEmailBusy] = useState(false);
 
  useEffect(() => {
  if (new URLSearchParams(window.location.search).get("error"))
@@ -50,6 +53,44 @@ export default function Login() {
  options: { redirectTo: window.location.origin + "/auth/callback" },
  });
  if (error) { setBusy(false); setMsg("Sign-in didn't complete. Please try again."); }
+ }
+
+ async function emailSignIn(e: React.FormEvent) {
+ e.preventDefault();
+ if (!supabase) { setMsg("Sign-in is temporarily unavailable. Please try again shortly."); return; }
+ setEmailBusy(true); setMsg("");
+ const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+ if (error) {
+ setEmailBusy(false);
+ setMsg("Email or password is incorrect. Please check and try again.");
+ return;
+ }
+ await upsertOwnProfile();
+ markSignedIn();
+ router.replace("/");
+ }
+
+ async function emailSignUp() {
+ if (!supabase) { setMsg("Sign-up is temporarily unavailable. Please try again shortly."); return; }
+ if (!email.trim() || password.length < 8) {
+ setMsg("Enter your email and a password of at least 8 characters to create an account.");
+ return;
+ }
+ setEmailBusy(true); setMsg("");
+ const { data, error } = await supabase.auth.signUp({
+ email: email.trim(),
+ password,
+ options: { emailRedirectTo: window.location.origin + "/auth/callback" },
+ });
+ setEmailBusy(false);
+ if (error) { setMsg("Account could not be created. Please try again."); return; }
+ if (data.session) {
+ await upsertOwnProfile();
+ markSignedIn();
+ router.replace("/");
+ return;
+ }
+ setMsg("Account created. Please confirm your email, then sign in.");
  }
 
  return (
@@ -84,9 +125,26 @@ export default function Login() {
  <span>{busy ? "Redirecting to Google…" : "Continue with Google"}</span>
  </button>
 
- <div className="login-divider" role="separator"><span>or</span></div>
+ <div className="login-divider" role="separator"><span>or sign in with email</span></div>
 
- <button className="create-btn" onClick={google} disabled={busy}>Create account</button>
+ <form className="login-form" onSubmit={emailSignIn}>
+ <label className="login-field">
+ <span>Email</span>
+ <input type="email" autoComplete="email" required value={email}
+ onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+ </label>
+ <label className="login-field">
+ <span>Password</span>
+ <input type="password" autoComplete="current-password" required value={password}
+ onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
+ </label>
+ <button className="create-btn" type="submit" disabled={emailBusy}>
+ {emailBusy ? "Signing in…" : "Sign in with email"}
+ </button>
+ <button className="signin-btn" type="button" onClick={emailSignUp} disabled={emailBusy}>
+ Create account with email
+ </button>
+ </form>
  <p className="login-terms">
  By signing up, you agree to our <Link href="/terms">Terms</Link> and{" "}
  <Link href="/privacy">Privacy Policy</Link>. BharatX never collects your
@@ -95,8 +153,6 @@ export default function Login() {
 
  {msg && <p className="login-msg" role="alert">{msg}</p>}
 
- <p className="login-already">Already have an account?</p>
- <button className="signin-btn" onClick={google} disabled={busy}>Sign in</button>
 
  <p className="login-guest">
  Just looking? <Link href="/explore">Explore as guest →</Link>

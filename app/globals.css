@@ -1676,3 +1676,13 @@ html,body{max-width:100%;overflow-x:clip}
   background:transparent!important;border:0!important;box-shadow:none!important}
 @media(prefers-reduced-motion:reduce){
   .bx-jatayu img,.bx-jatayu::after,.bx-entry-logo{animation:none!important}}
+
+/* Email + password login (reviewer / email accounts) */
+.login-form{display:flex;flex-direction:column;gap:14px;margin-top:4px}
+.login-field{display:flex;flex-direction:column;gap:7px;text-align:left}
+.login-field span{font-size:13.5px;font-weight:700;letter-spacing:.01em;color:color-mix(in srgb,var(--text) 82%,transparent)}
+.login-field input{width:100%;min-height:54px;padding:14px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--border) 90%,transparent);background:color-mix(in srgb,var(--surface2) 55%,transparent);color:var(--text);font-size:16px;outline:none;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.login-field input::placeholder{color:var(--muted)}
+.login-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.login-form .create-btn,.login-form .signin-btn{margin-top:2px}
+.login-form .create-btn:disabled,.login-form .signin-btn:disabled{opacity:.6;cursor:wait;transform:none}
