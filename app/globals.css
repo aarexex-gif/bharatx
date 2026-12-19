@@ -2731,3 +2731,75 @@ body{overscroll-behavior-y:none}
 .topbar,.bottomnav,.compose-fab{transform:translateZ(0)}
 @media(prefers-reduced-motion:reduce){
  .marquee-track{animation:none!important}}
+
+/* ============================================================
+   20 Dec — READABILITY + SMOOTH PAGE MOVEMENT (owner screenshot
+   02:02 pricing): "Can't see what's written, wrong color, no
+   smoothness in moving page."
+   Root causes: (1) html[data-theme] a{color:#f6dc8a!important}
+   out-specifies .cta-primary, so "Start free" was pale gold on
+   cream; (2) .cta-band blue/teal aurora bg never replaced in the
+   gold layer; (3) dim greys #93a4b5/#71767b on marquee/CTA/proof;
+   (4) compare table min-width:720 cut off on phone; (5) topbar/
+   dock translucent, page text showing through; (6) scroll jank:
+   Reveal starts opacity:0+translateY(28px), BlurText filter-blur
+   animation, marquee mask-image repaint, page-enter translate,
+   content-visibility scroll jumps, pricing aurora repaint.
+   Fix: solid bars, white/bright text everywhere, dark text on
+   light/gold buttons, table fits phone, motion = short fade only.
+   ============================================================ */
+/* Buttons that are links: dark text on gold/cream, white on glass */
+html[data-theme] a.cta-primary,html[data-theme] a.google-btn{color:#1a1205!important}
+html[data-theme] a.btn,html[data-theme] a.side-post,html[data-theme] a.drawer-post,
+html[data-theme] a.chip.active,html[data-theme] a.pill.active,
+html[data-theme] a.compose-fab{color:#1a1205!important}
+html[data-theme] a.btn2,html[data-theme] a.signin-btn{color:#ffffff!important}
+/* CTA band: warm black + gold, no blue/teal */
+html[data-theme] .cta-band{
+ background:radial-gradient(60% 120% at 0% 0%,rgba(212,175,55,.20),transparent 60%),
+ radial-gradient(50% 120% at 100% 100%,rgba(154,113,31,.16),transparent 60%),#0d0a04!important;
+ border:1px solid rgba(212,175,55,.35)!important;color:#ffffff!important}
+html[data-theme] .cta-band h2{color:#ffffff!important}
+html[data-theme] .cta-band p{color:#e8e0cc!important;font-size:16px;line-height:1.55}
+/* Dim greys -> bright readable */
+html[data-theme] .marquee-track span{color:#e8e0cc!important}
+html[data-theme] .login-proof span,html[data-theme] .login-card .muted,
+html[data-theme] .login-terms,html[data-theme] .login-guest{color:#d6cfbe!important}
+html[data-theme] .eyebrow-mono{color:#f6dc8a!important}
+html[data-theme] .grok-feat-head{color:#f6dc8a!important}
+/* Headline effects: solid readable, no blur/transparent-clip risk */
+.blur-text span{animation:none!important;filter:none!important;opacity:1!important;transform:none!important}
+html[data-theme] .shiny-text{background:none!important;color:#f6dc8a!important;
+ -webkit-text-fill-color:#f6dc8a}
+/* No blue spotlight/aurora repaint on pricing */
+.pricing-aurora::before{display:none!important}
+.grok-tier::before{display:none!important}
+html[data-theme] .grok-tier:hover{transform:none;border-color:rgba(212,175,55,.5)!important}
+html[data-theme] .pricing-aurora .tier-popular{border-color:rgba(212,175,55,.65)!important}
+html[data-theme] .pricing-aurora .grok-tier .btn,
+html[data-theme] .pricing-aurora .grok-team-card .btn{
+ background:var(--gold-grad)!important;color:#1a1205!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 24px rgba(212,175,55,.35)!important}
+/* Solid bars: nothing shows through header or dock */
+html[data-theme] .topbar{background:#000000!important}
+html[data-theme] .bottomnav{background:#0a0804!important}
+/* Tables fit the phone: no cut-off columns */
+@media(max-width:820px){
+ html[data-theme] table{min-width:0!important;width:100%!important;
+  display:table!important;table-layout:fixed;font-size:12.5px}
+ html[data-theme] td,html[data-theme] th{padding:9px 5px!important;
+  overflow-wrap:break-word;vertical-align:top;color:#ffffff}
+ html[data-theme] th{color:#f6dc8a}
+ html[data-theme] .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+ .cta-band{padding:26px 22px!important}
+ .cta-primary{width:100%;justify-content:center}
+}
+/* Smooth page movement: content never hidden, fade only, no jumps */
+.reveal{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
+.page-enter{animation:bxFadeIn .18s ease both!important}
+@keyframes bxFadeIn{from{opacity:0}to{opacity:1}}
+.marquee{mask-image:none!important;-webkit-mask-image:none!important}
+.marquee-track{will-change:transform}
+.post{content-visibility:visible!important;contain-intrinsic-size:none!important}
+html{scroll-behavior:auto!important}
+body{-webkit-overflow-scrolling:touch}
