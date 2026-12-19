@@ -17,7 +17,7 @@ export function AnalyticsWidget(){
  <div className="card"><span className="muted">Est. earning</span><div className="price">{analytics.estEarning}</div></div>
  </div>
  <h3>Views (thousands)</h3><Bars data={analytics.views} labels={analytics.labels}/>
- <h3>Likes</h3><Bars data={analytics.likes} labels={analytics.labels} color="#1d9bf0"/>
+ <h3>Likes</h3><Bars data={analytics.likes} labels={analytics.labels} color="#d4af37"/>
  <p className="muted">Your analytics update as your audience grows. Earning estimate only, not a guarantee.</p>
  <button className="btn2" onClick={()=>{const csv="day,views_k,likes\n"+analytics.labels.map((l,i)=>`${l},${analytics.views[i]},${analytics.likes[i]}`).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="bharatx-analytics.csv";a.click();}}>Export CSV</button></div>);
 }

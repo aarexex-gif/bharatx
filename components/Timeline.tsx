@@ -22,7 +22,7 @@ function normalizePosts(list: Post[]): Post[] {
  ? { ...p, pinned: true, createdAt: "Pinned", text: PINNED_TEXT } : p);
 }
 
-const AVATAR_COLORS = ["#f97316", "#0ea5e9", "#22c55e", "#a855f7", "#ec4899", "#eab308"];
+const AVATAR_COLORS = ["#f97316", "#d4af37", "#22c55e", "#a855f7", "#ec4899", "#eab308"];
 function PostAvatar({ name }: { name: string }) {
  const color = AVATAR_COLORS[(name.charCodeAt(0) || 0) % AVATAR_COLORS.length];
  return <span className="post-avatar" style={{ background: color }} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>;
@@ -76,7 +76,7 @@ const GIFS = [
  { id: "celebrate", label: "Celebrate", glyph: "🎉", cls: "gif-bounce", bg: "linear-gradient(135deg,#ff9933,#ec4899)" },
  { id: "fire", label: "On fire", glyph: "🔥", cls: "gif-flicker", bg: "linear-gradient(135deg,#7c2d12,#f97316)" },
  { id: "heart", label: "Love it", glyph: "❤️", cls: "gif-pulse", bg: "linear-gradient(135deg,#881337,#f43f5e)" },
- { id: "clap", label: "Clap", glyph: "👏", cls: "gif-shake", bg: "linear-gradient(135deg,#1e3a8a,#0ea5e9)" },
+ { id: "clap", label: "Clap", glyph: "👏", cls: "gif-shake", bg: "linear-gradient(135deg,#4a3d1c,#d4af37)" },
  { id: "cricket", label: "Cricket", glyph: "🏏", cls: "gif-swing", bg: "linear-gradient(135deg,#052e16,#22c55e)" },
  { id: "chai", label: "Chai time", glyph: "☕", cls: "gif-float", bg: "linear-gradient(135deg,#451a03,#d97706)" },
  { id: "namaste", label: "Namaste", glyph: "🙏", cls: "gif-float", bg: "linear-gradient(135deg,#312e81,#a855f7)" },
@@ -369,7 +369,7 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  <p className="composer-hint">Long posts up to 25,000 characters — free for everyone</p>
  <button type="button" className="audience-chip" aria-label="Choose who can reply"
  onClick={() => setAudience((a) => a === "Everyone can reply" ? "People you follow can reply" : a === "People you follow can reply" ? "Verified accounts can reply" : "Everyone can reply")}>
- 🌐 {audience} ▾</button>
+ ◎ {audience} ▾</button>
 
  {(image || gif || location || scheduleAt) && (
  <div className="composer-attach">

@@ -2606,3 +2606,128 @@ img{animation:imgInGold .5s var(--ease-4k) both}
  .post,.card,.rail-card,.side-link,.drawer-link,.home-tab,.actions button{transition:none!important}
  html{scroll-behavior:auto}
 }
+
+/* ============================================================
+   20 Dec — CONTRAST FIX + NO BLUE LEFTOVERS + 120FPS PERF.
+   Screenshot proof: blue tab underline / audience chip / GIF
+   badge / disabled Post survived because older
+   html[data-theme="bharat-black"] rules out-specify the gold
+   layer. This final layer matches that specificity + !important.
+   Palette: pure black, white text, bright warm muted, gold only.
+   Perf: a site cannot force a 120Hz panel, but it can stop
+   dropping frames — no backdrop-blur repaint on scroll, no
+   filter animations, transform/opacity only, short transitions.
+   ============================================================ */
+:root{--ink-warm:#ffffff;--muted-warm:#d6cfbe;--gold-bright:#f6dc8a}
+html[data-theme="bharat-black"]{
+ --bg:#000;--surface:#050505;--surface2:#14120c;--text:#ffffff;
+ --muted:#d6cfbe;--border:rgba(212,175,55,.28);
+ --accent:#d4af37;--accent-text:#1a1205;--link:#f6dc8a;color-scheme:dark}
+html[data-theme] body{color:#fff!important;background:#000!important}
+html[data-theme] .muted,html[data-theme] .post-handle,html[data-theme] .composer-count,
+html[data-theme] .poll-meta,html[data-theme] .rail-muted{color:#d6cfbe!important}
+html[data-theme] textarea::placeholder,html[data-theme] input::placeholder{
+ color:#c4bba6!important;opacity:1!important}
+html[data-theme] a{color:#f6dc8a!important}
+html[data-theme] .drawer-link,html[data-theme] .side-link,
+html[data-theme] .side-more-link,html[data-theme] .bottomnav a,
+html[data-theme] .bottomnav-more{color:#fff!important}
+
+/* Tabs: bright inactive, white active, GOLD underline (was blue) */
+html[data-theme="bharat-black"] .home-tab{color:#d6cfbe!important}
+html[data-theme="bharat-black"] .home-tab.active,
+html[data-theme="bharat-black"] .home-tab[aria-selected="true"]{color:#fff!important}
+html[data-theme="bharat-black"] .home-tab::after,
+html[data-theme="bharat-black"] .home-tab[aria-selected="true"]::after{
+ background:var(--gold-grad)!important}
+
+/* Composer: gold chip + GIF badge + tools (were blue) */
+html[data-theme="bharat-black"] .audience-chip{
+ color:#f6dc8a!important;border:1px solid rgba(212,175,55,.55)!important;
+ background:rgba(212,175,55,.08)!important}
+html[data-theme="bharat-black"] .composer-gif-badge{
+ color:#f6dc8a!important;border-color:#d4af37!important}
+html[data-theme="bharat-black"] .composer-tool{color:#fff!important}
+html[data-theme="bharat-black"] .composer-tool:hover,
+html[data-theme="bharat-black"] .composer-tool-active{
+ color:#f6dc8a!important;background:rgba(212,175,55,.16)!important}
+html[data-theme="bharat-black"] .composer-hint{color:#f6dc8a!important}
+html[data-theme="bharat-black"] .attach-chip{
+ color:#fff!important;border:1px solid rgba(212,175,55,.5)!important;
+ background:rgba(212,175,55,.10)!important}
+
+/* Post button: gold enabled, readable warm-glass disabled (was dark blue) */
+html[data-theme="bharat-black"] .composer-post:not(:disabled),
+html[data-theme="bharat-black"] .btn:not(:disabled),
+html[data-theme="bharat-black"] .side-post,html[data-theme="bharat-black"] .drawer-post{
+ background:var(--gold-grad)!important;color:#1a1205!important;
+ border:1px solid rgba(247,231,180,.85)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 24px rgba(212,175,55,.35)!important}
+html[data-theme="bharat-black"] .composer-post:disabled,
+html[data-theme="bharat-black"] .btn:disabled{
+ background:linear-gradient(180deg,#4a3d1c,#332a12)!important;
+ color:#f0e3bb!important;border:1px solid rgba(212,175,55,.45)!important;
+ box-shadow:none!important;opacity:1!important}
+
+/* Every other blue leftover -> gold/white */
+html[data-theme="bharat-black"] .verified{color:#f6dc8a!important;background:none!important}
+html[data-theme="bharat-black"] .verified-badge{background:var(--gold-grad)!important;color:#1a1205!important}
+html[data-theme="bharat-black"] .grok-pop{background:var(--gold-grad)!important;color:#1a1205!important}
+html[data-theme="bharat-black"] .chip.active,html[data-theme="bharat-black"] .pill.active{
+ background:var(--gold-grad)!important;border-color:rgba(247,231,180,.85)!important;color:#1a1205!important}
+html[data-theme="bharat-black"] .poll-chosen{border-color:#d4af37!important}
+html[data-theme="bharat-black"] .poll-fill{background:rgba(212,175,55,.28)!important}
+html[data-theme="bharat-black"] .actions button,html[data-theme="bharat-black"] .actions a{color:#d6cfbe!important}
+html[data-theme="bharat-black"] .actions button:hover{color:#f6dc8a!important}
+html[data-theme="bharat-black"] .rail-search:focus-within{border-color:#d4af37!important;background:#000!important}
+html[data-theme="bharat-black"] input:focus,html[data-theme="bharat-black"] textarea:focus,
+html[data-theme="bharat-black"] select:focus{
+ border-color:rgba(212,175,55,.8)!important;
+ box-shadow:0 0 0 3px rgba(212,175,55,.22)!important;outline:none!important}
+html[data-theme="bharat-black"] .theme-card.active{border-color:#d4af37!important}
+html[data-theme="bharat-black"] .marquee-track i{color:#f6dc8a!important}
+html[data-theme="bharat-black"] .toggle-switch.on{background:var(--gold-grad)!important}
+html[data-theme="bharat-black"] .compose-fab{background:var(--gold-grad)!important;color:#1a1205!important}
+::selection{background:rgba(212,175,55,.55);color:#000}
+
+/* --- 120fps performance: kill per-frame repaint work --- */
+/* Fixed/sticky bars: solid translucent black, NO backdrop blur
+   (blur over scrolling content is the #1 frame-dropper on phones) */
+html[data-theme] .topbar,html[data-theme] .bottomnav,html[data-theme] .drawer,
+html[data-theme] .side-more,html[data-theme] .composer-picker,
+html[data-theme] .edit-card,html[data-theme] .theme-pop,html[data-theme] .login-card,
+html[data-theme] .home-tabs,html[data-theme] .icon-btn,html[data-theme] .chip,
+html[data-theme] .btn2,html[data-theme] .audience-chip{
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-theme] .topbar{background:rgba(0,0,0,.96)!important}
+html[data-theme] .bottomnav{background:rgba(10,8,4,.97)!important}
+html[data-theme] .home-tabs{background:#000!important}
+/* Continuous filter/aurora/shine animations off; static glow stays */
+.bx-gold-img{animation:none!important;will-change:auto!important;
+ filter:drop-shadow(0 2px 10px rgba(212,175,55,.4))}
+.aurora-blob,.login-aurora::before,.pricing-aurora::before,
+.shiny-text,.tier-popular::after{animation:none!important}
+img{animation:none!important}
+/* Entry: transform/opacity only, no blur filter animation */
+@keyframes bxEntryGold{
+ 0%{opacity:0;transform:translate3d(0,22px,0) scale(.88)}
+ 38%{opacity:1}
+ 62%{transform:translate3d(0,0,0) scale(1.03)}
+ 82%{opacity:1;transform:scale(1)}
+ 100%{opacity:0;transform:translate3d(0,-12px,0) scale(1.05)}}
+.bx-entry-logo{will-change:transform,opacity}
+/* Short GPU transitions; no shadow/filter transitions */
+.page-enter{animation-duration:.32s!important}
+.post,.card,.rail-card,.tier,.side-link,.drawer-link,.bottomnav a,.home-tab,
+.actions button,.btn,.composer-post,.compose-fab{
+ transition:transform .16s var(--ease-4k),opacity .16s var(--ease-4k),
+  color .16s var(--ease-4k),background-color .16s var(--ease-4k)!important}
+.card:hover,.rail-card:hover{transform:none}
+.reveal{transition:opacity .45s var(--ease-4k),transform .45s var(--ease-4k)!important;filter:none!important}
+/* Scroll: compositor-friendly, no tap delay, offscreen posts skipped */
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none}
+.post{content-visibility:auto;contain-intrinsic-size:auto 180px}
+.topbar,.bottomnav,.compose-fab{transform:translateZ(0)}
+@media(prefers-reduced-motion:reduce){
+ .marquee-track{animation:none!important}}

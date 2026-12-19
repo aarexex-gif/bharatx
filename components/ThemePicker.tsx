@@ -2,7 +2,7 @@
 // Black only (owner direction 20 Dec): theme switching removed.
 // Kept as a stub so old imports never break; renders nothing.
 export const THEMES = [
- { id: "bharat-black", name: "Black", bg: "#000000", accent: "#1d9bf0" },
+ { id: "bharat-black", name: "Black", bg: "#000000", accent: "#d4af37" },
 ] as const;
 export function applyTheme(_id?: string) {
  const root = document.documentElement;
