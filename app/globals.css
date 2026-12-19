@@ -2419,3 +2419,17 @@ html[data-theme] .composer-tool:hover{color:#38bdf8!important;background:rgba(29
 .bx-entry-logo .bx-x-lockup .bx-x-mark{width:92px;height:92px}
 .bx-entry-logo .bx-x-word{font-size:52px}
 @media(prefers-reduced-motion:reduce){.bx-entry-logo{animation:none!important}}
+
+/* 20 Dec — drawer/sidebar/more menu: white text + white icons on black
+   (X classic). Overrides the global blue link colour in bharat-black. */
+html[data-theme] .drawer-link,html[data-theme] .side-more-link,
+html[data-theme] .side-link,html[data-theme] .drawer-profile,
+html[data-theme] .bottomnav a,html[data-theme] .bottomnav-more{color:#e7e9ea!important}
+html[data-theme] .drawer-link .nav-icon,html[data-theme] .side-more-link .nav-icon,
+html[data-theme] .side-link .nav-icon,html[data-theme] .bottomnav .nav-icon{color:#fff!important}
+html[data-theme] .drawer-link.active,html[data-theme] .side-more-link.active,
+html[data-theme] .side-link.active{color:#fff!important;font-weight:800}
+html[data-theme] .drawer-link.active .nav-icon,
+html[data-theme] .side-more-link.active .nav-icon,
+html[data-theme] .side-link.active .nav-icon{color:#fff!important}
+html[data-theme] .drawer-link:hover,html[data-theme] .side-more-link:hover{color:#fff!important}

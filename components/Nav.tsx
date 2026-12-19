@@ -146,7 +146,7 @@ const MORE: [string, string, string][] = [
  ["/bookmarks", "Bookmarks", "bookmarks"],
  ["/news", "Live News 24/7", "news"],
  ["/analytics", "Analytics", "analytics"],
- ["/settings", "Settings and privacy", "settings"],
+ ["/settings", "Settings & Privacy", "settings"],
  ["/help", "Help", "help"],
 ];
 /** Every section, in drawer order — nothing is desktop-only. */
@@ -225,9 +225,6 @@ export function TopBar() {
  <Icon name={icon} /><span>{l}</span>
  </Link>
  ))}
- <Link href="/settings" className="drawer-link" onClick={() => setDrawerOpen(false)}>
- <Icon name="appearance" /><span>Settings &amp; Privacy</span>
- </Link>
  </nav>
  {user && <button className="btn2 drawer-signout" onClick={signOut}>Sign out</button>}
  </aside>
