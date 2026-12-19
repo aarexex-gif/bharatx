@@ -25,8 +25,9 @@ export const metadata: Metadata = {
  robots: { index: true, follow: true },
  icons: { icon: "/icons/favicon.png?v=1", shortcut: "/icons/favicon.png?v=1", apple: "/icons/apple-touch-icon.png?v=2" },
 };
-// Apply saved theme before first paint (no flash).
-const themeInit = `try{var v=['glass','clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v6');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
+// Black only (owner direction 20 Dec): no theme picker, no saved-theme
+// switching. Clear any old saved theme so returning users land on black.
+const themeInit = `try{localStorage.removeItem('bharatx-theme-v6');document.documentElement.dataset.theme='bharat-black';document.documentElement.style.colorScheme='dark';}catch(e){}`;
 // Code entry animation: transparent Jatayu layers, bird flies forward (components/Splash.tsx).
 export default function RootLayout({ children }: { children: React.ReactNode }) {
  return (

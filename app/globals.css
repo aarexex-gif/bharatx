@@ -2254,3 +2254,145 @@ html[data-theme="bharat-black"] .side-link:active{transform:scale(.97)}
  .blur-text span,.shiny-text,.marquee-track{animation:none!important}
  .reveal{opacity:1;transform:none;filter:none;transition:none}
 }
+
+/* ============================================================
+   20 Dec (later) — BLACK ONLY + luxurious glassy buttons.
+   Owner: remove themes, keep black only, button style more
+   luxurious/glassy, use the 6 references more.
+   1 Refero/Linear+Raycast: hairlines, inset key elevation,
+     accent rationed, tight tracking.
+   2 React Bits: sheen sweep, spotlight glow, spring press.
+   3 Scrolltide: cinematic aurora kept at login/pricing only,
+     reveal motion; feed/settings stay calm black.
+   4 Landingfolio: one primary CTA per screen, proof-first.
+   5 Navbar Gallery: floating glass dock + glass top bar.
+   6 CTA Gallery: white/blue pill primaries, arrow/shine/press.
+   This block is last so it wins over every old theme rule:
+   whatever data-theme an old saved value set, surface is black.
+   ============================================================ */
+html,html[data-theme]{color-scheme:dark;background:#000}
+html body,html[data-theme] body{background:#000!important;color:#e7e9ea!important}
+html[data-theme] .shell,html[data-theme] .home-center,html[data-theme] .sidebar,
+html[data-theme] .card,html[data-theme] .rail-card,html[data-theme] .post,
+html[data-theme] .composer{background-color:#000}
+html[data-theme] .card,html[data-theme] .rail-card{border-color:#23252a;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.5),0 18px 44px rgba(0,0,0,.45)}
+html[data-theme] .muted{color:#8b98a5!important}
+html[data-theme] input,html[data-theme] select,html[data-theme] textarea{
+ background:rgba(255,255,255,.045)!important;color:#e7e9ea!important;
+ border:1px solid rgba(255,255,255,.13)!important;border-radius:12px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-theme] .composer textarea{background:none!important;border:0!important;box-shadow:none}
+html[data-theme] input:focus,html[data-theme] textarea:focus,html[data-theme] select:focus{
+ border-color:rgba(56,189,248,.65)!important;outline:none;
+ box-shadow:0 0 0 3px rgba(29,155,240,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+/* --- Luxurious glassy primary buttons --- */
+.btn,.composer-post,.side-post,.drawer-post,.create-btn,.top-join,.drawer-join,.side-join{
+ position:relative;overflow:hidden;isolation:isolate;border-radius:999px!important;
+ color:#fff!important;font-weight:750;letter-spacing:-.01em;
+ background:linear-gradient(180deg,rgba(125,211,252,.95) 0%,rgba(29,155,240,.92) 42%,rgba(2,112,199,.96) 100%)!important;
+ border:1px solid rgba(186,230,253,.55)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -10px 18px rgba(2,80,150,.45),
+  0 10px 28px rgba(29,155,240,.34),0 2px 8px rgba(0,0,0,.5)!important;
+ backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+ transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .22s,filter .18s!important}
+.btn::after,.composer-post::after,.side-post::after,.drawer-post::after,.create-btn::after{
+ content:"";position:absolute;top:-40%;bottom:-40%;left:-70%;width:45%;z-index:1;pointer-events:none;
+ transform:skewX(-18deg);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);
+ transition:left .55s cubic-bezier(.22,1,.36,1)}
+.btn:hover,.composer-post:hover,.side-post:hover,.drawer-post:hover,.create-btn:hover{
+ filter:brightness(1.08);transform:translateY(-1px);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -10px 18px rgba(2,80,150,.4),
+  0 14px 36px rgba(29,155,240,.45),0 3px 10px rgba(0,0,0,.5)!important}
+.btn:hover::after,.composer-post:hover::after,.side-post:hover::after,
+.drawer-post:hover::after,.create-btn:hover::after{left:125%}
+.btn:active,.composer-post:active,.side-post:active,.create-btn:active{transform:scale(.965)!important}
+.composer-post:disabled{background:linear-gradient(180deg,rgba(56,90,120,.75),rgba(20,55,85,.8))!important;
+ border-color:rgba(255,255,255,.14)!important;color:rgba(255,255,255,.55)!important;box-shadow:none!important}
+.composer-post:disabled::after{display:none}
+/* --- Glassy secondary buttons --- */
+.btn2,.signin-btn,.drawer-signout{
+ position:relative;overflow:hidden;border-radius:999px!important;color:#e7e9ea!important;font-weight:700;
+ background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045))!important;
+ border:1px solid rgba(255,255,255,.18)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -8px 14px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.4)!important;
+ backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+ transition:transform .18s cubic-bezier(.22,1,.36,1),background .2s,border-color .2s!important}
+.btn2:hover,.signin-btn:hover,.drawer-signout:hover{
+ background:linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.07))!important;
+ border-color:rgba(255,255,255,.3)!important;transform:translateY(-1px)}
+.btn2:active,.signin-btn:active{transform:scale(.965)!important}
+/* White glass CTA (CTA Gallery / Google) */
+.google-btn,.cta-primary{
+ background:linear-gradient(180deg,#ffffff,#dbe7f3)!important;color:#0b1220!important;
+ border:1px solid rgba(255,255,255,.85)!important;border-radius:999px!important;font-weight:800;
+ box-shadow:inset 0 1px 0 #fff,inset 0 -8px 14px rgba(120,150,190,.28),0 12px 30px rgba(255,255,255,.16)!important}
+.google-btn:hover,.cta-primary:hover{filter:brightness(1.04);transform:translateY(-1px)}
+/* --- Proper glass switch toggles (replaces huge ON/OFF ovals) --- */
+.settings-row{gap:16px;padding:18px 4px!important}
+.settings-row>span{font-size:16.5px;font-weight:550;letter-spacing:-.01em}
+.toggle-switch{position:relative;flex:0 0 auto;width:78px;height:38px;border-radius:999px;cursor:pointer;
+ padding:0;border:1px solid rgba(255,255,255,.2);
+ background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -8px 14px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.42);
+ backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+ transition:background .28s cubic-bezier(.22,1,.36,1),border-color .28s,box-shadow .28s,transform .15s}
+.toggle-switch:active{transform:scale(.96)}
+.toggle-switch .toggle-knob{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;
+ background:linear-gradient(180deg,#ffffff,#c9d6e4);
+ box-shadow:inset 0 1px 0 #fff,inset 0 -4px 8px rgba(90,120,160,.35),0 4px 10px rgba(0,0,0,.5);
+ transition:left .3s cubic-bezier(.22,1.4,.36,1)}
+.toggle-switch .toggle-label{position:absolute;top:50%;transform:translateY(-50%);right:13px;
+ font-size:12px;font-weight:800;letter-spacing:.04em;color:#aeb9c4;transition:color .25s,right .3s,left .3s}
+.toggle-switch.on{border-color:rgba(125,211,252,.65);
+ background:linear-gradient(180deg,rgba(125,211,252,.95),rgba(29,155,240,.92) 45%,rgba(2,112,199,.96));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -10px 16px rgba(2,80,150,.5),
+  0 10px 26px rgba(29,155,240,.38)}
+.toggle-switch.on .toggle-knob{left:44px}
+.toggle-switch.on .toggle-label{right:auto;left:15px;color:#fff}
+.toggle-switch:focus-visible,.btn:focus-visible,.btn2:focus-visible,.compose-fab:focus-visible{
+ outline:2px solid #38bdf8;outline-offset:3px}
+/* --- Glass chips, pills, icon buttons, nav --- */
+.chip,.pill{border-radius:999px!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04))!important;
+ border:1px solid rgba(255,255,255,.16)!important;color:#e7e9ea!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.chip.active{background:linear-gradient(180deg,rgba(125,211,252,.95),rgba(2,112,199,.96))!important;
+ border-color:rgba(186,230,253,.55)!important;color:#fff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 22px rgba(29,155,240,.35)}
+.icon-btn,.topbar .icon-btn,.drawer .icon-btn{
+ background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045))!important;
+ border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;border-radius:50%!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.4)!important;
+ backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
+html[data-theme] .topbar{background:rgba(0,0,0,.72)!important;
+ backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
+ border-bottom:1px solid rgba(255,255,255,.09)!important}
+html[data-theme] .drawer,html[data-theme] .side-more,html[data-theme] .edit-card,
+html[data-theme] .composer-picker{background:rgba(12,14,17,.97)!important;color:#e7e9ea!important;
+ border:1px solid rgba(255,255,255,.13)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 30px 70px rgba(0,0,0,.65)!important}
+html[data-theme] .side-link:hover,html[data-theme] .drawer-link:hover,
+html[data-theme] .side-more-link:hover{background:rgba(255,255,255,.07)!important}
+html[data-theme] .composer-tool{color:#fff!important}
+html[data-theme] .composer-tool:hover{color:#38bdf8!important;background:rgba(29,155,240,.13)!important}
+/* --- Smaller glass compose FAB, clear of toggles/dock --- */
+@media(max-width:820px){
+ .compose-fab{width:52px!important;height:52px!important;right:16px;
+  bottom:calc(96px + env(safe-area-inset-bottom))!important;font-size:27px!important;
+  background:linear-gradient(180deg,rgba(125,211,252,.96),rgba(29,155,240,.94) 45%,rgba(2,112,199,.97))!important;
+  border:1px solid rgba(186,230,253,.6)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -10px 16px rgba(2,80,150,.5),
+   0 14px 34px rgba(29,155,240,.42),0 4px 12px rgba(0,0,0,.55)!important;
+  backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
+ .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+ html[data-theme] .bottomnav{background:rgba(10,12,14,.78)!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 44px rgba(0,0,0,.6)!important;
+  backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6)}
+}
+@media(prefers-reduced-motion:reduce){
+ .btn::after,.composer-post::after,.side-post::after{display:none}
+ .toggle-switch .toggle-knob{transition:none}
+}

@@ -225,8 +225,8 @@ export function TopBar() {
  <Icon name={icon} /><span>{l}</span>
  </Link>
  ))}
- <Link href="/settings#appearance" className="drawer-link" onClick={() => setDrawerOpen(false)}>
- <Icon name="appearance" /><span>Appearance &amp; Theme</span>
+ <Link href="/settings" className="drawer-link" onClick={() => setDrawerOpen(false)}>
+ <Icon name="appearance" /><span>Settings &amp; Privacy</span>
  </Link>
  </nav>
  {user && <button className="btn2 drawer-signout" onClick={signOut}>Sign out</button>}

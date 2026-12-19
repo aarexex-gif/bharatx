@@ -129,8 +129,8 @@ function DataButtons({settings}:{settings:Record<string,boolean>}){
 export function SettingsWidget(){
  const [t,setT]=useState<Record<string,boolean>>({private:false,dm:true,tag:true,hideLikes:false,twofa:false,alerts:true,backup:true,botShield:true});
  const rows:[string,string][]=[["private","Private account"],["dm","Allow DMs from everyone"],["tag","Allow tags"],["hideLikes","Hide likes"],["twofa","Two-factor authentication (2FA)"],["alerts","Login alerts"],["backup","Encrypted backup"],["botShield","Bot / spam shield"]];
- return(<div>{rows.map(([k,label])=>(<div className="post" key={k} style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span>{label}</span>
- <button className={t[k]?"btn":"btn2"} onClick={()=>setT({...t,[k]:!t[k]})}>{t[k]?"ON":"OFF"}</button></div>))}
+ return(<div className="settings-rows">{rows.map(([k,label])=>(<div className="post settings-row" key={k} style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span>{label}</span>
+ <button type="button" role="switch" aria-checked={!!t[k]} aria-label={label} className={"toggle-switch"+(t[k]?" on":"")} onClick={()=>setT({...t,[k]:!t[k]})}><span className="toggle-knob" aria-hidden="true"/><span className="toggle-label">{t[k]?"On":"Off"}</span></button></div>))}
  <h3>Security Centre</h3><p className="muted">Active sessions: this device · Passkey: setup at launch · Blocked/muted: none · Defence-in-depth: HTTPS, CSP, HSTS, rate limits, WAF at deployment. No system is 100% unhackable.</p>
  <DataButtons settings={t}/></div>);
 }
