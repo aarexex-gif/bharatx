@@ -2433,3 +2433,176 @@ html[data-theme] .drawer-link.active .nav-icon,
 html[data-theme] .side-more-link.active .nav-icon,
 html[data-theme] .side-link.active .nav-icon{color:#fff!important}
 html[data-theme] .drawer-link:hover,html[data-theme] .side-more-link:hover{color:#fff!important}
+
+/* ============================================================
+   20 Dec — GOLD LOGO 1 + luxury gold-glass palette +
+   4K-smooth animation everywhere + entry on every refresh.
+   Owner picks: black+gold faceted X, palette matching gold,
+   glassy luxury skin, smooth animation, X entry each refresh.
+   Motion rule: transform/opacity only (GPU), one easing curve,
+   no layout animation, reduced-motion respected.
+   ============================================================ */
+:root{
+ --gold:#d4af37;--gold-bright:#f3d67b;--gold-pale:#f7e7b4;--gold-deep:#8a6219;
+ --gold-grad:linear-gradient(180deg,#f7e7b4 0%,#e9c766 34%,#c9962e 62%,#9a711f 100%);
+ --ease-4k:cubic-bezier(.22,1,.36,1);
+ --ink-warm:#f5efe3;--muted-warm:#a89f8d;
+ --glass-warm:linear-gradient(180deg,rgba(255,240,200,.10),rgba(255,240,200,.035));
+ --hair-gold:rgba(212,175,55,.22);
+}
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html[data-theme] body{color:var(--ink-warm)!important}
+html[data-theme] .muted{color:var(--muted-warm)!important}
+::selection{background:rgba(212,175,55,.4);color:#fff}
+
+/* --- Gold logo, transparent, no box, gentle shine breathing --- */
+.bx-x-mark{display:inline-flex;flex:none;background:transparent;border:0}
+.bx-gold-img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;
+ filter:drop-shadow(0 2px 10px rgba(212,175,55,.35));
+ animation:bxGoldBreathe 3.6s ease-in-out infinite;will-change:filter}
+@keyframes bxGoldBreathe{
+ 0%,100%{filter:drop-shadow(0 2px 8px rgba(212,175,55,.28)) brightness(1)}
+ 50%{filter:drop-shadow(0 2px 16px rgba(243,214,123,.55)) brightness(1.07)}}
+.topbar .bx-x-mark{width:38px;height:38px}
+.drawer-logo .bx-x-mark{width:44px;height:44px}
+.bx-x-mark.bx-mark-side{width:54px;height:54px}
+@media(max-width:1024px){.bx-x-mark.bx-mark-side{width:44px;height:44px}}
+.bx-bharat{color:var(--ink-warm)}
+.bx-x-lockup{gap:16px}
+.bx-x-lockup .bx-x-mark{width:78px;height:78px}
+.bx-x-word{color:var(--ink-warm)}
+.bx-x-word-x{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-logo-mobile .bx-x-lockup .bx-x-mark{width:64px;height:64px}
+
+/* --- Entry animation: every refresh, gold X rise + shine + fade --- */
+.bx-entry{position:fixed!important;inset:0;z-index:99999;display:grid;place-items:center;
+ background:radial-gradient(60% 50% at 50% 46%,#171106 0%,#000 68%)!important;
+ pointer-events:none;overflow:hidden;animation:bxEntryFadeGold 1.5s var(--ease-4k) both!important}
+.bx-entry-glow{position:absolute;width:min(72vmin,560px);height:min(72vmin,560px);border-radius:50%;
+ background:radial-gradient(circle,rgba(212,175,55,.30) 0%,rgba(212,175,55,.08) 42%,transparent 70%);
+ animation:bxEntryGlow 1.5s var(--ease-4k) both;will-change:transform,opacity}
+.bx-entry-logo{position:relative;display:inline-flex;background:transparent!important;box-shadow:none!important;
+ width:auto!important;max-width:88vw;animation:bxEntryGold 1.5s var(--ease-4k) both!important;will-change:transform,opacity,filter}
+.bx-entry-logo .bx-x-lockup .bx-x-mark{width:118px;height:118px}
+.bx-entry-logo .bx-x-word{font-size:56px}
+.bx-entry-rule{position:absolute;left:50%;top:calc(50% + 92px);width:min(240px,52vw);height:1px;
+ transform-origin:center;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+ animation:bxEntryRule 1.5s var(--ease-4k) both}
+@keyframes bxEntryGold{
+ 0%{opacity:0;transform:translate3d(0,26px,0) scale(.86);filter:blur(10px)}
+ 38%{opacity:1;filter:blur(0)}
+ 62%{transform:translate3d(0,0,0) scale(1.03)}
+ 82%{opacity:1;transform:scale(1)}
+ 100%{opacity:0;transform:translate3d(0,-14px,0) scale(1.05);filter:blur(4px)}}
+@keyframes bxEntryGlow{0%{opacity:0;transform:scale(.6)}45%{opacity:1}100%{opacity:0;transform:scale(1.18)}}
+@keyframes bxEntryRule{0%{opacity:0;transform:translateX(-50%) scaleX(0)}
+ 45%,78%{opacity:1;transform:translateX(-50%) scaleX(1)}
+ 100%{opacity:0;transform:translateX(-50%) scaleX(1.15)}}
+@keyframes bxEntryFadeGold{0%,76%{opacity:1}100%{opacity:0}}
+@media(max-width:640px){.bx-entry-logo .bx-x-lockup .bx-x-mark{width:88px;height:88px}
+ .bx-entry-logo .bx-x-word{font-size:42px}.bx-entry-rule{top:calc(50% + 72px)}}
+
+/* --- Luxury gold-glass primary buttons (black text on gold) --- */
+.btn,.composer-post,.side-post,.drawer-post,.create-btn,.top-join,.drawer-join,.side-join{
+ color:#1a1205!important;background:var(--gold-grad)!important;
+ border:1px solid rgba(247,231,180,.75)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -10px 18px rgba(110,76,10,.45),
+  0 10px 30px rgba(212,175,55,.34),0 2px 8px rgba(0,0,0,.55)!important;
+ transition:transform .22s var(--ease-4k),box-shadow .28s var(--ease-4k),filter .22s!important}
+.btn:hover,.composer-post:hover,.side-post:hover,.drawer-post:hover,.create-btn:hover{
+ filter:brightness(1.07);transform:translateY(-1px);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -10px 18px rgba(110,76,10,.4),
+  0 16px 40px rgba(212,175,55,.48),0 3px 10px rgba(0,0,0,.55)!important}
+.composer-post:disabled{background:linear-gradient(180deg,rgba(120,98,52,.65),rgba(74,58,24,.7))!important;
+ color:rgba(245,239,227,.55)!important;border-color:rgba(212,175,55,.25)!important;box-shadow:none!important}
+/* Secondary: warm frosted glass, gold hairline */
+.btn2,.signin-btn,.drawer-signout{color:var(--ink-warm)!important;background:var(--glass-warm)!important;
+ border:1px solid var(--hair-gold)!important;
+ box-shadow:inset 0 1px 0 rgba(255,240,200,.22),inset 0 -8px 14px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.42)!important}
+.btn2:hover,.signin-btn:hover,.drawer-signout:hover{border-color:rgba(212,175,55,.5)!important}
+/* White glass CTA stays white, warm tint */
+.google-btn,.cta-primary{background:linear-gradient(180deg,#fffdf6,#eadfc2)!important;color:#1a1205!important;
+ box-shadow:inset 0 1px 0 #fff,inset 0 -8px 14px rgba(150,116,40,.28),0 12px 30px rgba(212,175,55,.22)!important}
+
+/* --- Toggles, chips, FAB, tabs, focus: gold --- */
+.toggle-switch.on{border-color:rgba(247,231,180,.8);background:var(--gold-grad);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -10px 16px rgba(110,76,10,.45),
+  0 10px 26px rgba(212,175,55,.4)}
+.toggle-switch.on .toggle-label{color:#1a1205}
+.toggle-switch .toggle-knob{background:linear-gradient(180deg,#ffffff,#e8dcc0)}
+.chip,.pill{background:var(--glass-warm)!important;border:1px solid var(--hair-gold)!important;color:var(--ink-warm)!important}
+.chip.active{background:var(--gold-grad)!important;border-color:rgba(247,231,180,.75)!important;color:#1a1205!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 22px rgba(212,175,55,.38)}
+html[data-theme] .home-tab::after{background:var(--gold-grad)!important}
+html[data-theme] .home-tab.active,html[data-theme] .home-tab[aria-selected="true"]{color:#fff}
+html[data-theme] .composer-hint{color:var(--gold-bright)}
+html[data-theme] .composer-tool{color:#fff!important}
+html[data-theme] .composer-tool:hover{color:var(--gold-bright)!important;background:rgba(212,175,55,.14)!important}
+html[data-theme] .verified{color:var(--gold)!important}
+html[data-theme] input:focus,html[data-theme] textarea:focus,html[data-theme] select:focus{
+ border-color:rgba(212,175,55,.7)!important;
+ box-shadow:0 0 0 3px rgba(212,175,55,.2),inset 0 1px 0 rgba(255,240,200,.1)!important}
+.toggle-switch:focus-visible,.btn:focus-visible,.btn2:focus-visible,.compose-fab:focus-visible{
+ outline:2px solid var(--gold-bright);outline-offset:3px}
+.compose-fab{color:#1a1205!important;background:var(--gold-grad)!important;
+ border:1px solid rgba(247,231,180,.8)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -10px 16px rgba(110,76,10,.45),
+  0 14px 34px rgba(212,175,55,.45),0 4px 12px rgba(0,0,0,.55)!important}
+.marquee-track i{color:var(--gold)}
+.shiny-text{background:linear-gradient(100deg,var(--gold) 20%,#fff8e1 42%,var(--gold-bright) 58%,var(--gold) 78%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;background-size:220% 100%}
+/* Login / pricing aurora becomes warm gold, calm */
+.login-aurora::before,.pricing-aurora::before{
+ background:radial-gradient(42% 52% at 18% 8%,rgba(212,175,55,.34),transparent 68%),
+  radial-gradient(38% 48% at 86% 16%,rgba(154,113,31,.30),transparent 68%),
+  radial-gradient(46% 54% at 52% 96%,rgba(90,64,14,.34),transparent 70%)!important}
+.aurora-saffron{background:radial-gradient(circle,#d4af37 0%,transparent 68%)}
+.aurora-green{background:radial-gradient(circle,#9a711f 0%,transparent 68%)}
+.aurora-blue{background:radial-gradient(circle,#f3d67b 0%,transparent 68%)}
+html[data-theme] .card,html[data-theme] .rail-card{border-color:rgba(212,175,55,.16);
+ background:linear-gradient(180deg,rgba(255,240,200,.045),rgba(255,240,200,.012));
+ box-shadow:inset 0 1px 0 rgba(255,240,200,.09),0 18px 44px rgba(0,0,0,.5)}
+html[data-theme] .drawer,html[data-theme] .side-more,html[data-theme] .edit-card,
+html[data-theme] .composer-picker{background:rgba(16,12,5,.97)!important;
+ border:1px solid var(--hair-gold)!important}
+html[data-theme] .topbar{border-bottom:1px solid rgba(212,175,55,.14)!important}
+html[data-theme] .bottomnav{border:1px solid rgba(212,175,55,.2)!important}
+.icon-btn,.topbar .icon-btn,.drawer .icon-btn{background:var(--glass-warm)!important;
+ border:1px solid var(--hair-gold)!important;color:#fff!important}
+html[data-theme] .post{border-bottom:1px solid rgba(212,175,55,.11)}
+html[data-theme] .sidebar{border-right:1px solid rgba(212,175,55,.13)}
+html[data-theme] .home-center{border-right:1px solid rgba(212,175,55,.13)}
+
+/* --- 4K-smooth animation everywhere (GPU transform/opacity) --- */
+.page-enter{animation:pageInGold .55s var(--ease-4k) both!important}
+@keyframes pageInGold{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+.post{transition:background .25s var(--ease-4k)}
+.post:hover{background:rgba(212,175,55,.035)}
+.card,.rail-card,.tier,.grok-tier{transition:transform .32s var(--ease-4k),box-shadow .32s var(--ease-4k),border-color .32s}
+.card:hover,.rail-card:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.34)}
+.side-link,.drawer-link,.side-more-link,.bottomnav a,.bottomnav-more{
+ transition:background .22s var(--ease-4k),transform .22s var(--ease-4k),color .22s!important}
+.side-link:active,.drawer-link:active,.bottomnav a:active{transform:scale(.97)}
+.home-tab{transition:color .25s var(--ease-4k),background .25s}
+.home-tab::after{transition:transform .38s var(--ease-4k),opacity .3s}
+.actions button,.actions a{transition:color .2s,transform .2s var(--ease-4k),background .2s}
+.actions button:hover{color:var(--gold-bright)}
+.actions button:active{transform:scale(1.22)}
+.drawer{animation:drawerInGold .44s var(--ease-4k) both}
+@keyframes drawerInGold{from{transform:translate3d(-104%,0,0)}to{transform:none}}
+.side-more,.theme-pop,.composer-picker,.edit-card{animation:popInGold .36s var(--ease-4k) both}
+@keyframes popInGold{from{opacity:0;transform:translate3d(0,12px,0) scale(.985)}to{opacity:1;transform:none}}
+img{animation:imgInGold .5s var(--ease-4k) both}
+.bx-gold-img{animation:bxGoldBreathe 3.6s ease-in-out infinite}
+@keyframes imgInGold{from{opacity:.35}to{opacity:1}}
+.toggle-switch .toggle-knob{transition:left .34s cubic-bezier(.22,1.35,.36,1)}
+.compose-fab{transition:transform .24s var(--ease-4k),box-shadow .28s}
+.compose-fab:active{transform:scale(.92)}
+.reveal{transition:opacity .7s var(--ease-4k),transform .7s var(--ease-4k),filter .7s var(--ease-4k)}
+@media(prefers-reduced-motion:reduce){
+ .bx-entry{display:none!important}
+ .bx-gold-img,.page-enter,.drawer,.side-more,.composer-picker,.edit-card,img{animation:none!important}
+ .post,.card,.rail-card,.side-link,.drawer-link,.home-tab,.actions button{transition:none!important}
+ html{scroll-behavior:auto}
+}

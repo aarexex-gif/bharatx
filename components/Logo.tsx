@@ -1,32 +1,19 @@
 /**
- * BharatX identity — clean X mark (owner direction 20 Dec).
- * Same bold X presence as X, no Indian flag / chakra inside,
- * stylishly blended into the black site: silver blade crossing
- * a blue-glass blade, transparent, no box, no tile.
+ * BharatX identity — Gold Logo 1 (owner pick, 20 Dec).
+ * Black + gold faceted X, transparent, no box, no flag inside.
+ * Served from /icons/gold-x-mark.png (embedded in app/icons route
+ * because binary files cannot go through the GitHub snapshot push).
  */
 export function BharatXMark({ className = "", lockup = false }: { className?: string; lockup?: boolean }) {
   const mark = (
-    <svg className="bx-x-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="bxSilver" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="45%" stopColor="#e7e9ea" />
-          <stop offset="100%" stopColor="#9aa7b4" />
-        </linearGradient>
-        <linearGradient id="bxBlueGlass" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#7dd3fc" />
-          <stop offset="48%" stopColor="#1d9bf0" />
-          <stop offset="100%" stopColor="#0270c7" />
-        </linearGradient>
-      </defs>
-      {/* blue-glass blade, woven under at the crossing */}
-      <polygon points="88,6 71,6 55,31 63,44" fill="url(#bxBlueGlass)" />
-      <polygon points="37,56 45,69 29,94 12,94" fill="url(#bxBlueGlass)" />
-      {/* silver blade on top */}
-      <polygon points="12,6 29,6 88,94 71,94" fill="url(#bxSilver)" />
-      {/* glass highlight edge */}
-      <polygon points="12,6 17,6 76,94 71,94" fill="#ffffff" opacity="0.55" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className="bx-gold-img"
+      src="/icons/gold-x-mark.png?v=4"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+    />
   );
   if (lockup) {
     return (

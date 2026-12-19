@@ -23,7 +23,7 @@ export const metadata: Metadata = {
  openGraph: { title: "BharatX — India's own X", description: "India's own social platform. Long posts, Articles, live trending. Creators earn from 1M views.", type: "website", locale: "en_IN", siteName: "BharatX" },
  twitter: { card: "summary_large_image", title: "BharatX", description: "India's own X — creators earn from 1M views" },
  robots: { index: true, follow: true },
- icons: { icon: "/icons/favicon.png?v=2", shortcut: "/icons/favicon.png?v=2", apple: "/icons/apple-touch-icon.png?v=3" },
+ icons: { icon: "/icons/favicon.png?v=4", shortcut: "/icons/favicon.png?v=4", apple: "/icons/apple-touch-icon.png?v=4" },
 };
 // Black only (owner direction 20 Dec): no theme picker, no saved-theme
 // switching. Clear any old saved theme so returning users land on black.

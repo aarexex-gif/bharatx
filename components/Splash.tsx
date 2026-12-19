@@ -3,24 +3,21 @@ import { useEffect, useState } from "react";
 import { Wordmark } from "@/components/Logo";
 
 /**
- * BharatX entry — one simple transition only.
- * A single transparent BharatX X logo gently fades and scales in,
- * then the overlay fades into the app. Total 1.2s, once per session.
- * No layers, no box, no Skip button.
+ * BharatX entry — gold X animation on EVERY refresh / page load
+ * (owner direction, 20 Dec). No session gate, no Skip button, no box:
+ * the gold X rises with a shine sweep and glow, then the black
+ * overlay fades into the app. Total 1.5s. Reduced-motion users
+ * go straight in.
  */
 export default function Splash() {
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      sessionStorage.getItem("bharatx-entry-v5")
-    ) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setGone(true);
       return;
     }
-    sessionStorage.setItem("bharatx-entry-v5", "1");
-    const end = window.setTimeout(() => setGone(true), 1200);
+    const end = window.setTimeout(() => setGone(true), 1500);
     return () => window.clearTimeout(end);
   }, []);
 
@@ -28,7 +25,9 @@ export default function Splash() {
 
   return (
     <div className="bx-entry" role="presentation" aria-hidden="true">
+      <span className="bx-entry-glow" />
       <span className="bx-entry-logo"><Wordmark lockup /></span>
+      <span className="bx-entry-rule" />
     </div>
   );
 }
