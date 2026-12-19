@@ -16,7 +16,7 @@ import { supabase, markSignedIn } from "@/lib/supabase";
 export default function Home() {
  const router = useRouter();
  const [ready, setReady] = useState(false);
- const [tab, setTab] = useState<"foryou" | "following" | "trending">("foryou");
+ const [tab, setTab] = useState<"foryou" | "following">("foryou");
  const [query, setQuery] = useState("");
  const [showRail, setShowRail] = useState(false);
  useEffect(() => {
@@ -69,9 +69,8 @@ export default function Home() {
  <div className="home-tabs" role="tablist" aria-label="Timeline">
  <button role="tab" aria-selected={tab === "foryou"} className={"home-tab" + (tab === "foryou" ? " active" : "")} onClick={() => setTab("foryou")}>For You</button>
  <button role="tab" aria-selected={tab === "following"} className={"home-tab" + (tab === "following" ? " active" : "")} onClick={() => setTab("following")}>Following</button>
- <button role="tab" aria-selected={tab === "trending"} className={"home-tab" + (tab === "trending" ? " active" : "")} onClick={() => setTab("trending")}>Trending</button>
  </div>
- <Timeline followingOnly={tab === "following"} trending={tab === "trending"} />
+ <Timeline followingOnly={tab === "following"} />
  </section>
  {showRail && (<aside className="home-rail">
  <form className="rail-search" role="search" onSubmit={(e) => { e.preventDefault(); router.push("/explore" + (query.trim() ? `?q=${encodeURIComponent(query.trim())}` : "")); }}>

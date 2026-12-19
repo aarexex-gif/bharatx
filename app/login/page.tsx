@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { supabase, markSignedIn, upsertOwnProfile } from "@/lib/supabase";
 import { isDemoEmail, loadDemoUser, tryDemoLogin } from "@/lib/demo";
 import { Wordmark } from "@/components/Logo";
-import { Marquee } from "@/components/Reveal";
 
 // Turn auth errors into a clear, user-facing reason (no provider/internal
 // wording). The old generic "Account could not be created" hid the real
@@ -166,14 +165,12 @@ export default function Login() {
  <div className="login-brand-inner">
  <p className="login-eyebrow"><span className="login-live-dot" /> India's own social platform</p>
  <div className="login-wordmark"><Wordmark target="primary" lockup /></div>
- <p className="login-tagline blur-text"><span>India's</span> <span>own</span> <span>X.</span><br /><span>Premium</span> <span>features,</span> <em className="shiny-text">free for everyone.</em></p>
+ <p className="login-tagline">India's own X.<br />Premium features, <em>free for everyone.</em></p>
  <ul className="login-points">
  <li><CheckIcon /> Long posts, Articles &amp; Communities</li>
  <li><CheckIcon /> Live trending from across India</li>
  <li><CheckIcon /> Creators earn from 1M views</li>
  </ul>
- <div className="login-proof"><div><b>25,000</b><span>character posts</span></div><div><b>₹1,000</b><span>per 1M views, Free</span></div><div><b>₹0</b><span>to start</span></div></div>
- <Marquee items={["Long posts","Articles","Communities","Live trending","Creator earning","Verified badge","Spaces","Polls"]} />
  </div>
  </section>
 

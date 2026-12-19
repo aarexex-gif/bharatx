@@ -1,13 +1,52 @@
 "use client";
-// Black only (owner direction 20 Dec): theme switching removed.
-// Kept as a stub so old imports never break; renders nothing.
+import { useEffect, useState } from "react";
+
 export const THEMES = [
- { id: "bharat-black", name: "Black", bg: "#000000", accent: "#d4af37" },
+ { id: "glass", name: "Glass", bg: "#e9eff8", accent: "#f97316" },
+ { id: "clean-light", name: "Clean Light", bg: "#ffffff", accent: "#f97316" },
+ { id: "bharat-black", name: "Luxury Black", bg: "#000000", accent: "#1d9bf0" },
+ { id: "dim-blue", name: "Dim Blue", bg: "#15202b", accent: "#1d9bf0" },
+ { id: "saffron", name: "Saffron", bg: "#1a1207", accent: "#ff9933" },
+ { id: "emerald", name: "Emerald", bg: "#071a12", accent: "#10b981" },
+ { id: "royal-purple", name: "Royal Purple", bg: "#150a24", accent: "#a855f7" },
+ { id: "rose", name: "Rose", bg: "#1f0a12", accent: "#f43f5e" },
+ { id: "high-contrast", name: "High Contrast", bg: "#000000", accent: "#ffff00" },
 ] as const;
-export function applyTheme(_id?: string) {
+
+export function applyTheme(id: string) {
+ const t = THEMES.find((x) => x.id === id) || THEMES[0];
  const root = document.documentElement;
- root.dataset.theme = "bharat-black";
- root.style.colorScheme = "dark";
- try { localStorage.removeItem("bharatx-theme-v6"); } catch {}
+ root.classList.add("theme-switching");
+ root.dataset.theme = t.id;
+ root.style.colorScheme = t.id === "clean-light" || t.id === "glass" ? "light" : "dark";
+ document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
+ try { localStorage.setItem("bharatx-theme-v5", t.id); } catch {}
+ requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
 }
-export default function ThemePicker() { return null; }
+
+/** Theme picker — Settings > Appearance only (never in headers). */
+export default function ThemePicker() {
+ const [theme, setTheme] = useState("glass");
+ useEffect(() => {
+ const current = document.documentElement.dataset.theme;
+ if (current && THEMES.some((t) => t.id === current)) setTheme(current);
+ }, []);
+ return (
+ <section className="card appearance-card" id="appearance" style={{ marginBottom: 16 }}>
+ <h2>Appearance</h2>
+ <h3 className="appearance-sub">Theme</h3>
+ <p className="muted">Clean, professional themes. Your choice is saved on this device.</p>
+ <div className="theme-grid">
+ {THEMES.map((t) => (
+ <button key={t.id} className={"theme-card" + (theme === t.id ? " active" : "")}
+ onClick={() => { setTheme(t.id); applyTheme(t.id); }} aria-pressed={theme === t.id}>
+ <span className="theme-swatch" style={{ background: t.bg, borderColor: t.accent }}>
+ <span style={{ background: t.accent }} />
+ </span>
+ {t.name}{theme === t.id ? " ✓" : ""}
+ </button>
+ ))}
+ </div>
+ </section>
+ );
+}

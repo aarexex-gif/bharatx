@@ -4,7 +4,6 @@ import { useState } from "react";
 import { CheckoutBtn } from "@/components/widgets";
 import { TIERS, priceLabel, gstNote } from "@/lib/plans";
 import Link from "next/link";
-import { Reveal, Marquee } from "@/components/Reveal";
 import {
  EARNING_PLANS,
  compact,
@@ -99,9 +98,9 @@ export default function Pricing() {
  ).sort((a, b) => a - b);
 
  return (
- <main className="wrap pricing-aurora">
- <p className="eyebrow-mono">BHARATX PREMIUM — INDIA-FIRST CREATOR EARNING</p>
- <h1 className="blur-text"><span>Pricing</span> <span>&amp;</span> <span className="shiny-text">Your Earning</span></h1>
+ <main className="wrap">
+ <p className="pill"> India-first creator earning</p>
+ <h1>Pricing &amp; Your Earning</h1>
  <p className="muted">
  Start free with starter reach and unlock earning at real creator scale — or choose Premium
  for a reach boost, faster unlock and higher rate. You only see <b>your spend, your eligibility and your earning</b>. Payments are
@@ -165,8 +164,6 @@ export default function Pricing() {
  </div>}
  </section>
 
- <Reveal><section className="cta-band"><div><h2>Premium features. Free for Bharat.</h2><p>Start free today. Upgrade only when the reach pays for itself.</p></div><Link className="cta-primary" href="/login">Start free <span aria-hidden="true">→</span></Link></section></Reveal>
- <Marquee items={["No hidden charges","GST included","Cancel anytime","90% of page subscriptions to creators","Estimates, never fake promises"]} />
  <section className="card" style={{ marginTop: 20 }}>
  <h2>Your Earning Calculator — fair &amp; transparent</h2>
  <p className="muted">
