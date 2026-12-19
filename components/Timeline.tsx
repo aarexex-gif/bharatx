@@ -5,7 +5,8 @@ import { rankFeed } from "@/lib/reach";
 import { PROFILE_EVENT, loadLocalProfile, fetchOwnProfile, type BharatProfile } from "@/lib/profile";
 import { DEMO_USER, loadDemoUser } from "@/lib/demo";
 
-type Post = { id: string; name: string; handle: string; text: string; likes: number; authorPlan?: string; liked?: boolean; reposted?: boolean; bookmarked?: boolean; demo?: boolean; pinned?: boolean; createdAt: string };
+type Poll = { options: string[]; votes: number[]; voted?: number; ends: string };
+type Post = { id: string; name: string; handle: string; text: string; likes: number; authorPlan?: string; liked?: boolean; reposted?: boolean; bookmarked?: boolean; demo?: boolean; pinned?: boolean; createdAt: string; image?: string; gif?: string; poll?: Poll; location?: string };
 
 const seed: Post[] = [
  { id: "1", name: "Aarex", handle: "@wtfaarex", authorPlan: "premium_plus", pinned: true, likes: 717, demo: false, createdAt: "Pinned",
@@ -42,9 +43,88 @@ function ActionIcon({ kind }: { kind: "reply" | "repost" | "like" | "bookmark" |
  );
 }
 
-const COMPOSER_TOOLS = ["Image", "GIF", "Poll", "Emoji", "Location"] as const;
+/* ---------- Composer tools: every option opens a working picker ---------- */
+type ToolId = "image" | "gif" | "poll" | "emoji" | "location" | "schedule";
+const TOOLS: { id: ToolId; label: string }[] = [
+ { id: "image", label: "Add photo" },
+ { id: "gif", label: "Add GIF" },
+ { id: "poll", label: "Add poll" },
+ { id: "emoji", label: "Add emoji" },
+ { id: "schedule", label: "Schedule post" },
+ { id: "location", label: "Add location" },
+];
 
-const PostRow = memo(function PostRow({ p, act }: { p: Post; act: (id: string, kind: "like" | "bookmark" | "repost") => void }) {
+function ToolIcon({ id }: { id: ToolId }) {
+ if (id === "gif") return <span className="composer-gif-badge" aria-hidden="true">GIF</span>;
+ const paths: Record<string, React.ReactNode> = {
+ image: <><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="8.6" cy="9.4" r="1.7" /><path d="m4.5 18 4.8-5 3.2 3.2 3-3 4 4.8" /></>,
+ poll: <><path d="M5 20V11" /><path d="M10.3 20V5" /><path d="M15.6 20v-7" /><path d="M20.5 20H3.5" /></>,
+ emoji: <><circle cx="12" cy="12" r="8.6" /><path d="M8.4 14.4a4.6 4.6 0 0 0 7.2 0" /><circle cx="9" cy="9.8" r=".4" fill="currentColor" /><circle cx="15" cy="9.8" r=".4" fill="currentColor" /></>,
+ location: <><path d="M12 21s-6.4-5.3-6.4-10.2A6.4 6.4 0 0 1 12 4.4a6.4 6.4 0 0 1 6.4 6.4C18.4 15.7 12 21 12 21z" /><circle cx="12" cy="10.8" r="2.3" /></>,
+ schedule: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17" /><path d="M8 3v4M16 3v4" /><path d="M12 13v3l2 1.4" /></>,
+ };
+ return (
+ <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+ {paths[id]}
+ </svg>
+ );
+}
+
+const EMOJIS = ["😀","😂","🥰","😍","😎","🤔","😴","😢","😡","🥳","🙏","👍","👎","👏","🔥","❤️","💯","🎉","✨","⭐","🚀","💪","👀","🙌","🤝","💡","📈","💰","🏏","🇮🇳","☕","🍵","🌧️","☀️","🌙","🎵","🎬","📸","✈️","🏠","❓","❗","✅","❌","⏰","📍","💬","🔔"];
+
+const GIFS = [
+ { id: "celebrate", label: "Celebrate", glyph: "🎉", cls: "gif-bounce", bg: "linear-gradient(135deg,#ff9933,#ec4899)" },
+ { id: "fire", label: "On fire", glyph: "🔥", cls: "gif-flicker", bg: "linear-gradient(135deg,#7c2d12,#f97316)" },
+ { id: "heart", label: "Love it", glyph: "❤️", cls: "gif-pulse", bg: "linear-gradient(135deg,#881337,#f43f5e)" },
+ { id: "clap", label: "Clap", glyph: "👏", cls: "gif-shake", bg: "linear-gradient(135deg,#1e3a8a,#0ea5e9)" },
+ { id: "cricket", label: "Cricket", glyph: "🏏", cls: "gif-swing", bg: "linear-gradient(135deg,#052e16,#22c55e)" },
+ { id: "chai", label: "Chai time", glyph: "☕", cls: "gif-float", bg: "linear-gradient(135deg,#451a03,#d97706)" },
+ { id: "namaste", label: "Namaste", glyph: "🙏", cls: "gif-float", bg: "linear-gradient(135deg,#312e81,#a855f7)" },
+ { id: "rocket", label: "To the moon", glyph: "🚀", cls: "gif-rocket", bg: "linear-gradient(135deg,#0f172a,#334155)" },
+ { id: "laugh", label: "Laughing", glyph: "😂", cls: "gif-shake", bg: "linear-gradient(135deg,#713f12,#eab308)" },
+ { id: "india", label: "Bharat", glyph: "🇮🇳", cls: "gif-wave", bg: "linear-gradient(180deg,#ff9933 0 33%,#f8fafc 33% 66%,#138808 66%)" },
+ { id: "money", label: "Money", glyph: "💰", cls: "gif-bounce", bg: "linear-gradient(135deg,#052e16,#16a34a)" },
+ { id: "party", label: "Party", glyph: "🥳", cls: "gif-bounce", bg: "linear-gradient(135deg,#4a044e,#d946ef)" },
+];
+
+function GifSticker({ id, large = false }: { id: string; large?: boolean }) {
+ const g = GIFS.find((x) => x.id === id) || GIFS[0];
+ return (
+ <span className={"gif-sticker" + (large ? " gif-sticker-large" : "")} style={{ background: g.bg }} role="img" aria-label={g.label}>
+ <span className={"gif-glyph " + g.cls} aria-hidden="true">{g.glyph}</span>
+ {large && <span className="gif-caption">{g.label}</span>}
+ </span>
+ );
+}
+
+function PollView({ poll, onVote }: { poll: Poll; onVote: (i: number) => void }) {
+ const total = poll.votes.reduce((a, b) => a + b, 0);
+ const voted = poll.voted !== undefined;
+ return (
+ <div className="post-poll">
+ {poll.options.map((opt, i) => {
+ const pct = total ? Math.round((poll.votes[i] / total) * 100) : 0;
+ return (
+ <button key={i} type="button" className={"poll-option" + (poll.voted === i ? " poll-chosen" : "")}
+ onClick={() => onVote(i)} aria-pressed={poll.voted === i}>
+ {voted && <span className="poll-fill" style={{ width: pct + "%" }} aria-hidden="true" />}
+ <span className="poll-label">{opt}{poll.voted === i ? " ✓" : ""}</span>
+ {voted && <span className="poll-pct">{pct}%</span>}
+ </button>
+ );
+ })}
+ <p className="muted poll-meta">{total.toLocaleString("en-IN")} vote{total === 1 ? "" : "s"} · {poll.ends}{voted ? "" : " · Tap an option to vote"}</p>
+ </div>
+ );
+}
+
+const PostRow = memo(function PostRow({ p, act, onVote, onReply, onShare }: {
+ p: Post;
+ act: (id: string, kind: "like" | "bookmark" | "repost") => void;
+ onVote: (id: string, i: number) => void;
+ onReply: (p: Post) => void;
+ onShare: (p: Post) => void;
+}) {
  return (
  <article className="post">
  <PostAvatar name={p.name} />
@@ -52,13 +132,17 @@ const PostRow = memo(function PostRow({ p, act }: { p: Post; act: (id: string, k
  <p className="post-head"><b>{p.name}</b>
  <span className="verified" aria-label="Verified" title="Verified">✓</span>
  <span className="muted">{p.handle} · {p.createdAt}</span></p>
- <p className="post-text">{p.text}</p>
+ {p.text && <p className="post-text">{p.text}</p>}
+ {p.location && <p className="post-location">📍 {p.location}</p>}
+ {p.image && <img className="post-media" src={p.image} alt="Photo attached to this post" />}
+ {p.gif && <GifSticker id={p.gif} large />}
+ {p.poll && <PollView poll={p.poll} onVote={(i) => onVote(p.id, i)} />}
  <div className="actions">
- <button aria-label="Reply"><ActionIcon kind="reply" /></button>
+ <button aria-label="Reply" onClick={() => onReply(p)}><ActionIcon kind="reply" /></button>
  <button aria-label="Repost" aria-pressed={!!p.reposted} className={p.reposted ? "acted" : ""} onClick={() => act(p.id, "repost")}><ActionIcon kind="repost" /></button>
  <button aria-label="Like" aria-pressed={!!p.liked} className={p.liked ? "liked" : ""} onClick={() => act(p.id, "like")}><ActionIcon kind="like" /><span>{p.likes.toLocaleString("en-IN")}</span></button>
  <button aria-label="Bookmark" aria-pressed={!!p.bookmarked} className={p.bookmarked ? "acted" : ""} onClick={() => act(p.id, "bookmark")}><ActionIcon kind="bookmark" /></button>
- <button aria-label="Share"><ActionIcon kind="share" /></button>
+ <button aria-label="Share" onClick={() => onShare(p)}><ActionIcon kind="share" /></button>
  </div>
  </div>
  </article>
@@ -69,32 +153,53 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  const [posts, setPosts] = useState<Post[]>(seed);
  const [text, setText] = useState("");
  const [me, setMe] = useState<{ name: string; avatar: string | null; handle: string }>({ name: "Aarex", avatar: null, handle: "@wtfaarex" });
+ const [panel, setPanel] = useState<ToolId | null>(null);
+ const [image, setImage] = useState<string | null>(null);
+ const [gif, setGif] = useState<string | null>(null);
+ const [pollOn, setPollOn] = useState(false);
+ const [pollOptions, setPollOptions] = useState<string[]>(["", ""]);
+ const [pollEnds, setPollEnds] = useState("1 day left");
+ const [location, setLocation] = useState("");
+ const [locationDraft, setLocationDraft] = useState("");
+ const [notice, setNotice] = useState("");
+ const [scheduleAt, setScheduleAt] = useState("");
+ const [audience, setAudience] = useState("Everyone can reply");
  const inputRef = useRef<HTMLTextAreaElement>(null);
+ const fileRef = useRef<HTMLInputElement>(null);
+ const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+ const showNotice = useCallback((msg: string) => {
+ setNotice(msg);
+ if (noticeTimer.current) clearTimeout(noticeTimer.current);
+ noticeTimer.current = setTimeout(() => setNotice(""), 3200);
+ }, []);
 
  useEffect(() => {
  try {
  const saved = localStorage.getItem("bharatx-posts");
  if (saved) setPosts(normalizePosts(JSON.parse(saved)));
  } catch {}
- // Real DB timeline when Supabase env is configured; demo seed otherwise.
  fetchDbPosts().then((rows) => {
- if (rows && rows.length) setPosts(normalizePosts(rows.map((r) => ({
+ if (rows && rows.length) setPosts((prev) => {
+ const localRich = prev.filter((p) => p.image || p.gif || p.poll);
+ const dbPosts = normalizePosts(rows.map((r) => ({
  id: r.id, name: r.profiles?.name || "BharatX user", handle: r.profiles?.handle || "@user",
  text: r.body, likes: r.likes || 0, authorPlan: r.profiles?.plan || "free", createdAt: new Date(r.created_at).toLocaleDateString("en-IN"),
- }))));
+ })));
+ const dbIds = new Set(dbPosts.map((p) => p.id));
+ return [...localRich.filter((p) => !dbIds.has(p.id)), ...dbPosts];
+ });
  }).catch(() => {});
  supabase?.auth.getSession().then(({ data }) => {
  if (loadDemoUser()) return;
  const info = toAuthUserInfo(data.session?.user ?? null);
  if (info) setMe((m) => ({ ...m, name: info.name, avatar: info.avatar }));
  }).catch(() => {});
- // Reviewer demo identity is fixed — never the owner's local profile.
  if (loadDemoUser()) {
  setMe({ name: DEMO_USER.name, avatar: null, handle: DEMO_USER.handle || "@bharatx_reviewer" });
  if (window.location.hash === "#composer") inputRef.current?.focus();
  return;
  }
- // Edited profile wins over Google metadata; updates instantly on save.
  const applyProfile = (prof: BharatProfile | null) => {
  if (prof) setMe({ name: prof.name, avatar: prof.avatarUrl, handle: "@" + prof.username });
  };
@@ -106,15 +211,116 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  return () => window.removeEventListener(PROFILE_EVENT, onProfile);
  }, []);
  useEffect(() => { try { localStorage.setItem("bharatx-posts", JSON.stringify(posts)); } catch {} }, [posts]);
+ useEffect(() => {
+ const promote = () => {
+ try {
+ const raw = localStorage.getItem("bharatx-scheduled");
+ if (!raw) return;
+ const list = JSON.parse(raw) as { at: string; post: Post }[];
+ const due = list.filter((x) => new Date(x.at).getTime() <= Date.now());
+ if (!due.length) return;
+ localStorage.setItem("bharatx-scheduled", JSON.stringify(list.filter((x) => new Date(x.at).getTime() > Date.now())));
+ setPosts((prev) => [...due.map((x) => ({ ...x.post, createdAt: "now" })), ...prev]);
+ showNotice("Your scheduled post is now live.");
+ } catch {}
+ };
+ promote();
+ const t = setInterval(promote, 30000);
+ return () => clearInterval(t);
+ }, [showNotice]);
+
+ const cleanPollOptions = pollOptions.map((o) => o.trim()).filter(Boolean);
+ const pollValid = !pollOn || cleanPollOptions.length >= 2;
+ const canPost = pollValid && (!!text.trim() || !!image || !!gif || (pollOn && cleanPollOptions.length >= 2));
+
+ function togglePanel(id: ToolId) {
+ if (id === "image") { fileRef.current?.click(); return; }
+ if (id === "poll") setPollOn(true);
+ setPanel((cur) => (cur === id ? null : id));
+ }
+
+ function insertEmoji(emoji: string) {
+ const el = inputRef.current;
+ if (!el) { setText((t) => t + emoji); return; }
+ const start = el.selectionStart ?? text.length;
+ const end = el.selectionEnd ?? text.length;
+ const next = (text.slice(0, start) + emoji + text.slice(end)).slice(0, 25000);
+ setText(next);
+ requestAnimationFrame(() => {
+ el.focus();
+ const pos = start + emoji.length;
+ el.setSelectionRange(pos, pos);
+ });
+ }
+
+ function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+ const file = e.target.files?.[0];
+ e.target.value = "";
+ if (!file) return;
+ if (!file.type.startsWith("image/")) { showNotice("Please choose an image file."); return; }
+ const url = URL.createObjectURL(file);
+ const img = new Image();
+ img.onload = () => {
+ const max = 1200;
+ const scale = Math.min(1, max / Math.max(img.width, img.height));
+ const canvas = document.createElement("canvas");
+ canvas.width = Math.max(1, Math.round(img.width * scale));
+ canvas.height = Math.max(1, Math.round(img.height * scale));
+ canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+ URL.revokeObjectURL(url);
+ setImage(canvas.toDataURL("image/jpeg", 0.85));
+ setGif(null);
+ showNotice("Photo attached. Write something and tap Post.");
+ };
+ img.onerror = () => { URL.revokeObjectURL(url); showNotice("That photo could not be opened. Try another image."); };
+ img.src = url;
+ }
+
+ function useCurrentLocation() {
+ if (!navigator.geolocation) { showNotice("Location is not available on this device. Type your city instead."); return; }
+ showNotice("Finding your location…");
+ navigator.geolocation.getCurrentPosition(
+ (pos) => {
+ const label = `Near ${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+ setLocation(label); setLocationDraft(label); setPanel(null);
+ showNotice("Location added to your post.");
+ },
+ () => showNotice("Location permission was not given. Type your city instead."),
+ { timeout: 8000 }
+ );
+ }
 
  async function publish() {
- if (!text.trim()) return;
+ if (!canPost) return;
  const body = text.trim();
- // Logged-in + Supabase configured: save to DB (RLS own-row). Guest/demo: local only.
- const dbId = supabaseConfigured ? await insertDbPost(body).catch(() => null) : null;
- setPosts([{ id: dbId || Date.now().toString(), name: me.name, handle: me.handle, authorPlan: "free", text: body, likes: 0, createdAt: "now" }, ...posts]);
- setText("");
+ const poll: Poll | undefined = pollOn && cleanPollOptions.length >= 2
+ ? { options: cleanPollOptions, votes: cleanPollOptions.map(() => 0), ends: pollEnds } : undefined;
+ const audienceNote = audience !== "Everyone can reply" ? audience : "";
+ const dbBody = [body, poll ? "Poll: " + poll.options.join(" / ") : "", location ? "📍 " + location : "", audienceNote].filter(Boolean).join("\n") || "Shared on BharatX";
+ if (scheduleAt && new Date(scheduleAt).getTime() > Date.now()) {
+ const scheduledPost: Post = { id: Date.now().toString(), name: me.name, handle: me.handle, authorPlan: "free",
+ text: body, likes: 0, createdAt: "now", image: image || undefined, gif: gif || undefined, poll, location: location || undefined };
+ try {
+ const raw = localStorage.getItem("bharatx-scheduled");
+ const list = raw ? JSON.parse(raw) : [];
+ list.push({ at: new Date(scheduleAt).toISOString(), post: scheduledPost });
+ localStorage.setItem("bharatx-scheduled", JSON.stringify(list));
+ } catch {}
+ setText(""); setImage(null); setGif(null); setPollOn(false); setPollOptions(["", ""]);
+ setLocation(""); setLocationDraft(""); setPanel(null);
+ showNotice("Scheduled for " + new Date(scheduleAt).toLocaleString("en-IN") + ". It will post automatically.");
+ setScheduleAt("");
+ return;
  }
+ const dbId = supabaseConfigured ? await insertDbPost(dbBody).catch(() => null) : null;
+ setPosts((prev) => [{ id: dbId || Date.now().toString(), name: me.name, handle: me.handle, authorPlan: "free",
+ text: body, likes: 0, createdAt: "now",
+ image: image || undefined, gif: gif || undefined, poll, location: location || undefined }, ...prev]);
+ setText(""); setImage(null); setGif(null); setPollOn(false);
+ setPollOptions(["", ""]); setLocation(""); setLocationDraft(""); setPanel(null);
+ showNotice("Posted on BharatX.");
+ }
+
  const act = useCallback((id: string, kind: "like" | "bookmark" | "repost") => {
  setPosts((prev) => prev.map((p) => p.id !== id ? p
  : kind === "like" ? { ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) }
@@ -122,9 +328,31 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  : { ...p, bookmarked: !p.bookmarked }));
  }, []);
 
- // For You uses plan-weighted ranking (lib/reach.ts): Free authors are
- // reach-capped in discovery, Premium 2x, Premium+ 4x. Following is
- // follower-first and not reach-capped.
+ const onVote = useCallback((id: string, i: number) => {
+ setPosts((prev) => prev.map((p) => {
+ if (p.id !== id || !p.poll) return p;
+ const votes = [...p.poll.votes];
+ if (p.poll.voted !== undefined) votes[p.poll.voted] = Math.max(0, votes[p.poll.voted] - 1);
+ votes[i] += 1;
+ return { ...p, poll: { ...p.poll, votes, voted: i } };
+ }));
+ }, []);
+
+ const onReply = useCallback((p: Post) => {
+ setText((t) => (t.startsWith(p.handle) ? t : `${p.handle} ${t}`));
+ document.getElementById("composer")?.scrollIntoView({ behavior: "smooth", block: "center" });
+ setTimeout(() => inputRef.current?.focus(), 250);
+ }, []);
+
+ const onShare = useCallback(async (p: Post) => {
+ const shareText = `${p.name} (${p.handle}) on BharatX: ${p.text.slice(0, 180)}`;
+ try {
+ if (navigator.share) { await navigator.share({ title: "BharatX", text: shareText, url: window.location.origin }); return; }
+ await navigator.clipboard.writeText(shareText + " " + window.location.origin);
+ showNotice("Post copied. Paste it anywhere to share.");
+ } catch { /* user cancelled share sheet */ }
+ }, [showNotice]);
+
  const visible = followingOnly
  ? posts.filter((p) => p.pinned || p.handle === "@wtfaarex")
  : rankFeed(posts);
@@ -139,23 +367,153 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  <textarea ref={inputRef} rows={2} maxLength={25000} aria-label="Post text"
  placeholder="What is happening, Bharat?" value={text} onChange={(e) => setText(e.target.value)} />
  <p className="composer-hint">Long posts up to 25,000 characters — free for everyone</p>
- <div className="composer-bar">
- <span className="composer-tools">
- {COMPOSER_TOOLS.map((t) => (
- <button key={t} type="button" className="composer-tool" aria-label={t} title={t} onClick={() => inputRef.current?.focus()}>
- {t === "Image" ? "" : t === "GIF" ? "GIF" : t === "Poll" ? "☰" : t === "Emoji" ? "" : ""}
+ <button type="button" className="audience-chip" aria-label="Choose who can reply"
+ onClick={() => setAudience((a) => a === "Everyone can reply" ? "People you follow can reply" : a === "People you follow can reply" ? "Verified accounts can reply" : "Everyone can reply")}>
+ 🌐 {audience} ▾</button>
+
+ {(image || gif || location || scheduleAt) && (
+ <div className="composer-attach">
+ {image && (
+ <span className="attach-preview">
+ <img src={image} alt="Attached photo preview" />
+ <button type="button" className="attach-remove" aria-label="Remove photo" onClick={() => setImage(null)}>×</button>
+ </span>
+ )}
+ {gif && (
+ <span className="attach-preview attach-gif">
+ <GifSticker id={gif} />
+ <button type="button" className="attach-remove" aria-label="Remove GIF" onClick={() => setGif(null)}>×</button>
+ </span>
+ )}
+ {scheduleAt && (
+ <span className="attach-chip">🗓 {new Date(scheduleAt).toLocaleString("en-IN")}
+ <button type="button" aria-label="Remove schedule" onClick={() => setScheduleAt("")}>×</button>
+ </span>
+ )}
+ {location && (
+ <span className="attach-chip">📍 {location}
+ <button type="button" aria-label="Remove location" onClick={() => { setLocation(""); setLocationDraft(""); }}>×</button>
+ </span>
+ )}
+ </div>
+ )}
+
+ {panel === "gif" && (
+ <div className="composer-picker" role="group" aria-label="Choose a GIF">
+ <p className="picker-title">Choose a GIF</p>
+ <div className="gif-grid">
+ {GIFS.map((g) => (
+ <button key={g.id} type="button" className={"gif-choice" + (gif === g.id ? " gif-chosen" : "")}
+ aria-label={"Add GIF: " + g.label} aria-pressed={gif === g.id}
+ onClick={() => { setGif(g.id); setImage(null); setPanel(null); showNotice(g.label + " GIF attached."); }}>
+ <GifSticker id={g.id} />
+ <span className="gif-choice-label">{g.label}</span>
  </button>
  ))}
+ </div>
+ </div>
+ )}
+
+ {panel === "emoji" && (
+ <div className="composer-picker" role="group" aria-label="Choose an emoji">
+ <p className="picker-title">Choose an emoji</p>
+ <div className="emoji-grid">
+ {EMOJIS.map((e) => (
+ <button key={e} type="button" className="emoji-choice" aria-label={"Insert emoji " + e}
+ onClick={() => insertEmoji(e)}>{e}</button>
+ ))}
+ </div>
+ </div>
+ )}
+
+ {panel === "poll" && (
+ <div className="composer-picker" role="group" aria-label="Create a poll">
+ <p className="picker-title">Create a poll — your post text is the question</p>
+ {pollOptions.map((opt, i) => (
+ <div className="poll-input-row" key={i}>
+ <input value={opt} maxLength={60} placeholder={`Choice ${i + 1}`} aria-label={`Poll choice ${i + 1}`}
+ onChange={(e) => setPollOptions((prev) => prev.map((o, j) => (j === i ? e.target.value : o)))} />
+ {pollOptions.length > 2 && (
+ <button type="button" className="poll-remove" aria-label={`Remove choice ${i + 1}`}
+ onClick={() => setPollOptions((prev) => prev.filter((_, j) => j !== i))}>×</button>
+ )}
+ </div>
+ ))}
+ <div className="poll-builder-row">
+ {pollOptions.length < 4 && (
+ <button type="button" className="btn2 poll-add" onClick={() => setPollOptions((prev) => [...prev, ""])}>+ Add choice</button>
+ )}
+ <label className="poll-duration">Poll length
+ <select value={pollEnds} onChange={(e) => setPollEnds(e.target.value)} aria-label="Poll length">
+ <option>1 hour left</option><option>6 hours left</option>
+ <option>1 day left</option><option>3 days left</option><option>7 days left</option>
+ </select>
+ </label>
+ <button type="button" className="btn2 poll-remove-all"
+ onClick={() => { setPollOn(false); setPollOptions(["", ""]); setPanel(null); }}>Remove poll</button>
+ </div>
+ {pollOn && cleanPollOptions.length < 2 && <p className="picker-note">Add at least 2 choices to post this poll.</p>}
+ </div>
+ )}
+
+ {panel === "location" && (
+ <div className="composer-picker" role="group" aria-label="Add location">
+ <p className="picker-title">Add location</p>
+ <div className="location-row">
+ <input value={locationDraft} maxLength={60} placeholder="City, e.g. Bengaluru, India" aria-label="Location"
+ onChange={(e) => setLocationDraft(e.target.value)}
+ onKeyDown={(e) => { if (e.key === "Enter" && locationDraft.trim()) { setLocation(locationDraft.trim()); setPanel(null); } }} />
+ <button type="button" className="btn location-add" disabled={!locationDraft.trim()}
+ onClick={() => { setLocation(locationDraft.trim()); setPanel(null); showNotice("Location added to your post."); }}>Add</button>
+ </div>
+ <button type="button" className="btn2 location-current" onClick={useCurrentLocation}>Use my current location</button>
+ </div>
+ )}
+
+ {panel === "schedule" && (
+ <div className="composer-picker" role="group" aria-label="Schedule this post">
+ <p className="picker-title">Schedule this post</p>
+ <div className="location-row">
+ <input type="datetime-local" value={scheduleAt} aria-label="Date and time"
+ min={new Date(Date.now() + 60000).toISOString().slice(0, 16)}
+ onChange={(e) => setScheduleAt(e.target.value)} />
+ <button type="button" className="btn location-add" disabled={!scheduleAt}
+ onClick={() => { setPanel(null); showNotice("Schedule set. Tap Schedule to confirm."); }}>Set</button>
+ </div>
+ <p className="picker-note">Your post will publish automatically at this time on this device.</p>
+ </div>
+ )}
+
+ <div className="composer-bar">
+ <span className="composer-tools">
+ {TOOLS.map((t) => (
+ <button key={t.id} type="button"
+ className={"composer-tool" + (panel === t.id || (t.id === "poll" && pollOn) || (t.id === "gif" && gif) || (t.id === "image" && image) || (t.id === "location" && location) || (t.id === "schedule" && scheduleAt) ? " composer-tool-active" : "")}
+ aria-label={t.label} title={t.label}
+ aria-expanded={t.id === "image" ? undefined : panel === t.id}
+ onClick={() => togglePanel(t.id)}>
+ <ToolIcon id={t.id} />
+ </button>
+ ))}
+ <input ref={fileRef} type="file" accept="image/*" hidden aria-label="Choose a photo" onChange={onPhoto} />
  </span>
  <span className="composer-right">
+ <span className="char-ring" aria-hidden="true">
+ <svg viewBox="0 0 24 24" width="24" height="24">
+ <circle cx="12" cy="12" r="9" fill="none" stroke="var(--border)" strokeWidth="2.4" />
+ <circle cx="12" cy="12" r="9" fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round"
+ strokeDasharray={2 * Math.PI * 9} strokeDashoffset={2 * Math.PI * 9 * (1 - Math.min(1, text.length / 25000))}
+ transform="rotate(-90 12 12)" />
+ </svg></span>
  <span className="muted composer-count">{text.length}/25,000</span>
- <button className="btn composer-post" onClick={publish} disabled={!text.trim()}>Post</button>
+ <button className="btn composer-post" onClick={publish} disabled={!canPost}>{scheduleAt ? "Schedule" : "Post"}</button>
  </span>
  </div>
+ {notice && <p className="composer-notice" role="status">{notice}</p>}
  </div>
  </section>
 
- {visible.map((p) => <PostRow key={p.id} p={p} act={act} />)}
+ {visible.map((p) => <PostRow key={p.id} p={p} act={act} onVote={onVote} onReply={onReply} onShare={onShare} />)}
  {followingOnly && visible.length <= 1 && (
  <p className="muted timeline-empty">Posts from people you follow will appear here. Explore BharatX to find accounts to follow.</p>
  )}

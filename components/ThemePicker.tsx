@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 export const THEMES = [
  { id: "glass", name: "Glass", bg: "#e9eff8", accent: "#f97316" },
  { id: "clean-light", name: "Clean Light", bg: "#ffffff", accent: "#f97316" },
- { id: "bharat-black", name: "Bharat Black", bg: "#000000", accent: "#ff9933" },
+ { id: "bharat-black", name: "Luxury Black", bg: "#000000", accent: "#1d9bf0" },
  { id: "dim-blue", name: "Dim Blue", bg: "#15202b", accent: "#1d9bf0" },
  { id: "saffron", name: "Saffron", bg: "#1a1207", accent: "#ff9933" },
  { id: "emerald", name: "Emerald", bg: "#071a12", accent: "#10b981" },

@@ -101,13 +101,38 @@ export function MessagesWidget(){
 export function NotificationsWidget(){
  return(<div>{notifications.map((n,i)=>(<div className="post" key={i}>{n.text} <span className="muted">· {n.time}</span></div>))}</div>);
 }
+
+function DataButtons({settings}:{settings:Record<string,boolean>}){
+ const [confirming,setConfirming]=useState(false);
+ const [done,setDone]=useState("");
+ function download(){
+  const data:Record<string,unknown>={exportedAt:new Date().toISOString(),settings};
+  try{Object.keys(localStorage).filter(k=>k.startsWith("bharatx")).forEach(k=>{try{data[k]=JSON.parse(localStorage.getItem(k)||"null")}catch{data[k]=localStorage.getItem(k)}})}catch{}
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bharatx-my-data.json";a.click();
+  URL.revokeObjectURL(a.href);setDone("Your data file has been downloaded.");
+ }
+ function deleteLocal(){
+  try{Object.keys(localStorage).filter(k=>k.startsWith("bharatx")).forEach(k=>localStorage.removeItem(k))}catch{}
+  setDone("Local BharatX data on this device has been deleted. You are being signed out.");
+  setTimeout(()=>{window.location.href="/login"},1200);
+ }
+ return(<div><p><button className="btn2" onClick={download}>Download my data</button>{" "}
+ {!confirming
+  ?<button className="btn2" onClick={()=>setConfirming(true)}>Delete account</button>
+  :<><button className="btn" onClick={deleteLocal}>Yes, delete my data on this device</button>{" "}
+    <button className="btn2" onClick={()=>setConfirming(false)}>Cancel</button></>}</p>
+ {confirming&&<p className="muted">This removes your BharatX posts, profile and settings stored on this device and signs you out. This cannot be undone.</p>}
+ {done&&<p role="status"><b>{done}</b></p>}</div>);
+}
+
 export function SettingsWidget(){
  const [t,setT]=useState<Record<string,boolean>>({private:false,dm:true,tag:true,hideLikes:false,twofa:false,alerts:true,backup:true,botShield:true});
  const rows:[string,string][]=[["private","Private account"],["dm","Allow DMs from everyone"],["tag","Allow tags"],["hideLikes","Hide likes"],["twofa","Two-factor authentication (2FA)"],["alerts","Login alerts"],["backup","Encrypted backup"],["botShield","Bot / spam shield"]];
  return(<div>{rows.map(([k,label])=>(<div className="post" key={k} style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span>{label}</span>
  <button className={t[k]?"btn":"btn2"} onClick={()=>setT({...t,[k]:!t[k]})}>{t[k]?"ON":"OFF"}</button></div>))}
  <h3>Security Centre</h3><p className="muted">Active sessions: this device · Passkey: setup at launch · Blocked/muted: none · Defence-in-depth: HTTPS, CSP, HSTS, rate limits, WAF at deployment. No system is 100% unhackable.</p>
- <p><button className="btn2">Download my data</button>{" "}<button className="btn2">Delete account</button></p></div>);
+ <DataButtons settings={t}/></div>);
 }
 export function StudioWidget(){
  const [draft,setDraft]=useState("");
