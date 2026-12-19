@@ -79,9 +79,23 @@ async function signOut() {
 }
 
 function Avatar({ user, size = 34 }: { user: AuthUserInfo; size?: number }) {
+ const initials = user.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "B";
  return user.avatar
  ? <img className="user-avatar" src={user.avatar} alt="" width={size} height={size} referrerPolicy="no-referrer" />
- : <span className="user-avatar user-initial" style={{ width: size, height: size }} aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>;
+ : <span className="user-avatar user-initial" style={{ width: size, height: size }} aria-hidden="true">{initials}</span>;
+}
+
+/* Geometric X emblem from the owner's design code: platinum X in a
+   rounded obsidian tile, champagne diamond at the crossing. */
+export function XEmblem({ size = 28 }: { size?: number }) {
+ return (
+ <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-label="BharatX" role="img">
+ <rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#0D0F13" stroke="rgba(213,216,222,0.22)" strokeWidth="1.2" />
+ <path d="M9.5 8.5H14.2L20 16.2L25.8 8.5H30.5L22.3 19.6L30.8 31.5H26L20 23.2L14 31.5H9.2L17.7 19.6L9.5 8.5Z" fill="#E8EBEF" />
+ <path d="M20 16.2L23.5 19.8L20 23.4L16.5 19.8L20 16.2Z" fill="#0D0F13" />
+ <path d="M20 17.8L22 19.8L20 21.8L18 19.8L20 17.8Z" fill="#C9A66B" />
+ </svg>
+ );
 }
 
 // Crisp inline SVG icons (stroke, 24 viewBox) — sharp at any DPI / 4K.
@@ -100,6 +114,8 @@ const ICONS: Record<string, React.ReactNode> = {
  more: <><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></>,
  settings: <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" /></>,
  menu: <><path d="M4 6.5h16" /><path d="M4 12h16" /><path d="M4 17.5h16" /></>,
+ compass: <><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>,
+ mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
  close: <><path d="M5 5l14 14" /><path d="M19 5L5 19" /></>,
  appearance: <><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" /></>,
  articles: <><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4" /><path d="M9 12h6M9 16h6" /></>,
@@ -189,23 +205,21 @@ export function TopBar() {
  return (
  <>
  <header className="topbar">
- <button className="icon-btn menu-btn" aria-label="Open menu" aria-expanded={drawerOpen}
+ <button className="top-avatar-btn" aria-label="Open menu" aria-expanded={drawerOpen}
  aria-controls="mobile-drawer" onClick={() => setDrawerOpen(true)}>
- <Icon name="menu" />
+ {user ? <Avatar user={user} size={32} /> : <span className="user-avatar user-initial" style={{ width: 32, height: 32 }} aria-hidden="true">BX</span>}
  </button>
- <Link className="logo" href="/" aria-label="BharatX home"><Wordmark target /></Link>
+ <Link className="logo" href="/" aria-label="BharatX home" data-splash-target=""><XEmblem size={28} /></Link>
  <span className="top-actions">{user ? (
- <Link href="/profile" className="top-avatar" aria-label={"Profile of " + user.name}>
- <Avatar user={user} size={36} />
- </Link>
- ) : <Link className="btn btn-sm top-join" href="/login">Join Free</Link>}</span>
+ <Link href="/#composer" className="metallic-btn top-post" aria-label="Create post"><span aria-hidden="true">+</span> Post</Link>
+ ) : <Link className="metallic-btn top-post" href="/login">Join Free</Link>}</span>
  </header>
  {drawerOpen && (
  <div className="drawer-layer">
  <button className="drawer-backdrop" aria-label="Close menu" onClick={() => setDrawerOpen(false)} />
  <aside className="drawer" id="mobile-drawer" aria-label="All sections">
  <div className="drawer-head">
- <Link className="drawer-logo" href="/" aria-label="BharatX home" onClick={() => setDrawerOpen(false)}><Wordmark /></Link>
+ <Link className="drawer-logo" href="/" aria-label="BharatX home" onClick={() => setDrawerOpen(false)}><XEmblem size={32} /><span className="brand-name">BHARATX</span></Link>
  <button className="icon-btn" aria-label="Close menu" onClick={() => setDrawerOpen(false)}><Icon name="close" /></button>
  </div>
  {user ? (
@@ -250,9 +264,10 @@ export function SideBar() {
  const handle = user?.handle || (edited?.username ? "@" + edited.username : user?.email ? "@" + user.email.split("@")[0] : "@wtfaarex");
  return (
  <aside className="sidebar">
- <Link className="side-logo" href="/" aria-label="BharatX home">
- <Wordmark target sidebar />
- <span className="side-tagline">Premium features, free for Bharat.</span>
+ <Link className="side-logo" href="/" aria-label="BharatX home" data-splash-target="">
+ <XEmblem size={32} />
+ <span className="side-brand-text"><span className="brand-name">BHARATX</span>
+ <span className="side-tagline">Premium features, free for Bharat.</span></span>
  </Link>
  <nav aria-label="Main" className="side-nav">
  {MAIN.map(([h, l, icon]) => (
@@ -273,7 +288,7 @@ export function SideBar() {
  </div>
  )}
  </nav>
- <Link href="/#composer" className="btn side-post">Post</Link>
+ <Link href="/#composer" className="metallic-btn side-post">+ Create Post</Link>
  <div className="side-bottom">
  {user ? (
  <div className="side-profile">
@@ -292,19 +307,21 @@ export function SideBar() {
 export function BottomNav() {
  const path = usePathname() || "/";
  if (isAuthScreen(path)) return null;
- const items = MAIN.filter(([h]) => ["/", "/explore", "/notifications", "/messages"].includes(h));
+ const items: [string, string, string][] = [
+ ["/", "Home", "home"],
+ ["/explore", "Explore", "compass"],
+ ["/communities", "Groups", "communities"],
+ ["/notifications", "Alerts", "bell"],
+ ["/messages", "Messages", "mail"],
+ ];
  return (
  <nav className="bottomnav" aria-label="Mobile">
  {items.map(([h, l, icon]) => (
- <Link key={h} href={h} className={path === h ? "active" : ""} aria-label={l}>
+ <Link key={h} href={h} className={path === h ? "active" : ""} aria-label={l}
+ aria-current={path === h ? "page" : undefined}>
  <Icon name={icon} /><small>{l}</small>
  </Link>
  ))}
- <Link href="/#composer" className="compose-fab" aria-label="Create post"><span aria-hidden="true">+</span></Link>
- <button type="button" className="bottomnav-more" aria-label="More sections and settings"
- onClick={() => window.dispatchEvent(new Event("bharatx:open-menu"))}>
- <Icon name="menu" /><small>More</small>
- </button>
  </nav>
  );
 }

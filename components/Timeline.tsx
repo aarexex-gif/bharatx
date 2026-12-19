@@ -22,10 +22,19 @@ function normalizePosts(list: Post[]): Post[] {
  ? { ...p, pinned: true, createdAt: "Pinned", text: PINNED_TEXT } : p);
 }
 
-const AVATAR_COLORS = ["#f97316", "#d4af37", "#22c55e", "#a855f7", "#ec4899", "#eab308"];
 function PostAvatar({ name }: { name: string }) {
- const color = AVATAR_COLORS[(name.charCodeAt(0) || 0) % AVATAR_COLORS.length];
- return <span className="post-avatar" style={{ background: color }} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>;
+ const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "B";
+ return <span className="post-avatar" aria-hidden="true">{initials}</span>;
+}
+
+/* Champagne verified badge from the owner's design code. */
+function VerifiedBadge() {
+ return (
+ <svg className="verified-badge-svg" width="15" height="15" viewBox="0 0 20 20" fill="none" role="img" aria-label="Verified">
+ <path d="M10 1.5L12.4 3.4L15.4 3.1L16.4 6L18.8 7.8L18.1 10.7L19 13.5L16.6 15.2L15.7 18.1L12.7 18L10 19.5L7.3 18L4.3 18.1L3.4 15.2L1 13.5L1.9 10.7L1.2 7.8L3.6 6L4.6 3.1L7.6 3.4L10 1.5Z" fill="#C9A66B" fillOpacity="0.18" stroke="#C9A66B" strokeWidth="1.2" />
+ <path d="M6.8 10.2L8.9 12.3L13.4 7.7" stroke="#C9A66B" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+ </svg>
+ );
 }
 
 function ActionIcon({ kind }: { kind: "reply" | "repost" | "like" | "bookmark" | "share" }) {
@@ -55,8 +64,8 @@ const TOOLS: { id: ToolId; label: string }[] = [
 ];
 
 function ToolIcon({ id }: { id: ToolId }) {
- if (id === "gif") return <span className="composer-gif-badge" aria-hidden="true">GIF</span>;
  const paths: Record<string, React.ReactNode> = {
+ gif: <><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></>,
  image: <><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="8.6" cy="9.4" r="1.7" /><path d="m4.5 18 4.8-5 3.2 3.2 3-3 4 4.8" /></>,
  poll: <><path d="M5 20V11" /><path d="M10.3 20V5" /><path d="M15.6 20v-7" /><path d="M20.5 20H3.5" /></>,
  emoji: <><circle cx="12" cy="12" r="8.6" /><path d="M8.4 14.4a4.6 4.6 0 0 0 7.2 0" /><circle cx="9" cy="9.8" r=".4" fill="currentColor" /><circle cx="15" cy="9.8" r=".4" fill="currentColor" /></>,
@@ -127,11 +136,12 @@ const PostRow = memo(function PostRow({ p, act, onVote, onReply, onShare }: {
 }) {
  return (
  <article className="post">
+ {p.pinned && <p className="post-pinned"><span aria-hidden="true">📌</span> Pinned post</p>}
+ <div className="post-row">
  <PostAvatar name={p.name} />
  <div className="post-main">
- <p className="post-head"><b>{p.name}</b>
- <span className="verified" aria-label="Verified" title="Verified">✓</span>
- <span className="muted">{p.handle} · {p.createdAt}</span></p>
+ <p className="post-head"><b>{p.name}</b><VerifiedBadge /></p>
+ <p className="post-handle">{p.handle} · {p.createdAt}</p>
  {p.text && <p className="post-text">{p.text}</p>}
  {p.location && <p className="post-location">📍 {p.location}</p>}
  {p.image && <img className="post-media" src={p.image} alt="Photo attached to this post" />}
@@ -145,11 +155,12 @@ const PostRow = memo(function PostRow({ p, act, onVote, onReply, onShare }: {
  <button aria-label="Share" onClick={() => onShare(p)}><ActionIcon kind="share" /></button>
  </div>
  </div>
+ </div>
  </article>
  );
 });
 
-export default function Timeline({ followingOnly = false }: { followingOnly?: boolean }) {
+export default function Timeline({ followingOnly = false, trending = false }: { followingOnly?: boolean; trending?: boolean }) {
  const [posts, setPosts] = useState<Post[]>(seed);
  const [text, setText] = useState("");
  const [me, setMe] = useState<{ name: string; avatar: string | null; handle: string }>({ name: "Aarex", avatar: null, handle: "@wtfaarex" });
@@ -164,6 +175,8 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  const [notice, setNotice] = useState("");
  const [scheduleAt, setScheduleAt] = useState("");
  const [audience, setAudience] = useState("Everyone can reply");
+ const [drafts, setDrafts] = useState<string[]>([]);
+ const [queueCount, setQueueCount] = useState(0);
  const inputRef = useRef<HTMLTextAreaElement>(null);
  const fileRef = useRef<HTMLInputElement>(null);
  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -211,6 +224,30 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  return () => window.removeEventListener(PROFILE_EVENT, onProfile);
  }, []);
  useEffect(() => { try { localStorage.setItem("bharatx-posts", JSON.stringify(posts)); } catch {} }, [posts]);
+ useEffect(() => {
+ try {
+ const d = JSON.parse(localStorage.getItem("bharatx-drafts") || "[]");
+ if (Array.isArray(d)) setDrafts(d.filter((x) => typeof x === "string"));
+ const q = JSON.parse(localStorage.getItem("bharatx-scheduled") || "[]");
+ if (Array.isArray(q)) setQueueCount(q.length);
+ } catch {}
+ }, []);
+ function saveDraft() {
+ if (!text.trim()) { showNotice("Write something first, then save it as a draft."); return; }
+ const next = [text, ...drafts].slice(0, 20);
+ setDrafts(next);
+ try { localStorage.setItem("bharatx-drafts", JSON.stringify(next)); } catch {}
+ setText("");
+ showNotice("Draft saved. Tap Drafts to bring it back.");
+ }
+ function openDraft() {
+ if (!drafts.length) return;
+ setText(drafts[0]);
+ const next = drafts.slice(1);
+ setDrafts(next);
+ try { localStorage.setItem("bharatx-drafts", JSON.stringify(next)); } catch {}
+ inputRef.current?.focus();
+ }
  useEffect(() => {
  const promote = () => {
  try {
@@ -355,6 +392,8 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
 
  const visible = followingOnly
  ? posts.filter((p) => p.pinned || p.handle === "@wtfaarex")
+ : trending
+ ? [...posts].sort((a, b) => b.likes - a.likes)
  : rankFeed(posts);
 
  return (
@@ -365,11 +404,7 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  : <PostAvatar name={me.name} />}
  <div className="composer-main">
  <textarea ref={inputRef} rows={2} maxLength={25000} aria-label="Post text"
- placeholder="What is happening, Bharat?" value={text} onChange={(e) => setText(e.target.value)} />
- <p className="composer-hint">Long posts up to 25,000 characters — free for everyone</p>
- <button type="button" className="audience-chip" aria-label="Choose who can reply"
- onClick={() => setAudience((a) => a === "Everyone can reply" ? "People you follow can reply" : a === "People you follow can reply" ? "Verified accounts can reply" : "Everyone can reply")}>
- ◎ {audience} ▾</button>
+ placeholder="Share a perspective, breakthrough, or #topic..." value={text} onChange={(e) => setText(e.target.value)} />
 
  {(image || gif || location || scheduleAt) && (
  <div className="composer-attach">
@@ -496,17 +531,16 @@ export default function Timeline({ followingOnly = false }: { followingOnly?: bo
  </button>
  ))}
  <input ref={fileRef} type="file" accept="image/*" hidden aria-label="Choose a photo" onChange={onPhoto} />
+ <button type="button" className="audience-chip" aria-label="Choose who can reply"
+ onClick={() => setAudience((a) => a === "Everyone can reply" ? "People you follow can reply" : a === "People you follow can reply" ? "Verified accounts can reply" : "Everyone can reply")}>
+ {audience.replace(" can reply", "")}</button>
  </span>
  <span className="composer-right">
- <span className="char-ring" aria-hidden="true">
- <svg viewBox="0 0 24 24" width="24" height="24">
- <circle cx="12" cy="12" r="9" fill="none" stroke="var(--border)" strokeWidth="2.4" />
- <circle cx="12" cy="12" r="9" fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round"
- strokeDasharray={2 * Math.PI * 9} strokeDashoffset={2 * Math.PI * 9 * (1 - Math.min(1, text.length / 25000))}
- transform="rotate(-90 12 12)" />
- </svg></span>
- <span className="muted composer-count">{text.length}/25,000</span>
- <button className="btn composer-post" onClick={publish} disabled={!canPost}>{scheduleAt ? "Schedule" : "Post"}</button>
+ <button type="button" className="composer-draft-btn" onClick={saveDraft}>Save Draft</button>
+ {drafts.length > 0 && <button type="button" className="composer-drafts-count" onClick={openDraft}>Drafts ({drafts.length})</button>}
+ {queueCount > 0 && <span className="composer-queue">Queue ({queueCount})</span>}
+ <span className="composer-count">{text.length}/25,000</span>
+ <button className="metallic-btn composer-post" onClick={publish} disabled={!canPost}>{scheduleAt ? "Schedule" : "Publish"}</button>
  </span>
  </div>
  {notice && <p className="composer-notice" role="status">{notice}</p>}
