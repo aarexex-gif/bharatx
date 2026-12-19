@@ -247,6 +247,17 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* Alignment audit (20 Dec): consistent rows, no overflow, centred icons */
+    img,svg{vertical-align:middle}
+    button{font:inherit}
+    .post-card,.surface-card{overflow-wrap:anywhere}
+    #app main{min-width:0}
+    .tab-btn{white-space:nowrap}
+    @media (max-width:767px){
+      .post-card{padding:16px}
+      input,textarea{font-size:16px!important}
+    }
   </style>
   
 </head>
@@ -270,14 +281,8 @@
     // 1. CUSTOM GEOMETRIC X EMBLEM & AVATAR RENDERERS
     // =========================================================================
     function renderXEmblem(size = 28) {
-      return `
-        <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="X Emblem">
-          <rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#0D0F13" stroke="rgba(213,216,222,0.22)" stroke-width="1.2"/>
-          <path d="M9.5 8.5H14.2L20 16.2L25.8 8.5H30.5L22.3 19.6L30.8 31.5H26L20 23.2L14 31.5H9.2L17.7 19.6L9.5 8.5Z" fill="#E8EBEF"/>
-          <path d="M20 16.2L23.5 19.8L20 23.4L16.5 19.8L20 16.2Z" fill="#0D0F13"/>
-          <path d="M20 17.8L22 19.8L20 21.8L18 19.8L20 17.8Z" fill="var(--accent)"/>
-        </svg>
-      `;
+      // Owner's gold Logo 1 inside the header — transparent, no box/tile.
+      return `<img src="/icons/gold-x-mark.png?v=4" alt="BharatX" style="height:${Math.round(size*1.15)}px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 0 6px rgba(201,166,107,.45))" />`;
     }
 
     function renderVerifiedBadge(tier = 'platinum', size = 15) {
@@ -355,6 +360,7 @@
         notificationsTab: 'all', // all | mentions | verified | system
         messagesTab: 'primary', // primary | requests
         activeConversationId: 'conv_1',
+        mobileChatOpen: false,
         communitiesTab: 'discover', // discover | joined | feed
         activeCommunityId: null,
         studioRange: '30D', // 7D | 30D | 90D
@@ -953,7 +959,6 @@
         { id: 'premium', label: 'Premium', icon: 'sparkles' },
         { id: 'studio', label: 'Creator Studio', icon: 'bar-chart-3' },
         { id: 'profile', label: 'Profile', icon: 'user' },
-        { id: 'settings', label: 'Settings', icon: 'settings' }
       ];
 
       return `
@@ -982,6 +987,10 @@
                 `;
               }).join('')}
             </nav>
+            <button type="button" onclick="window.top.location.href='/settings'" class="nav-item justify-center xl:justify-start" title="Settings">
+              <i data-lucide="settings" class="nav-icon w-[19px] h-[19px]"></i>
+              <span class="hidden xl:inline flex-1 truncate">Settings</span>
+            </button>
 
             <div class="hidden xl:flex items-center gap-1.5 mt-3">
               <button type="button" data-action="open-command-palette" class="ghost-btn flex-1 px-3 py-2 text-[11px] flex items-center justify-between" title="Command Palette (Ctrl+K)">
@@ -1677,7 +1686,7 @@
       return `
         <div class="w-full max-w-[680px] mx-auto min-h-screen pb-20 md:pb-10">
           <div class="sticky top-14 md:top-0 z-20 glass-bar">
-            <div class="flex items-center justify-between px-5 pt-4 pb-2">
+            <div class="flex items-center justify-between px-4 md:px-5 pt-4 pb-2">
               <h1 class="text-base font-semibold tracking-tight text-white">Notifications</h1>
               <button type="button" data-action="mark-all-read" class="text-xs accent-text hover:underline">Mark all read</button>
             </div>
@@ -1694,24 +1703,25 @@
           </div>
 
           <div class="divide-y divide-[rgba(213,216,222,0.08)]">
+            ${items.length === 0 ? '<div class="p-10 text-center text-xs text-[#656B76]">Nothing here yet.</div>' : ''}
             ${items.map(n => {
               const actor = n.actorId ? state.users[n.actorId] : null;
               const meta = iconMap[n.type] || iconMap.system;
               return `
-                <div data-action="open-notification" data-id="${n.id}" class="px-5 py-4 flex items-start gap-3.5 cursor-pointer hover:bg-white/[0.025] transition-colors ${!n.read ? 'bg-[var(--accent-soft)]/40' : ''}">
+                <div data-action="open-notification" data-id="${n.id}" class="px-4 md:px-5 py-4 flex items-start gap-3 cursor-pointer hover:bg-white/[0.025] transition-colors ${!n.read ? 'bg-[var(--accent-soft)]/40' : ''}">
                   <div class="w-8 h-8 rounded-lg bg-[#111316] border border-[rgba(213,216,222,0.09)] flex items-center justify-center shrink-0 mt-0.5">
                     <i data-lucide="${meta.icon}" class="w-4 h-4 ${meta.cls}"></i>
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
                         ${actor ? renderAvatar(actor, 'w-6 h-6', 'text-[10px]') : ''}
-                        <span class="text-xs font-semibold text-white">${actor ? escapeHtml(actor.name) : 'X System'}</span>
+                        <span class="text-[13px] font-semibold text-white truncate">${actor ? escapeHtml(actor.name) : 'X System'}</span>
                         ${actor ? renderVerifiedBadge(actor.verified, 12) : ''}
                       </div>
-                      <span class="text-[11px] text-[#656B76]">${escapeHtml(n.createdAt)}</span>
+                      <span class="text-[11px] text-[#656B76] shrink-0">${escapeHtml(n.createdAt)}</span>
                     </div>
-                    <p class="text-xs text-[#C8CDD6] mt-1.5 leading-relaxed">${escapeHtml(n.text)}</p>
+                    <p class="text-[13px] text-[#C8CDD6] mt-1.5 leading-relaxed break-words">${escapeHtml(n.text)}</p>
                   </div>
                   ${!n.read ? '<span class="w-2 h-2 rounded-full bg-[var(--accent)] mt-2 shrink-0"></span>' : ''}
                 </div>
@@ -1729,9 +1739,9 @@
       const peer = activeConv ? state.users[activeConv.participantId] : null;
 
       return `
-        <div class="w-full h-[calc(100vh-3.5rem)] md:h-screen flex overflow-hidden">
+        <div class="w-full h-[calc(100dvh-3.5rem)] md:h-screen flex overflow-hidden">
           <!-- Conversation List -->
-          <div class="w-full md:w-[320px] xl:w-[350px] shrink-0 hairline-r flex flex-col bg-obsidian ${activeConv && window.innerWidth < 768 ? 'hidden md:flex' : 'flex'}">
+          <div class="w-full md:w-[320px] xl:w-[350px] shrink-0 hairline-r flex-col bg-obsidian ${state.mobileChatOpen ? 'hidden md:flex' : 'flex'}">
             <div class="px-5 py-4 hairline-b flex items-center justify-between">
               <h1 class="text-base font-semibold tracking-tight">Messages</h1>
               <button type="button" data-action="open-new-dm-modal" class="ghost-btn p-2" title="New Message">
@@ -1757,11 +1767,11 @@
                     </div>
                     <div class="flex-1 min-w-0">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-white truncate flex items-center gap-1">${escapeHtml(u?.name)} ${renderVerifiedBadge(u?.verified, 12)}</span>
+                        <span class="text-[13px] font-semibold text-white truncate flex items-center gap-1 min-w-0">${escapeHtml(u?.name)} ${renderVerifiedBadge(u?.verified, 12)}</span>
                         <span class="text-[10px] text-[#656B76] shrink-0">${escapeHtml(lastMsg?.time || '')}</span>
                       </div>
                       <div class="flex items-center justify-between gap-2 mt-1">
-                        <p class="text-xs ${c.unread > 0 ? 'text-white font-medium' : 'text-[#656B76]'} truncate">${escapeHtml(lastMsg?.text || 'Attachment')}</p>
+                        <p class="text-xs ${c.unread > 0 ? 'text-white font-medium' : 'text-[#656B76]'} truncate min-w-0 flex-1">${escapeHtml(lastMsg?.text || 'Attachment')}</p>
                         ${c.unread > 0 ? `<span class="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0"></span>` : ''}
                       </div>
                     </div>
@@ -1774,11 +1784,12 @@
           </div>
 
           <!-- Active Chat Pane -->
-          <div class="flex-1 flex flex-col bg-[#08090B] min-w-0">
+          <div class="flex-1 flex-col bg-[#08090B] min-w-0 ${state.mobileChatOpen ? 'flex' : 'hidden md:flex'}">
             ${activeConv && peer ? `
               <div class="px-5 py-3.5 hairline-b glass-bar flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <button type="button" data-action="open-profile" data-user-id="${peer.id}" class="flex items-center gap-3 text-left">
+                <div class="flex items-center gap-2 min-w-0">
+                  <button type="button" data-action="back-to-conversations" class="md:hidden ghost-btn p-2 shrink-0" aria-label="Back to conversations"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                  <button type="button" data-action="open-profile" data-user-id="${peer.id}" class="flex items-center gap-3 text-left min-w-0">
                     ${renderAvatar(peer, 'w-9 h-9', 'text-xs')}
                     <div>
                       <div class="text-sm font-semibold text-white flex items-center gap-1">${escapeHtml(peer.name)} ${renderVerifiedBadge(peer.verified, 13)}</div>
@@ -1796,12 +1807,12 @@
                 `}
               </div>
 
-              <div id="chat-messages-scroll" class="flex-1 overflow-y-auto p-5 flex flex-col gap-3.5">
+              <div id="chat-messages-scroll" class="flex-1 overflow-y-auto px-4 py-5 md:p-5 flex flex-col gap-3.5">
                 ${activeConv.messages.map(m => {
                   const isMine = m.senderId === me.id;
                   return `
                     <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
-                      <div class="max-w-[78%] rounded-xl px-4 py-2.5 text-xs leading-relaxed relative group ${isMine ? 'bg-[#1B1F26] text-white border border-[rgba(213,216,222,0.14)]' : 'bg-[#111316] text-[#E4E7EC] border border-[rgba(213,216,222,0.08)]'}">
+                      <div class="max-w-[82%] md:max-w-[72%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed text-left relative group ${isMine ? 'bg-[#1B1F26] text-white border border-[rgba(213,216,222,0.14)]' : 'bg-[#111316] text-[#E4E7EC] border border-[rgba(213,216,222,0.08)]'}">
                         ${m.attachment ? (
                           m.attachment.type === 'image'
                             ? `<img src="${m.attachment.url}" alt="Shared media" class="rounded-lg mb-2 max-h-48 object-cover border border-white/10" />`
@@ -1822,7 +1833,7 @@
                 }).join('')}
               </div>
 
-              <form id="chat-send-form" data-conv-id="${activeConv.id}" class="p-4 hairline-t bg-obsidian flex items-center gap-2.5 pb-20 md:pb-4">
+              <form id="chat-send-form" data-conv-id="${activeConv.id}" class="px-4 pt-3 hairline-t bg-obsidian flex items-center gap-2.5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-4">
                 <label class="p-2.5 rounded-lg ghost-btn cursor-pointer shrink-0" title="Attach file or image">
                   <i data-lucide="paperclip" class="w-4 h-4"></i>
                   <input type="file" id="chat-file-input" class="hidden" />
@@ -2972,16 +2983,15 @@
             { id: 'bookmarks', label: 'Bookmarks', icon: 'bookmark' },
             { id: 'premium', label: 'BharatX Premium', icon: 'sparkles' },
             { id: 'studio', label: 'Creator Studio', icon: 'bar-chart-3' },
-            { id: 'settings', label: 'Settings', icon: 'settings' }
-          ].map(item => `
+              ].map(item => `
             <button type="button" data-action="nav-close-modal" data-view="${item.id}" class="nav-item">
               <i data-lucide="${item.icon}" class="w-4 h-4"></i>
               <span>${item.label}</span>
             </button>
           `).join('')}
-          <button type="button" onclick="window.top.location.href='/settings'" class="nav-item hairline-t mt-1 pt-3 accent-text">
-            <i data-lucide="repeat" class="w-4 h-4"></i>
-            <span>Switch / Register Account</span>
+          <button type="button" onclick="window.top.location.href='/settings'" class="nav-item hairline-t mt-1 pt-3">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>Settings</span>
           </button>
         </div>
       `);
@@ -3027,7 +3037,7 @@
         case 'premium': mainContent = renderPremiumView(); break;
         case 'studio': mainContent = renderStudioView(); break;
         case 'profile': mainContent = renderProfileView(); break;
-        case 'settings': mainContent = renderSettingsView(); break;
+        case 'settings': mainContent = renderHomeView(); break;
         case 'admin': mainContent = renderHomeView(); break;
         default: mainContent = renderHomeView();
       }
@@ -3628,7 +3638,12 @@
           state.messagesTab = target.dataset.tab;
           render();
           break;
+        case 'back-to-conversations':
+          state.mobileChatOpen = false;
+          render();
+          break;
         case 'select-conversation': {
+          state.mobileChatOpen = true;
           state.activeConversationId = target.dataset.id;
           const conv = state.conversations.find(c => c.id === target.dataset.id);
           if (conv) conv.unread = 0;
@@ -3678,6 +3693,7 @@
           }
           conv.isRequest = false;
           state.activeConversationId = conv.id;
+          state.mobileChatOpen = true;
           state.messagesTab = 'primary';
           state.activeView = 'messages';
           saveState();

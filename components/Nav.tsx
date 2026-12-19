@@ -88,13 +88,12 @@ function Avatar({ user, size = 34 }: { user: AuthUserInfo; size?: number }) {
 /* Geometric X emblem from the owner's design code: platinum X in a
    rounded obsidian tile, champagne diamond at the crossing. */
 export function XEmblem({ size = 28 }: { size?: number }) {
+ // Owner's gold Logo 1 in the header — transparent, no box/tile.
  return (
- <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-label="BharatX" role="img">
- <rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#0D0F13" stroke="rgba(213,216,222,0.22)" strokeWidth="1.2" />
- <path d="M9.5 8.5H14.2L20 16.2L25.8 8.5H30.5L22.3 19.6L30.8 31.5H26L20 23.2L14 31.5H9.2L17.7 19.6L9.5 8.5Z" fill="#E8EBEF" />
- <path d="M20 16.2L23.5 19.8L20 23.4L16.5 19.8L20 16.2Z" fill="#0D0F13" />
- <path d="M20 17.8L22 19.8L20 21.8L18 19.8L20 17.8Z" fill="#C9A66B" />
- </svg>
+ // eslint-disable-next-line @next/next/no-img-element
+ <img src="/icons/gold-x-mark.png?v=4" alt="BharatX" width={Math.round(size*1.25)} height={size}
+ style={{ width: Math.round(size*1.25), height: size, objectFit: "contain", display: "block",
+ filter: "drop-shadow(0 0 6px rgba(201,166,107,.45))" }} />
  );
 }
 
@@ -175,6 +174,9 @@ const ALL: [string, string, string][] = [
 ];
 const TITLES: Record<string, string> = Object.fromEntries(ALL.map(([h, l]) => [h, l]));
 const isAuthScreen = (path: string) => path === "/login" || path.startsWith("/auth/");
+// Home ("/") is the Next-Generation app (public/next.html) with its own
+// header + bottom nav — outer shell must not render there (double header/nav).
+const isBareScreen = (path: string) => isAuthScreen(path) || path === "/";
 
 export function TopBar() {
  const authUser = useAuthUser();
@@ -196,7 +198,7 @@ export function TopBar() {
  document.body.style.overflow = "hidden";
  return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
  }, [drawerOpen]);
- if (isAuthScreen(path)) return null;
+ if (isBareScreen(path)) return null;
  const active = (h: string) => {
  const base = h.split("#")[0];
  return base === "/" ? path === "/" : path.startsWith(base) && !h.includes("#");
@@ -256,7 +258,7 @@ export function SideBar() {
  const [moreOpen, setMoreOpen] = useState(false);
  useEffect(() => { setMoreOpen(false); }, [path]);
  useEffect(() => { if (!moreOpen) return; const k=(e:KeyboardEvent)=>{if(e.key==="Escape")setMoreOpen(false)}; document.addEventListener("keydown",k); return ()=>document.removeEventListener("keydown",k); }, [moreOpen]);
- if (isAuthScreen(path)) return null;
+ if (isBareScreen(path)) return null;
  const active = (h: string) => {
  const base = h.split("#")[0];
  return base === "/" ? path === "/" : path.startsWith(base) && !h.includes("#");
@@ -306,7 +308,7 @@ export function SideBar() {
 
 export function BottomNav() {
  const path = usePathname() || "/";
- if (isAuthScreen(path)) return null;
+ if (isBareScreen(path)) return null;
  const items: [string, string, string][] = [
  ["/", "Home", "home"],
  ["/explore", "Explore", "compass"],
@@ -346,7 +348,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
  window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
  }
  }, [path]);
- if (isAuthScreen(path)) return <div className="auth-shell">{children}</div>;
+ if (isBareScreen(path)) return <>{children}</>;
  return (
  <div className="shell">
  <SideBar />

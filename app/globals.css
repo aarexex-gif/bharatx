@@ -3107,3 +3107,16 @@ html[data-theme] .verified,html[data-theme] .eyebrow-mono,html[data-theme] .shin
  html[data-theme] .post{padding:18px 16px!important}
  html[data-theme] .composer{padding:16px!important}
 }
+
+/* Whole-site alignment audit (20 Dec): every page, one rhythm */
+html,body{overflow-x:clip}
+img,svg{vertical-align:middle}
+.wrap{width:100%;margin-inline:auto}
+.wrap>*{min-width:0}
+h1,h2,h3{overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit}
+@media(max-width:820px){
+  .wrap{padding:20px 16px 96px}
+  input,textarea,select{font-size:16px}
+  .bottomnav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+}

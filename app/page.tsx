@@ -38,7 +38,7 @@ export default function Home() {
 
   return (
     <iframe
-      src="/next.html?v=1"
+      src="/next.html?v=2"
       title="BharatX — Next-Generation Social Network"
       style={{
         position: "fixed", inset: 0, width: "100%", height: "100dvh",
