@@ -2396,3 +2396,26 @@ html[data-theme] .composer-tool:hover{color:#38bdf8!important;background:rgba(29
  .btn::after,.composer-post::after,.side-post::after{display:none}
  .toggle-switch .toggle-knob{transition:none}
 }
+
+/* 20 Dec — clean X logo: no flag/chakra, blends into black.
+   Silver blade + blue-glass blade, transparent, no box. */
+.bx-x-mark{display:inline-flex;flex:none;width:34px;height:34px;background:transparent;border:0}
+.bx-x-svg{width:100%;height:100%;display:block;overflow:visible;
+ filter:drop-shadow(0 2px 10px rgba(29,155,240,.28))}
+.topbar .bx-x-mark{width:32px;height:32px}
+.drawer-logo .bx-x-mark{width:36px;height:36px}
+.bx-x-mark.bx-mark-side{width:46px;height:46px}
+@media(max-width:1024px){.bx-x-mark.bx-mark-side{width:38px;height:38px}}
+.bx-bharat{color:#e7e9ea}
+.bx-x-lockup{display:inline-flex;align-items:center;gap:14px;background:transparent}
+.bx-x-lockup .bx-x-mark{width:64px;height:64px}
+.bx-x-word{font-size:38px;font-weight:850;letter-spacing:-.03em;color:#f2f6fa;line-height:1}
+.bx-x-word-x{background:linear-gradient(180deg,#7dd3fc,#1d9bf0 55%,#0270c7);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.login-logo-mobile .bx-x-lockup .bx-x-mark{width:52px;height:52px}
+.login-logo-mobile .bx-x-word{font-size:32px}
+.bx-entry-logo{display:inline-flex;background:transparent!important;box-shadow:none!important;
+ animation:bxLogoGlow 2.8s ease-in-out infinite}
+.bx-entry-logo .bx-x-lockup .bx-x-mark{width:92px;height:92px}
+.bx-entry-logo .bx-x-word{font-size:52px}
+@media(prefers-reduced-motion:reduce){.bx-entry-logo{animation:none!important}}
