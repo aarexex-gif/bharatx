@@ -13,7 +13,7 @@ const inter = Inter({
  display: "optional",
  preload: true,
 });
-export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#000000" };
 const base = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatx.vercel.app";
 export const metadata: Metadata = {
  metadataBase: new URL(base),
@@ -26,11 +26,11 @@ export const metadata: Metadata = {
  icons: { icon: "/icons/favicon.png?v=1", shortcut: "/icons/favicon.png?v=1", apple: "/icons/apple-touch-icon.png?v=2" },
 };
 // Apply saved theme before first paint (no flash).
-const themeInit = `try{var v=['glass','clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v5');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
+const themeInit = `try{var v=['glass','clean-light','bharat-black','dim-blue','saffron','emerald','royal-purple','rose','high-contrast'];var t=localStorage.getItem('bharatx-theme-v6');if(v.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}`;
 // Code entry animation: transparent Jatayu layers, bird flies forward (components/Splash.tsx).
 export default function RootLayout({ children }: { children: React.ReactNode }) {
  return (
- <html lang="en" data-theme="glass" className={inter.variable} suppressHydrationWarning>
+ <html lang="en" data-theme="bharat-black" className={inter.variable} suppressHydrationWarning>
  <body>
  <script dangerouslySetInnerHTML={{ __html: themeInit }} />
  <Splash />

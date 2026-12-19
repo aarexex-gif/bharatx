@@ -303,6 +303,7 @@ export function BottomNav() {
  <Icon name={icon} /><small>{l}</small>
  </Link>
  ))}
+ <Link href="/#composer" className="compose-fab" aria-label="Create post"><span aria-hidden="true">+</span></Link>
  <button type="button" className="bottomnav-more" aria-label="More sections and settings"
  onClick={() => window.dispatchEvent(new Event("bharatx:open-menu"))}>
  <Icon name="menu" /><small>More</small>

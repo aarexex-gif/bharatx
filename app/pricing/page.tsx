@@ -98,7 +98,7 @@ export default function Pricing() {
  ).sort((a, b) => a - b);
 
  return (
- <main className="wrap">
+ <main className="wrap pricing-aurora">
  <p className="pill"> India-first creator earning</p>
  <h1>Pricing &amp; Your Earning</h1>
  <p className="muted">
