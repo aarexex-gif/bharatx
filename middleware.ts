@@ -35,7 +35,7 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  if ((path === "/" || path === "/next.html") && !signedIn) {
+  if (path === "/" && !signedIn) {
     const redirect = NextResponse.redirect(new URL("/login", req.url));
     res.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
