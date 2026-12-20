@@ -2000,3 +2000,129 @@ html[data-theme="bharat-black"] .composer textarea{background:none;border:0}
 .audience-chip:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 html[data-theme="bharat-black"] .audience-chip{color:#1d9bf0;border-color:#2f3336}
 .char-ring{display:inline-flex;align-items:center}
+
+/* ============================================================
+   Shiny glass skin + smooth page movement (old site kept)
+   CSS only: no layout, logo, palette or content change.
+   Every colour derives from the existing theme variables, so
+   all old themes keep their identity — just with a glass
+   shine. Motion is transform/opacity only (GPU composited),
+   so pages can move at the display's full refresh rate
+   (120Hz where the phone/browser supports it).
+   ============================================================ */
+:root{--ease-glass:cubic-bezier(.22,1,.36,1)}
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+a,button,input,select,textarea,[role="button"]{touch-action:manipulation}
+
+/* --- Glass bars: shiny, readable, light blur for smoothness --- */
+.topbar,.bottomnav,.home-tabs{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--bg) 78%,#fff 6%),
+    color-mix(in srgb,var(--bg) 88%,transparent))!important;
+  backdrop-filter:blur(12px) saturate(1.55);
+  -webkit-backdrop-filter:blur(12px) saturate(1.55);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 9%,transparent);
+  transform:translateZ(0)}
+.bottomnav{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 12%,transparent),
+  0 -10px 30px rgba(0,0,0,.14)}
+
+/* --- Glass surfaces: cards, drawer, popovers, pickers --- */
+.card,.rail-card,.side-user,.composer-picker,.edit-card{
+  background:linear-gradient(150deg,
+    color-mix(in srgb,var(--surface) 92%,#fff 8%),
+    var(--surface) 55%,
+    color-mix(in srgb,var(--surface) 96%,var(--accent) 4%))!important;
+  border-color:color-mix(in srgb,var(--border) 78%,var(--text) 10%)!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 10%,transparent),
+    inset 0 -1px 0 rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.08)}
+.drawer,.side-more,.theme-pop{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--surface) 94%,#fff 6%),
+    color-mix(in srgb,var(--surface) 97%,transparent))!important;
+  backdrop-filter:blur(10px) saturate(1.4);
+  -webkit-backdrop-filter:blur(10px) saturate(1.4);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 12%,transparent),
+    0 24px 64px rgba(0,0,0,.30)!important}
+.login-card{box-shadow:0 40px 90px rgba(0,0,0,.5),
+  inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent),
+  inset 0 -1px 0 rgba(0,0,0,.18)}
+
+/* --- Shiny buttons: glass gradient + light sweep on hover --- */
+.btn,.composer-post,.create-btn,.premium-btn,.side-post{
+  position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--accent) 82%,#fff 18%),
+    var(--accent) 55%,
+    color-mix(in srgb,var(--accent) 88%,#000 12%))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),
+    inset 0 -1px 0 rgba(0,0,0,.14),
+    0 8px 22px color-mix(in srgb,var(--accent) 30%,transparent)}
+.btn::after,.composer-post::after,.create-btn::after,
+.premium-btn::after,.side-post::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,
+    rgba(255,255,255,.45) 50%,transparent 65%);
+  transform:translate3d(-130%,0,0);
+  transition:transform .65s var(--ease-glass)}
+@media(hover:hover){
+  .btn:hover::after,.composer-post:hover::after,.create-btn:hover::after,
+  .premium-btn:hover::after,.side-post:hover::after{transform:translate3d(130%,0,0)}
+  .card:hover{transform:translate3d(0,-2px,0)}
+}
+.btn2,.signin-btn,.theme-btn,.audience-chip{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--surface) 88%,#fff 12%),
+    color-mix(in srgb,var(--surface) 94%,transparent))!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 12%,transparent)}
+.google-btn{box-shadow:inset 0 1px 0 #fff,0 10px 28px rgba(0,0,0,.30)}
+.chip,.pill{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 10%,transparent)!important}
+.chip.active{background:linear-gradient(180deg,
+  color-mix(in srgb,var(--accent) 84%,#fff 16%),var(--accent))!important}
+input,select,textarea{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 7%,transparent)}
+input:focus,select:focus,textarea:focus{
+  border-color:color-mix(in srgb,var(--accent) 65%,var(--border))!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent),
+    inset 0 1px 0 color-mix(in srgb,var(--text) 10%,transparent)!important;
+  outline:none}
+
+/* --- Smooth movement: short, GPU-only, no layout animation --- */
+a,button,.card,.side-link,.side-more-link,.drawer-link,.chip,.pill,
+.theme-card,.home-tab,.bottomnav a,.post,.actions button,.nav-icon{
+  transition:transform .2s var(--ease-glass),opacity .2s var(--ease-glass),
+    background-color .2s var(--ease-glass),border-color .2s var(--ease-glass),
+    color .2s var(--ease-glass)}
+.btn,.btn2,.composer-post,.create-btn,.signin-btn,.google-btn,.side-post{
+  transition:transform .18s var(--ease-glass),opacity .18s var(--ease-glass),
+    box-shadow .25s var(--ease-glass),background-color .18s var(--ease-glass)}
+.btn:active,.btn2:active,.composer-post:active,.create-btn:active,
+.signin-btn:active,.google-btn:active,.chip:active,.pill:active{
+  transform:scale(.965)}
+.actions button:active{transform:scale(.9)}
+.bottomnav a:active .nav-icon,.side-link:active .nav-icon{transform:scale(.92)}
+.bottomnav a.active .nav-icon{transform:translate3d(0,-1px,0) scale(1.07)}
+.home-tab::after{transition:transform .3s var(--ease-glass)}
+.poll-fill{transition:width .35s var(--ease-glass)}
+
+.page-enter{animation:glassPageIn .3s var(--ease-glass) both;backface-visibility:hidden}
+.page-enter.page-forward{animation-name:glassSlideForward}
+.page-enter.page-back{animation-name:glassSlideBack}
+@keyframes glassPageIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes glassSlideForward{from{opacity:0;transform:translate3d(20px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes glassSlideBack{from{opacity:0;transform:translate3d(-20px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.drawer{animation:glassDrawerIn .34s var(--ease-glass) both!important;backface-visibility:hidden}
+@keyframes glassDrawerIn{from{transform:translate3d(-102%,0,0)}to{transform:translate3d(0,0,0)}}
+.drawer-backdrop{animation:fadeIn .24s ease both}
+.side-more,.theme-pop,.composer-picker{
+  animation:glassPopIn .22s var(--ease-glass) both;backface-visibility:hidden}
+@keyframes glassPopIn{from{opacity:0;transform:translate3d(0,8px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.login-card{animation:glassPageIn .45s var(--ease-glass) both}
+
+@media(prefers-reduced-motion:reduce){
+  .page-enter,.drawer,.side-more,.theme-pop,.composer-picker,.login-card{
+    animation:none!important}
+  .btn::after,.composer-post::after,.create-btn::after,
+  .premium-btn::after,.side-post::after{display:none}
+  a,button,.card,.side-link,.bottomnav a,.post{transition:none!important}
+  .card:hover,.btn:active,.actions button:active{transform:none}
+}
