@@ -2126,3 +2126,15 @@ a,button,.card,.side-link,.side-more-link,.drawer-link,.chip,.pill,
   a,button,.card,.side-link,.bottomnav a,.post{transition:none!important}
   .card:hover,.btn:active,.actions button:active{transform:none}
 }
+/* 23 Dec two-colour compact professional */
+:root,[data-theme]{--bg:#fff;--surface:#fff;--surface2:#f4f7fb;--text:#0b1f3a;--muted:#5b6b82;--border:#dbe4ef;--accent:#0b5fff;--accent-text:#fff;--link:#0b5fff;color-scheme:light}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:#fff;color:#0b1f3a}
+*{scrollbar-width:thin}
+.card,.post{padding:12px!important}
+button,a{transition:transform .16s ease,background .16s ease,opacity .16s ease}
+button:active,a:active{transform:scale(.98)}
+@media(max-width:820px){body{overflow-x:hidden}.card{border-radius:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+main{animation:bxIn .28s cubic-bezier(.22,1,.36,1) both}@keyframes bxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
